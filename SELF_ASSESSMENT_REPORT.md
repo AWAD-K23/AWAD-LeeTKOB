@@ -1,6 +1,6 @@
 ﻿# Self-assessment - PA4
 
-Team: 23120131 - Pham Bao Huy; 23120135 - Tran Anh Khoa; 23120143 - To Thanh Long.
+Team: 23120131 - Phạm Bảo Huy; 23120135 - Trần Anh Khoa; 23120143 - Tô Thành Long.
 
 **Draft claim: 57 / 100.** This is a conservative estimate, not a measured held-out score. Final submission, deployment, tag CI and marking credentials remain outstanding.
 
