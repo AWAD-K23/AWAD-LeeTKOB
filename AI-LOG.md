@@ -1,5 +1,11 @@
 # AI log
 
+## 2026-12-02 - Dependency audit follow-up
+
+- **Tool / task:** Codex; prepare our PA4 branch independently after the user requested ignoring the teammate branch. The first PR run failed its dependency security check while live evaluation was still running; it was cancelled to limit additional provider spending.
+- **Changed:** Updated the lockfile resolutions for vulnerable `cross-spawn` and `minimatch` through `npm audit fix --package-lock-only`. No application behavior, evaluator data, labels, tests or thresholds were changed. A clean install and audit report zero vulnerabilities.
+- **Limit:** Cancellation does not make the failed run pass. A fresh required PR evaluation and independent reviewer approval are still necessary.
+
 ## 2026-12-02 - Fresh live evaluation
 
 - **Tool / task:** Codex; user authorized a fresh real-model evaluation while pursuing stronger PA4 evidence. The official set passed (0 wrongful, 36/37 recall, 3/102 unsure); own cases failed (0 wrongful, 7/9 recall, 4/20 unsure). All 77 calls have provider IDs/known usage, no errors or retries; estimated US$0.043191. [Run evidence](eval/runs/pa4-dec02-live/run-summary.json) retains both reports and audit logs.
