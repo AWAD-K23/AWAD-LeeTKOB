@@ -1,5 +1,13 @@
 # AI log
 
+## 2026-12-02 - PA4 submission evidence and rubric score
+
+- **Tool / task:** Codex; audit the verified submission tree at main `0ac368e`, the PA4 rubric and latest Actions results; prepare an evidence-only MR from an isolated worktree while preserving the original dirty checkout.
+- **Changed:** Updated [PA4.md](PA4.md) with the actual failed [main live-eval run 46101044500](https://github.com/AWAD-K23/AWAD-LeeTKOB/actions/runs/46101044500): official 1 wrongful, 35/37 recall, 4/102 unsure; own 0 wrongful, 8/9 recall, 1/20 unsure. Expanded Where we stop it using measured numbers and server tests. Replaced the PA3 working-tree self-assessment with [PA4's evidence-based 55/100 estimate](SELF_ASSESSMENT_REPORT.md), including the intentionally omitted red-team criterion at 0/20. The PA3 report remains in the `pa3` tag.
+- **Rejected:** Treating the 80-point ceiling as an earned score; describing the historical green PR run as current; calling a failed dev run a held-out result; counting the unmerged `e52a13a` UI or mocked browser tests as deployed behavior; and changing evaluator thresholds, cases, labels or official data to get green.
+- **Verification / limits:** The latest main run's failed evaluator metrics were checked in its Actions log. The report separates backend API tests from unverified deployment, held-out and private marking credentials. Local and MR check results are recorded in the MR and final handoff; no paid model call or student review is invented in this entry.
+- **CI follow-up:** The first [PR #28 run](https://github.com/AWAD-K23/AWAD-LeeTKOB/actions/runs/46866333626) passed history scanning but its required `secret-history` job failed at `npm audit`. The audit identified two vulnerable transitive packages: `cross-spawn` 7.0.6 and `minimatch` 11.0.5. Updated only their `frontend/package-lock.json` resolutions to 7.1.2 and 11.0.10; `npm audit --prefix frontend` then reported zero vulnerabilities. Local Windows `npm ci` failed twice with `ENOTEMPTY` while removing `node_modules`, so a clean install and frontend checks require the new Linux CI run. No source, evaluator, label, case or threshold was changed for this fix.
+
 ## 2026-11-27 - Follow-up CI failure and independent confirmation
 
 - **Tool / task:** Codex; diagnose reported job 140631667610 without new paid calls. Existing run 46036066453 failed: official 1 wrongful, 36/37 recall, 2/102 unsure; own cases passed. All 77 calls have IDs/known usage, US$0.043797 estimated. Downloaded raw artifacts locally and retained a [compact audit](docs/PA4/evidence/confirmation-repeat-failure.json).

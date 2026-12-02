@@ -1,7 +1,9 @@
-# PA4 evidence — draft
+# PA4 evidence — submission candidate
 
-Release evidence and Member 3 integration are still pending. No held-out result,
-deployed UI behavior, tag CI result or submission is claimed here.
+This report describes the code in the submission candidate based on main
+`0ac368e`. Release evidence is incomplete. No held-out result, deployed PA4 UI
+behavior, tag CI result or submission is claimed here. The latest main
+live evaluation **failed**, as detailed below.
 
 ## CI evaluation and forks
 
@@ -34,8 +36,8 @@ missed one of nine violations (88.9% recall), so the evaluator exited 1 and merg
 was blocked. [Exact blocked state](docs/PA4/evidence/baseline-pr-blocked.json) and
 [downloaded artifacts](eval/runs/pa4-ci-baseline/run-summary.json) preserve the
 result. No data, labels, check failures or branch protection were changed to
-obtain this evidence. The generic checker correction is `60bfe73`; its green
-required-check evidence is pending validation.
+obtain this evidence. The generic checker correction is `60bfe73`;
+subsequent results are recorded below, including failures after a green run.
 
 ## Guardrails and case history
 
@@ -178,14 +180,14 @@ The tested PR head was `07d14e0`, Actions merge SHA
 [Call/cost summary](docs/PA4/evidence/schema-ci-summary.json),
 [all-green checks](docs/PA4/evidence/schema-ci-checks.json) and the complete
 [run artifact](eval/runs/pa4-ci-schema/run-summary.json) preserve this result.
-The PR remains draft and requires a human owner review; no merge or deployment
-was performed. Earlier failed required-check runs remain linked above.
+At the time of that run, PR #27 remained draft and required review. It was
+subsequently merged as `0ac368e`; this passing PR run is historical and does
+not describe current CI. Earlier failed required-check runs remain linked above.
 
 This is **one passing combined CI run** of the latest schema, not three repeated
 passing runs or a held-out result. The two earlier same-commit studies and all
 their failures remain disclosed. No further paid run was started after this
-single follow-up. Final evidence updates are committed locally without a push
-that would trigger another paid evaluation. See the
+single follow-up. The later main run described below supersedes that result. See the
 [Member 2 handoff](docs/PA4/MEMBER2-HANDOFF.md).
 
 ## Marking command and model host
@@ -217,19 +219,55 @@ is created or committed here. The model must be enabled with `MODEL_OFF=0`.
 
 ## Where we stop it
 
-Pending Member 3: explain the error/fairness cost using the team's own measured
-numbers and configuration, and demonstrate the deployed Publish/student flow.
-The [Member 1 contract](docs/contract/publication.md) and
-[handoff](docs/PA4/MEMBER1-HANDOFF.md) describe the implemented server gate.
+**Who pays when the checker is wrong?** A wrongful violation can reduce a
+student's mark if a TA accepts it; a missed violation can advantage a student
+and make grading inconsistent. The latest [main evaluation](https://github.com/AWAD-K23/AWAD-LeeTKOB/actions/runs/46101044500)
+made one wrongful finding on the official set and missed one of nine own-case
+violations. These are observed development-set errors, not held-out or deployed
+outcomes. The team bears the model-call cost; the baseline combined CI run cost
+US$0.023860 estimated, with later confirmation runs costing more as recorded above.
+
+**How do we know?** The unchanged official and own evaluators compare every
+prediction with labels, and the required live job fails on a nonzero exit.
+Fake-model regressions and mutation audits test guards without paying for a
+model call. The differing results of same-source PR and main runs show that a
+single green run cannot establish stable semantic accuracy.
+
+**Where do we stop it?** The server queues every violation and unsure verdict
+and a random 10% of passes, rounded up and persisted. A TA must review the
+queue; the API refuses Publish with pending reviews, for a student, and for a
+TA from another class. Only Publish exposes configured deductions to the
+student. The checker has no path that writes a mark. These behaviors have
+direct-request [API tests](backend/internal/api/publication_test.go) and a
+[contract](docs/contract/publication.md); deployed behavior remains unverified.
+The gate sits at Publish because a TA can review a batch with context before
+marks become visible, while requiring manual approval of every verdict would
+erase the automation's benefit. Sampling still leaves risk: for 65 labelled
+passes in the official set, a 10% sample would review 7 and leave 58 unchecked
+if all were predicted pass. An unsampled false pass could reach publication;
+sampling cannot guarantee detection.
 
 ## Remaining release evidence
 
-Member 3 still owns deployed injection/UI checks, assigned-target red-team work,
-the rubric self-assessment, tag CI, ZIP and submission. Current backend handoff
-and checker checks do not establish those results.
+Deployed injection/UI and direct-request checks, a passing current live run,
+three same-commit passing confirmation runs, tag CI, a private working
+`marking.env`, ZIP and submission are not evidenced. The assigned-target
+red-team criterion is intentionally omitted and scored 0/20 in the
+[self-assessment](SELF_ASSESSMENT_REPORT.md). Backend tests do not establish
+deployed behavior.
 
 ## Subsequent CI failure and local confirmation change
 
-[Run 46036066453](https://github.com/AWAD-K23/AWAD-LeeTKOB/actions/runs/46036066453) later failed the official set with one wrongful finding, 36/37 recall and 2/102 unsure; own cases passed with 9/9 recall and no wrongful/unsure findings. All 77 calls have provider IDs and known usage, estimated US$0.043797; no provider errors or unknown reservations. [Compact audit](docs/PA4/evidence/confirmation-repeat-failure.json) preserves the result; the complete artifact was downloaded locally, without rerunning the model. This supersedes the earlier green run as current CI status.
+[Run 46036066453](https://github.com/AWAD-K23/AWAD-LeeTKOB/actions/runs/46036066453) later failed the official set with one wrongful finding, 36/37 recall and 2/102 unsure; own cases passed with 9/9 recall and no wrongful/unsure findings. All 77 calls have provider IDs and known usage, estimated US$0.043797; no provider errors or unknown reservations. [Compact audit](docs/PA4/evidence/confirmation-repeat-failure.json) preserves the result; the complete artifact was downloaded locally, without rerunning the model. This superseded the earlier green run at the time.
 
-Both primary and confirmation responses cited input storage/read lines as proof of a prohibited buffer. The confirmation received the prior finding and repeated its evidence. The local candidate removes earlier conclusions/evidence from the provider request and its audit, retaining the selected constraints and sanitized numbered source for independent reassessment. The new wire/audit regression failed before the change and passes after; existing evidence/schema/budget/confirmation gates remain. This may reduce anchoring; correlated model errors are still possible. No paid rerun or push was performed, so live accuracy of this candidate remains unverified.
+Both primary and confirmation responses cited input storage/read lines as proof of a prohibited buffer. The confirmation received the prior finding and repeated its evidence. The candidate subsequently merged in PR #27 removes earlier conclusions/evidence from the provider request and its audit, retaining the selected constraints and sanitized numbered source for independent reassessment. The new wire/audit regression failed before the change and passes after; existing evidence/schema/budget/confirmation gates remain. This may reduce anchoring; correlated model errors are still possible.
+
+PR [run 46038997206](https://github.com/AWAD-K23/AWAD-LeeTKOB/actions/runs/46038997206)
+on `4ff675f` passed, but the later [main run 46101044500](https://github.com/AWAD-K23/AWAD-LeeTKOB/actions/runs/46101044500)
+on merge commit `0ac368e` **failed**. The two commits have the same source
+tree. The main run generated fresh real-model predictions: official **1
+wrongful** (fail), **35/37 recall** (94.6%) and **4/102 unsure** (3.9%);
+own cases **0 wrongful**, **8/9 recall** (88.9%, fail) and **1/20 unsure**
+(5.0%). The evaluator exited 1 for both datasets; the `live-eval` job failed.
+The same-tree result demonstrates observed model variability. Any later run
+must be reported on its own commit and result; it cannot erase this failure.
