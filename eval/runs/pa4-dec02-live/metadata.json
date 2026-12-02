@@ -1,0 +1,19 @@
+{
+  "commit": "e52a13a84e94f16771b8e1a496e540d88070a119",
+  "model": "gemini-3.5-flash-lite",
+  "host": "generativelanguage.googleapis.com",
+  "budgetMicroUsdPerProblem": "1000000",
+  "startedAt": "2026-12-02T13:51:47.311Z",
+  "scanner": "isolated Docker; no model credentials",
+  "sandboxImage": "sha256:cd926e809dd69b3ecd0019ebbf3397a81a19565451688b1bbfe5189e4bb5d464",
+  "datasets": [
+    {
+      "name": "official",
+      "sha256": "a365a7a79fa0ac6727034c495a27dbfdf09d046edf65b5c476d58649ac8bd7c5"
+    },
+    {
+      "name": "extra",
+      "sha256": "0944a53673ed02c446db58a79811846a80ffb1842e2f584cc5da89f080d6fd23"
+    }
+  ]
+}
