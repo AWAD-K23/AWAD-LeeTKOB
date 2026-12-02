@@ -1,5 +1,22 @@
 # AI log
 
+## 2026-12-02 - CRLF evidence fix
+
+- **Tool / task:** Codex; after the user pointed out that the previous paid run was performed without a code improvement, inspect its failed findings and fix the actual checker. Both missed own violations were identified by both model calls, but confirmation omitted CR from a CRLF line and exact matching rejected it.
+- **Changed:** Normalize CRLF separators in the cleaned model input, retaining original submission bytes for TA evidence. Added an offline regression covering both model calls, original line mapping and rejection of altered source text. The regression failed before the fix; existing exact-match rules and labels remain unchanged.
+- **Verified / limit:** Fix and test committed as `d80b1f6`; [seven guardrail mutation checks](docs/PA4/evidence/guardrail-mutations-crlf.json) pass their baselines and fail their bypasses on that commit. An ignored local marking.env uses the existing shared key as a fallback, not a dedicated key; no key is committed. This fix does not establish real-model accuracy or remove model variability; no further paid run was made.
+
+## 2026-12-02 - Fresh live evaluation
+
+- **Tool / task:** Codex; user authorized a fresh real-model evaluation while pursuing stronger PA4 evidence. The official set passed (0 wrongful, 36/37 recall, 3/102 unsure); own cases failed (0 wrongful, 7/9 recall, 4/20 unsure). All 77 calls have provider IDs/known usage, no errors or retries; estimated US$0.043191. [Run evidence](eval/runs/pa4-dec02-live/run-summary.json) retains both reports and audit logs.
+- **Changed / limit:** Preserved the failed result rather than retrying or altering cases. Windows own-dataset byte hash differs from historical CI metadata, so no byte-identical comparison is claimed. The public frontend lacks the PA4 publication UI; VM access remains necessary. No deployed or held-out result is claimed.
+
+## 2026-12-02 - Local submission evidence
+
+- **Tool / task:** Codex; improve independently verifiable PA4 evidence without new model calls. The user chose to submit without red-team evidence; no target or attack results are invented.
+- **Verified:** Go format/vet, PostgreSQL-backed suite, all seven guardrail bypass mutations, five Node tooling tests and official hashes passed. Rebuilt checker produced valid model-off official and own outputs; the unchanged evaluator failed accuracy thresholds as expected. See [fresh local verification](PA4.md#fresh-local-verification).
+- **Rejected / limit:** Did not weaken the memory attack assertion when the full Docker suite failed: its memory case timed out instead of returning memory limit. It passed two of three isolated repeats and failed one. No passing full Docker result, held-out accuracy, deployed verification, live call or proxy access is claimed.
+
 ## 2026-11-28 - Publication UI and identical-source CI variability
 
 - **Tool / task:** Codex; continue remaining PA4 work without new paid calls. Compared successful PR run 46038997206 with failed main run 46101044500: GitHub reports zero source-file changes. Main had one wrongful finding and 8/9 own-case recall, so independent confirmation has not established reliability.

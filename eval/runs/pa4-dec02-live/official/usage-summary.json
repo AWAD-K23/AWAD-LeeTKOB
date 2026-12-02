@@ -1,0 +1,25 @@
+{
+  "model": "gemini-3.5-flash-lite",
+  "reservedCalls": 61,
+  "recordedCalls": 61,
+  "knownUsageCalls": 61,
+  "unknownUsageCalls": 0,
+  "unfinishedReservations": 0,
+  "successfulResponses": 61,
+  "errors": [],
+  "providerRequestIds": 61,
+  "inputTokens": 71142,
+  "outputTokens": 6147,
+  "thinkingTokens": 0,
+  "knownEstimatedCostMicroUsd": 36734,
+  "unknownUsageReservedMicroUsd": 0,
+  "estimatedUsdFor80SimilarCalls": 0.04817573770491803,
+  "minimumStartGapMs": 5000,
+  "peakRequestsIn60Seconds": 12,
+  "predictionPairs": 102,
+  "verdictCounts": {
+    "pass": 63,
+    "violation": 36,
+    "unsure": 3
+  }
+}

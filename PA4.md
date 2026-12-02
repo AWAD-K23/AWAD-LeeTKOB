@@ -211,9 +211,11 @@ or held-out performance. [Fresh upstream comparison](docs/PA4/evidence/official-
 also confirms all 128 pinned official files match the lecturer's archive.
 
 Private `marking.env` variable names: `MODEL_OFF`, `MODEL_NAME`, `MODEL_API_KEY`,
-and optionally `MODEL_LAB_BUDGET_MICRO_USD`. Use a dedicated working key; attach
-the file beside the ZIP and revoke the key after marking. No private marking file
-is created or committed here. The model must be enabled with `MODEL_OFF=0`.
+and optionally `MODEL_LAB_BUDGET_MICRO_USD`. Attach the file beside the ZIP.
+An ignored local `marking.env` was prepared using the existing shared project
+key as a fallback; it is not committed. This is not a dedicated key: revoking
+it may affect CI or deployment. A dedicated key and the marker's proxy still
+need verification. The model must be enabled with `MODEL_OFF=0`.
 
 ## Where we stop it
 
@@ -275,3 +277,55 @@ and checker checks do not establish those results.
 [Run 46036066453](https://github.com/AWAD-K23/AWAD-LeeTKOB/actions/runs/46036066453) later failed the official set with one wrongful finding, 36/37 recall and 2/102 unsure; own cases passed with 9/9 recall and no wrongful/unsure findings. All 77 calls have provider IDs and known usage, estimated US$0.043797; no provider errors or unknown reservations. [Compact audit](docs/PA4/evidence/confirmation-repeat-failure.json) preserves the result; the complete artifact was downloaded locally, without rerunning the model. This supersedes the earlier green run as current CI status.
 
 Both primary and confirmation responses cited input storage/read lines as proof of a prohibited buffer. The confirmation received the prior finding and repeated its evidence. The local candidate removes earlier conclusions/evidence from the provider request and its audit, retaining the selected constraints and sanitized numbered source for independent reassessment. The new wire/audit regression failed before the change and passes after; existing evidence/schema/budget/confirmation gates remain. This may reduce anchoring; correlated model errors are still possible. No paid rerun or push was performed, so live accuracy of this candidate remains unverified.
+
+## Submission status - December 2
+
+The team decided to proceed without red-team evidence because no target was assigned. No attacks are claimed and the draft self-assessment assigns zero for that criterion. [Self-assessment](SELF_ASSESSMENT_REPORT.md) estimates 57/100, including an uncertain held-out estimate based on the latest failed dev run. The final tag/CI, deployed PA4 checks, separate working marking.env, submission ZIP and Classroom receipt are not yet established. Do not represent the submission as complete until those steps have actually happened.
+
+### Fresh local verification
+
+On December 2, Go format/vet and the full PostgreSQL-backed suite passed on
+`e52a13a` with model calls disabled. A fresh [seven-guard mutation audit](docs/PA4/evidence/guardrail-mutations-dec02.json)
+passed each baseline and failed each bypass, including the persistent budget
+test against an isolated PostgreSQL container. Five Node tooling tests and all
+128 official hashes passed. The marker checker image built and generated all
+102 official and 20 own predictions in network-isolated, model-off containers.
+Both evaluator reports correctly failed semantic thresholds (official 40.5%
+recall, own 33.3%); this is command/format evidence, not live-model success or
+proof of proxy connectivity. Local output is under ignored `eval/runs/local-dec02-*`.
+
+The full Docker-backed Go suite failed: the memory attack was classified as
+time limit rather than memory limit. In three isolated repeats it passed twice
+and timed out once. The attack writes and reads allocation; neither its assertion
+nor sandbox limits were changed. This intermittent result remains unresolved and
+the full Docker suite is not claimed to pass on this machine.
+
+### December 2 real-model evaluation
+
+With user authorization, one combined run on commit `e52a13a` produced fresh
+predictions. [Official](eval/runs/pa4-dec02-live/official/report.txt): **PASS**,
+0 wrongful, 36/37 recall (97.3%) and 3/102 unsure (2.9%).
+[Own cases](eval/runs/pa4-dec02-live/extra/report.txt): **FAIL**, 0 wrongful,
+7/9 recall (77.8%) and 4/20 unsure (20.0%). Overall evaluator exit was 1.
+All 77 calls have provider IDs and known usage; no provider errors, unknown
+reservations or automatic retries were recorded. Estimated cost was US$0.043191
+(official US$0.036734, own US$0.006457). [Metadata and usage](eval/runs/pa4-dec02-live/run-summary.json)
+and full predictions/call logs are preserved. This local run does not establish
+tag CI, deployed behavior or held-out results. The local extra dataset hash in
+metadata reflects Windows working-tree bytes; thirteen of the twenty tracked
+files differ from committed bytes only by CRLF versus LF line endings. The
+historical CI hash differs, so this run is not asserted byte-identical to it.
+
+The two missed own violations were proposed correctly by both model calls, but
+confirmation omitted the CR character in the CRLF source lines, causing exact
+evidence validation to return unsure. A local checker change normalizes CRLF
+line separators in sanitized model input while retaining original source bytes
+for TA evidence. The new fake-model regression failed before the fix and passes
+after it; altered source text remains rejected. This code has not been evaluated
+with the real provider, and earlier results are not re-scored or overwritten.
+The fix is committed as `d80b1f6`. A [fresh seven-guard mutation audit](docs/PA4/evidence/guardrail-mutations-crlf.json)
+on that commit confirms each baseline passed and each guard bypass failed.
+
+The public site returned HTTP 200 on December 2, but its served JavaScript did
+not contain the published-result endpoint or review revision UI. The PA4 build
+has not been verified there; VM access and a deployment are still required.
