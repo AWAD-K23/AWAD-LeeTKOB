@@ -5,18 +5,12 @@ import (
 	"errors"
 	"io"
 	"net/http"
-	"regexp"
 	"strings"
-	"time"
 
 	"github.com/go-chi/chi/v5"
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
 )
-
-// time.Parse accepts some non-RFC3339 forms (single-digit hours, comma fractions
-// and out-of-range offsets); validate the wire shape before parsing the date.
-var deadlineTimestamp = regexp.MustCompile(`^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\.[0-9]+)?(Z|[+-]([01][0-9]|2[0-3]):[0-5][0-9])$`)
 
 // labInput matches the JSON sent by the TA lab form.
 type labInput struct {
@@ -111,19 +105,10 @@ func (s *Server) createLab(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// Omission stays compatible during rollout. Explicit null is not a timestamp.
-	var deadline *time.Time
-	if len(in.Deadline) != 0 {
-		var value string
-		if json.Unmarshal(in.Deadline, &value) != nil || !deadlineTimestamp.MatchString(value) {
-			fail(w, 400, "invalid-request", "Invalid request", "Provide a nonzero RFC3339 deadline with a timezone offset.")
-			return
-		}
-		parsed, err := time.Parse(time.RFC3339Nano, value)
-		if err != nil || parsed.IsZero() || parsed.Year() < 1 {
-			fail(w, 400, "invalid-request", "Invalid request", "Provide a nonzero RFC3339 deadline with a timezone offset.")
-			return
-		}
-		deadline = &parsed
+	deadline, err := parseDeadline(in.Deadline)
+	if err != nil {
+		fail(w, 400, "invalid-request", "Invalid request", "Provide a nonzero RFC3339 deadline with a timezone offset.")
+		return
 	}
 
 	// Keep the lab, test cases, and deductions together: a failure saves none of them.

@@ -30,6 +30,7 @@ func (s *Server) Routes() http.Handler {
 	r.Get("/labs/{labId}/review-queue", s.reviewQueue)
 	r.Get("/labs/{labId}/publication", s.publicationStatus)
 	r.Post("/labs/{labId}/publish", s.publish)
+	r.Post("/labs/{labId}/deadline", s.configureDeadline)
 	r.Get("/submissions/{submissionId}/published-result", s.publishedResult)
 	r.Get("/labs/{labId}/earlier-submissions", s.earlierSubmissions)
 	r.Post("/labs/{labId}/submissions/{submissionId}/constraints/{constraintId}/review", s.reviewDecision)
