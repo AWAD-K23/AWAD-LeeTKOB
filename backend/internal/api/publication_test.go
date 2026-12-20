@@ -248,7 +248,16 @@ func TestPublicationGate(t *testing.T) {
 	}
 	check(request("GET", resultPath, "", student), 404) // reviews alone never publish
 	check(request("POST", path+"/publish", body(p.Revision), ta), 200)
+	const publishedAtSentinel = "2001-01-01T00:00:00Z"
+	exec(`UPDATE lab_publications SET published_at=$2 WHERE lab_id=$1 AND revision=$3`, lab, publishedAtSentinel, p.Revision)
 	check(request("POST", path+"/publish", body(p.Revision), ta), 200) // repeat safely
+	var publishedAt time.Time
+	if err := db.QueryRow(ctx, `SELECT published_at FROM lab_publications WHERE lab_id=$1 AND revision=$2`, lab, p.Revision).Scan(&publishedAt); err != nil {
+		t.Fatal(err)
+	}
+	if !publishedAt.Equal(time.Date(2001, 1, 1, 0, 0, 0, 0, time.UTC)) {
+		t.Fatalf("idempotent Publish changed its publication timestamp: %s", publishedAt)
+	}
 	out := request("GET", resultPath, "", student)
 	check(out, 200)
 	var result struct {
