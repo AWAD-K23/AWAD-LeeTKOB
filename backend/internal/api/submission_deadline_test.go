@@ -106,6 +106,7 @@ func TestSubmissionDeadlineAdmission(t *testing.T) {
 					t.Fatalf("late request wrote data: before %d/%d/%d after %d/%d/%d",
 						beforeSubmissions, beforeJobs, beforeKeys, afterSubmissions, afterJobs, afterKeys)
 				}
+				requireAdmissionDrain(t, f)
 				return
 			}
 			var response submission
@@ -123,6 +124,7 @@ func TestSubmissionDeadlineAdmission(t *testing.T) {
 				t.Fatalf("accepted request not atomic: before %d/%d/%d after %d/%d/%d",
 					beforeSubmissions, beforeJobs, beforeKeys, afterSubmissions, afterJobs, afterKeys)
 			}
+			requireAdmissionDrain(t, f)
 		})
 	}
 }
@@ -172,5 +174,65 @@ func TestSubmissionIdempotencyAfterDeadline(t *testing.T) {
 	if beforeSubmissions != afterSubmissions || beforeJobs != afterJobs || beforeKeys != afterKeys {
 		t.Fatalf("retry mutated rows: before %d/%d/%d after %d/%d/%d",
 			beforeSubmissions, beforeJobs, beforeKeys, afterSubmissions, afterJobs, afterKeys)
+	}
+	requireAdmissionDrain(t, f)
+}
+
+func TestSubmissionFailureReleasesAdmissionBarrier(t *testing.T) {
+	for _, tc := range []struct {
+		name       string
+		body       string
+		jobFailure bool
+		want       int
+	}{
+		{name: "malformed request", body: "{", want: http.StatusBadRequest},
+		{name: "job insert rollback", body: `{"source":"int main() {}"}`, jobFailure: true, want: http.StatusServiceUnavailable},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			f := newStudentSubmissionFixture(t)
+			deadline := time.Date(2030, 6, 1, 12, 0, 0, 0, time.UTC)
+			f.exec(t, `UPDATE labs SET deadline=$2 WHERE id=$1`, f.lab, deadline)
+			var calls atomic.Int32
+			f.server.Now = func() time.Time {
+				if calls.Add(1) == 1 {
+					return deadline.Add(-time.Second)
+				}
+				return deadline.Add(time.Second)
+			}
+			if tc.jobFailure {
+				f.exec(t, `CREATE FUNCTION reject_test_job() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN RAISE EXCEPTION 'forced job insertion failure'; END $$`)
+				f.exec(t, `CREATE TRIGGER reject_test_job BEFORE INSERT ON jobs
+FOR EACH ROW EXECUTE FUNCTION reject_test_job()`)
+			}
+			out := f.submit("failure-cleanup", tc.body)
+			if out.Code != tc.want {
+				t.Fatalf("want HTTP %d, got %d: %s", tc.want, out.Code, out.Body)
+			}
+			if tc.jobFailure {
+				f.exec(t, `DROP TRIGGER reject_test_job ON jobs`)
+				f.exec(t, `DROP FUNCTION reject_test_job()`)
+			}
+			var rows int
+			if err := f.db.QueryRow(context.Background(), `SELECT count(*) FROM submissions WHERE lab_id=$1`, f.lab).Scan(&rows); err != nil {
+				t.Fatal(err)
+			}
+			if rows != 0 {
+				t.Fatalf("failed admission left %d submission rows", rows)
+			}
+			published := f.request(http.MethodPost, "/labs/"+f.lab+"/publish", `{"reviewRevision":1}`)
+			if published.Code != http.StatusOK {
+				t.Fatalf("barrier was not released after failed request: %d %s", published.Code, published.Body)
+			}
+		})
+	}
+}
+
+func requireAdmissionDrain(t *testing.T, f *studentSubmissionFixture) {
+	t.Helper()
+	ctx, cancel := context.WithTimeout(context.Background(), time.Second)
+	defer cancel()
+	if err := f.server.admissions.wait(ctx, f.lab); err != nil {
+		t.Fatalf("submission handler leaked its readiness registration: %v", err)
 	}
 }
