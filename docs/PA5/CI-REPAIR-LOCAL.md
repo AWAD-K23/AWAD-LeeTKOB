@@ -4,7 +4,8 @@
 
 Original tested head: `53a579348a93d83f867647d3d2443eeabd875295`.
 Unchanged base: `0ac368eff00e2fb3d974d1b22446e249277891f6`.
-Local history-cleaned head: `3b512a5cc4c87cb9c0f131f8f270eef3dd63fa96`.
+Intermediate history-cleaned head: `3b512a5cc4c87cb9c0f131f8f270eef3dd63fa96`
+(not the publishable base; see ancestry correction below).
 
 The existing isolated rewrite was reused, not restarted. Its 224 reachable
 commits retain corresponding authors, committers, dates and subjects. Only
@@ -14,6 +15,14 @@ backreference left by that rewrite is corrected in this follow-up commit.
 Original product SHAs in evidence remain historical provenance, not claims that
 those flows were rerun on this replacement. The original repository and its
 refs are unchanged. No published history has been rewritten.
+
+Independent ancestry verification caught unrelated historical normalization
+from the tree-filter rewrite. The repair reuses its three checksum-cleaned
+blobs, but reconstructs each original tree with only those allowed path edits,
+and preserves original raw commit metadata and parent topology. Unaffected
+commits, including verified main, retain their original object IDs. The final
+local follow-up is reparented onto that corrected history, with the tested
+product tree unchanged. This correction is entirely inside the isolated copy.
 
 ## Evidence fix and its boundary
 
@@ -68,6 +77,23 @@ The old PR head may remain addressable by GitHub after branch deletion; the
 unchanged checkout refspec does not fetch every historical PR ref. Running CI
 on the old PR itself would still scan its old merge/head ancestry and fail.
 No ref deletion, PR change, push or CI invocation is authorized by this file.
+
+The first local scope simulation scanned 392 commits with the old head present
+and exited 1 with three findings; without that newly imported old ref, it
+scanned 334 commits and exited 0. These counts precede the ancestry correction;
+the final scan must be repeated on the corrected exact head.
+
+## Local verification limits
+
+The new semantic regression was observed failing for primary-proof loss, then
+the semantic suite passed after the union fix. Go formatting, vet and the Go
+suite passed: 99 test/subtest passes and 41 skips (database and sandbox/compiler
+integration prerequisites were absent). Script tests passed 5/5. Official hash
+verification passed for 128 files. Frontend lint/format/types/build passed with
+two existing refresh warnings and a bundle-size warning; npm reported zero
+vulnerabilities. Docker-backed `verify-extra.mjs` was attempted but could not
+connect to the Windows Docker engine. No database/sandbox/e2e or real-model
+success is claimed from this local environment.
 
 ## Smallest bounded semantic diagnostic (proposal only)
 
