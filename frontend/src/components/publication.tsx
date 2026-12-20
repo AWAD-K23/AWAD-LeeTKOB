@@ -61,6 +61,12 @@ export function PublicationPanel({ labId }: { labId: string }) {
           ) : (
             <p>No deadline is configured.</p>
           )}
+          {!state.deadline && state.previouslyPublished && (
+            <p className="help-text">
+              This lab was previously published and cannot use one-time deadline
+              recovery. Contact an administrator for the approved next step.
+            </p>
+          )}
           {state.canSetDeadline && (
             <div className="form-section">
               <p>

@@ -109,16 +109,17 @@ func (s *Server) ensureSample(ctx context.Context, tx pgx.Tx, lab uuid.UUID, rev
 }
 
 type publicationProgress struct {
-	Revision        int64      `json:"reviewRevision"`
-	Required        int        `json:"required"`
-	Reviewed        int        `json:"reviewed"`
-	Pending         int        `json:"pending"`
-	Incomplete      int        `json:"incompleteSubmissions"`
-	Published       bool       `json:"published"`
-	Deadline        *time.Time `json:"deadline"`
-	DeadlineReached bool       `json:"deadlineReached"`
-	CanSetDeadline  bool       `json:"canSetDeadline"`
-	CanPublish      bool       `json:"canPublish"`
+	Revision            int64      `json:"reviewRevision"`
+	Required            int        `json:"required"`
+	Reviewed            int        `json:"reviewed"`
+	Pending             int        `json:"pending"`
+	Incomplete          int        `json:"incompleteSubmissions"`
+	Published           bool       `json:"published"`
+	Deadline            *time.Time `json:"deadline"`
+	DeadlineReached     bool       `json:"deadlineReached"`
+	CanSetDeadline      bool       `json:"canSetDeadline"`
+	CanPublish          bool       `json:"canPublish"`
+	PreviouslyPublished bool       `json:"previouslyPublished"`
 }
 
 func (s *Server) progress(ctx context.Context, tx pgx.Tx, lab uuid.UUID, revision int64) (publicationProgress, error) {
@@ -158,6 +159,7 @@ func (s *Server) progress(ctx context.Context, tx pgx.Tx, lab uuid.UUID, revisio
 	}
 	p.DeadlineReached = p.Deadline != nil && !now().Before(*p.Deadline)
 	p.CanSetDeadline = p.Deadline == nil && !everPublished
+	p.PreviouslyPublished = everPublished
 	p.CanPublish = p.DeadlineReached && p.Pending == 0 && p.Incomplete == 0 && !p.Published
 	return p, nil
 }

@@ -19,6 +19,7 @@ export type PublicationProgress = {
   deadlineReached: boolean;
   canSetDeadline: boolean;
   canPublish: boolean;
+  previouslyPublished: boolean;
 };
 export type Submission = {
   id: string;
