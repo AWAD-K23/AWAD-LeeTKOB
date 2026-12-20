@@ -112,7 +112,14 @@ test("TA sees why previously published labs cannot use deadline recovery", async
   );
   await page.route("**/api/labs", (route) =>
     route.fulfill({
-      json: [{ id: "lab-a", classId: "class-a", title: "Merge sort", statement: "Sort." }],
+      json: [
+        {
+          id: "lab-a",
+          classId: "class-a",
+          title: "Merge sort",
+          statement: "Sort.",
+        },
+      ],
     }),
   );
   await page.route("**/api/labs/lab-a/publication", (route) =>
@@ -141,6 +148,8 @@ test("TA sees why previously published labs cannot use deadline recovery", async
 
   await page.goto("/labs/lab-a/review");
   await expect(
-    page.getByText(/previously published and cannot use one-time deadline recovery/i),
+    page.getByText(
+      /previously published and cannot use one-time deadline recovery/i,
+    ),
   ).toBeVisible();
 });
