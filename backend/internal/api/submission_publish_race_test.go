@@ -9,13 +9,14 @@ import (
 	"time"
 )
 
-func TestPreCutoffReceiptPublishLockPolicyConflict(t *testing.T) {
+func TestPublishWaitsForOnTimeAdmissionAndIncludesSubmission(t *testing.T) {
 	f := newStudentSubmissionFixture(t)
 	deadline := time.Date(2030, 6, 1, 12, 0, 0, 0, time.UTC)
 	f.exec(t, `UPDATE labs SET deadline=$2 WHERE id=$1`, f.lab, deadline)
 
 	receiptCaptured := make(chan struct{})
 	releaseReceipt := make(chan struct{})
+	publishDone := make(chan *httptest.ResponseRecorder, 1)
 	var calls atomic.Int32
 	f.server.Now = func() time.Time {
 		if calls.Add(1) == 1 {
@@ -23,11 +24,7 @@ func TestPreCutoffReceiptPublishLockPolicyConflict(t *testing.T) {
 			<-releaseReceipt
 			return deadline.Add(-time.Microsecond)
 		}
-		return deadline.Add(time.Microsecond)
-	}
-	beforeRevision := int64(0)
-	if err := f.db.QueryRow(t.Context(), `SELECT review_revision FROM labs WHERE id=$1`, f.lab).Scan(&beforeRevision); err != nil {
-		t.Fatal(err)
+		return deadline.Add(time.Second)
 	}
 	submissionDone := make(chan *httptest.ResponseRecorder, 1)
 	go func() {
@@ -35,57 +32,72 @@ func TestPreCutoffReceiptPublishLockPolicyConflict(t *testing.T) {
 	}()
 	<-receiptCaptured
 
-	// Publish reaches and commits the same lab-row lock while the pre-cutoff
-	// submission has already captured its trusted receipt but has not started
-	// its transaction/admission. The empty lab is publishable immediately.
-	status := f.request(http.MethodGet, "/labs/"+f.lab+"/publication", "")
-	if status.Code != http.StatusOK {
+	go func() {
+		publishDone <- f.request(http.MethodPost, "/labs/"+f.lab+"/publish", `{"reviewRevision":1}`)
+	}()
+	var published *httptest.ResponseRecorder
+	select {
+	case published = <-publishDone:
 		close(releaseReceipt)
-		t.Fatalf("publication status: %d %s", status.Code, status.Body)
-	}
-	var progress publicationProgress
-	if err := json.Unmarshal(status.Body.Bytes(), &progress); err != nil {
-		close(releaseReceipt)
-		t.Fatal(err)
-	}
-	published := f.request(http.MethodPost, "/labs/"+f.lab+"/publish",
-		`{"reviewRevision":`+jsonNumber(progress.Revision)+`}`)
-	if published.Code != http.StatusOK {
-		close(releaseReceipt)
-		t.Fatalf("Publish did not win/commit the lab lock: %d %s", published.Code, published.Body)
+		<-submissionDone
+		if published.Code == http.StatusOK {
+			t.Fatalf("Publish committed while the pre-cutoff submission was in flight: %s", published.Body)
+		}
+		t.Fatalf("expected Publish to wait at the admission barrier, got early response %d: %s", published.Code, published.Body)
+	case <-time.After(2 * time.Second):
+		// The submit handler is deliberately blocked in the injected trusted
+		// clock. Publish must not return until this on-time request is recorded.
 	}
 	close(releaseReceipt)
 	submitted := <-submissionDone
+	if submitted.Code != http.StatusCreated {
+		t.Fatalf("on-time submission: %d %s", submitted.Code, submitted.Body)
+	}
+	published = <-publishDone
+	if published.Code == http.StatusOK {
+		t.Fatalf("Publish committed before judging the admitted submission: %s", published.Body)
+	}
 
-	var rows, jobs, revisionDelta, active, currentPublication, publishedResults int
+	var publications, jobs int
 	if err := f.db.QueryRow(t.Context(), `SELECT
- (SELECT count(*) FROM submissions WHERE lab_id=$1),
- (SELECT count(*) FROM jobs j JOIN submissions s ON s.id=j.submission_id WHERE s.lab_id=$1),
- (SELECT review_revision-$2 FROM labs WHERE id=$1),
  (SELECT count(*) FROM lab_publications WHERE lab_id=$1 AND active),
- (SELECT count(*) FROM lab_publications p JOIN labs l ON l.id=p.lab_id
-  WHERE p.lab_id=$1 AND p.active AND p.revision=l.review_revision),
- (SELECT count(*) FROM published_results WHERE lab_id=$1)`, f.lab, beforeRevision).
-		Scan(&rows, &jobs, &revisionDelta, &active, &currentPublication, &publishedResults); err != nil {
+ (SELECT count(*) FROM jobs j JOIN submissions s ON s.id=j.submission_id WHERE s.lab_id=$1 AND j.status <> 'completed')`,
+		f.lab).Scan(&publications, &jobs); err != nil {
 		t.Fatal(err)
 	}
-	if submitted.Code != http.StatusCreated || rows != 1 || jobs != 1 || revisionDelta == 0 ||
-		active != 1 || currentPublication != 0 || publishedResults != 0 {
-		t.Fatalf("unexpected receipt/Publish ordering: HTTP %d, rows=%d, jobs=%d, revisionDelta=%d, activePublications=%d, currentPublications=%d, publishedResults=%d; body=%s",
-			submitted.Code, rows, jobs, revisionDelta, active, currentPublication, publishedResults, submitted.Body)
+	if publications != 0 || jobs != 1 {
+		t.Fatalf("in-flight Publish left incomplete publication: active publications=%d pending jobs=%d", publications, jobs)
 	}
 
-	late := f.submit("genuinely-late-after-publish", `{"source":"int main() { return 1; }"}`)
-	var afterRows, afterJobs, afterDelta int
-	if err := f.db.QueryRow(t.Context(), `SELECT
- (SELECT count(*) FROM submissions WHERE lab_id=$1),
- (SELECT count(*) FROM jobs j JOIN submissions s ON s.id=j.submission_id WHERE s.lab_id=$1),
- (SELECT review_revision-$2 FROM labs WHERE id=$1)`, f.lab, beforeRevision).
-		Scan(&afterRows, &afterJobs, &afterDelta); err != nil {
+	var created submission
+	if err := json.Unmarshal(submitted.Body.Bytes(), &created); err != nil {
 		t.Fatal(err)
 	}
-	if late.Code != http.StatusConflict || afterRows != rows || afterJobs != jobs || afterDelta != revisionDelta {
-		t.Fatalf("genuinely late request changed published-lab state: HTTP %d rows=%d jobs=%d revisionDelta=%d; body=%s",
-			late.Code, afterRows, afterJobs, afterDelta, late.Body)
+	submission := created.ID
+	f.exec(t, `UPDATE jobs SET status='completed' WHERE submission_id=$1`, submission)
+	f.exec(t, `INSERT INTO judge_results(submission_id,verdict,detail) VALUES($1,'Wrong Answer','test result')`, submission)
+
+	status := f.request(http.MethodGet, "/labs/"+f.lab+"/publication", "")
+	if status.Code != http.StatusOK {
+		t.Fatalf("publication status after judging: %d %s", status.Code, status.Body)
+	}
+	var progress publicationProgress
+	if err := json.Unmarshal(status.Body.Bytes(), &progress); err != nil {
+		t.Fatal(err)
+	}
+	if progress.Incomplete != 0 || progress.Pending != 0 {
+		t.Fatalf("completed Wrong Answer should be eligible without TA findings: %+v", progress)
+	}
+	published = f.request(http.MethodPost, "/labs/"+f.lab+"/publish",
+		`{"reviewRevision":`+jsonNumber(progress.Revision)+`}`)
+	if published.Code != http.StatusOK {
+		t.Fatalf("subsequent Publish: %d %s", published.Code, published.Body)
+	}
+	var publishedID string
+	if err := f.db.QueryRow(t.Context(), `SELECT submission_id::text FROM published_results WHERE lab_id=$1`, f.lab).Scan(&publishedID); err != nil {
+		t.Fatal(err)
+	}
+	if publishedID != submission {
+		t.Fatalf("subsequent Publish included %s, want admitted on-time submission %s", publishedID, submission)
 	}
 }
