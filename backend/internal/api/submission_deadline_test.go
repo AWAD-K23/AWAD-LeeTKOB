@@ -126,3 +126,51 @@ func TestSubmissionDeadlineAdmission(t *testing.T) {
 		})
 	}
 }
+
+func TestSubmissionIdempotencyAfterDeadline(t *testing.T) {
+	f := newStudentSubmissionFixture(t)
+	deadline := time.Date(2030, 6, 1, 12, 0, 0, 0, time.UTC)
+	f.exec(t, `UPDATE labs SET deadline=$2 WHERE id=$1`, f.lab, deadline)
+	var calls atomic.Int32
+	f.server.Now = func() time.Time {
+		calls.Add(1)
+		return deadline.Add(-time.Second)
+	}
+
+	first := f.submit("replay-after-cutoff", `{"source":"int main() {}"}`)
+	if first.Code != http.StatusCreated {
+		t.Fatalf("initial submission: %d %s", first.Code, first.Body)
+	}
+	var beforeSubmissions, beforeJobs, beforeKeys int
+	if err := f.db.QueryRow(context.Background(), `SELECT
+ (SELECT count(*) FROM submissions WHERE lab_id=$1),
+ (SELECT count(*) FROM jobs j JOIN submissions s ON s.id=j.submission_id WHERE s.lab_id=$1),
+ (SELECT count(*) FROM idempotency_keys WHERE lab_id=$1)`, f.lab).Scan(&beforeSubmissions, &beforeJobs, &beforeKeys); err != nil {
+		t.Fatal(err)
+	}
+	f.server.Now = func() time.Time {
+		calls.Add(1)
+		return deadline
+	}
+
+	replay := f.submit("replay-after-cutoff", `{"source":"int main() {}"}`)
+	if replay.Code != http.StatusCreated || replay.Header().Get("Idempotent-Replayed") != "true" ||
+		replay.Body.String() != first.Body.String() {
+		t.Fatalf("matching retry did not replay stored 201 body: %d %s", replay.Code, replay.Body)
+	}
+	mismatch := f.submit("replay-after-cutoff", `{"source":"int main() { return 1; }"}`)
+	if mismatch.Code != http.StatusUnprocessableEntity || !strings.Contains(mismatch.Body.String(), "/idempotency-key-reused") {
+		t.Fatalf("mismatched retry changed behavior: %d %s", mismatch.Code, mismatch.Body)
+	}
+	var afterSubmissions, afterJobs, afterKeys int
+	if err := f.db.QueryRow(context.Background(), `SELECT
+ (SELECT count(*) FROM submissions WHERE lab_id=$1),
+ (SELECT count(*) FROM jobs j JOIN submissions s ON s.id=j.submission_id WHERE s.lab_id=$1),
+ (SELECT count(*) FROM idempotency_keys WHERE lab_id=$1)`, f.lab).Scan(&afterSubmissions, &afterJobs, &afterKeys); err != nil {
+		t.Fatal(err)
+	}
+	if beforeSubmissions != afterSubmissions || beforeJobs != afterJobs || beforeKeys != afterKeys {
+		t.Fatalf("retry mutated rows: before %d/%d/%d after %d/%d/%d",
+			beforeSubmissions, beforeJobs, beforeKeys, afterSubmissions, afterJobs, afterKeys)
+	}
+}
