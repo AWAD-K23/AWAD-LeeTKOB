@@ -50,14 +50,34 @@ UI requires a `datetime-local` value, interprets it in the browser timezone and
 sends an explicit UTC instant. The TA review UI provides one-time legacy
 recovery and displays server-authoritative publication readiness.
 
-Late-submission admission and counted-submission freeze remain separate work;
-this transition alone does not enforce FAQ-02/03. Appeals remain separate.
+FAQ-02/03 submission admission uses one trusted server receipt instant. A new
+request is admitted only before a configured deadline (strict `<`); a request
+received at equality is late. Successful idempotency replay/mismatch checks
+precede late rejection, and labs without deadlines remain open. Review, progress,
+Publish snapshots and student result visibility use the latest eligible
+pre-deadline submission per student, ordered by `(created_at DESC, id DESC)`;
+verdict does not affect which eligible attempt counts. Appeals remain separate.
+
+**Known unresolved race:** a request may capture a pre-cutoff receipt and remain
+in flight before it records admission while Publish acquires the lab lock first.
+The deterministic PostgreSQL regression records this exact outcome: Publish
+commits an empty snapshot; the request then returns 201 with its pre-cutoff
+timestamp, inserts a submission/job, and advances `review_revision`. The active
+publication remains stored but is no longer the current visible revision. Thus
+strict receipt-time admission and preventing any post-Publish population
+mutation cannot both be guaranteed by the current lab-row lock alone. This
+slice does not silently reject the pre-cutoff request or mutate published marks
+to resolve that policy conflict. A genuinely post-cutoff new request is
+rejected without rows or revision changes. Product policy for the in-flight
+case remains required before claiming a fully frozen population.
 
 ## Existing review and result semantics
 
-The counted submission is the latest `(created_at, id)` for each student in a lab,
-including pending and failed attempts. Earlier attempts remain read-only. Accepted
-counted attempts contribute one finding per current lab constraint. Every violation
+The counted submission is the latest eligible `(created_at, id)` for each student
+in a lab: with no deadline all attempts are eligible; with a deadline, only
+strictly pre-deadline receipts are eligible. Pending, failed and non-Accepted
+attempts can be counted. Earlier and post-deadline attempts remain read-only.
+Accepted counted attempts contribute one finding per current lab constraint. Every violation
 and unsure requires a TA decision. Of all pass findings in that lab population,
 the server uniformly samples `ceil(passCount / 10)` without replacement.
 

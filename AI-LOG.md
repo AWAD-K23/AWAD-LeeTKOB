@@ -1,5 +1,13 @@
 # AI log
 
+## 2026-12-20 - PA5 FAQ-02/03 submission admission and population
+
+- **Scope:** Local slice on `pa5/faq12-deadline-20261220`. No push, merge, tag, deployment, paid call, or rehearsal-stack change. Appeals remain separate.
+- **Changed:** New submissions use one trusted server receipt instant, reject equality/after cutoff without rows/jobs/keys, preserve no-deadline compatibility and idempotent replay/mismatch ordering. Review, progress and Publish now select the latest strictly pre-deadline eligible attempt (or any attempt without a deadline), with deterministic `(created_at,id)` ordering. Older/late attempts remain read-only.
+- **Test-first commits:** Admission RED `6089f0d` then implementation `c000921`; replay characterization `8ea9034`; latest eligible population RED `6ac9f66` then shared selector and review/Publish/student-mark coverage `b8d3b3d`; Publish race RED `f8a72c0`.
+- **Verified race conflict:** A pre-cutoff receipt (`deadline−1µs`) paused before admission while Publish acquires/commits the lab lock first then returns 201 and inserts a submission/job. The active publication remains stored but no longer matches the current review revision. Rejecting the request violates strict FAQ receipt semantics; accepting it invalidates the published revision. Existing lock alone cannot settle this. A passing characterization and exact outcome are documented in [verification](docs/PA5/FAQ02-03-SUBMISSION-FREEZE-VERIFICATION.md); do not claim the freeze is complete pending product policy.
+- **Environment/limits:** Private PostgreSQL 18 cluster at `127.0.0.1:55433`, isolated from rehearsal Compose. Full verification/checkpoint still in progress; no external operations.
+
 ## 2026-12-20 - PA5 FAQ-12 deadline and legacy recovery
 
 - **Scope:** Continued only in isolated branch `pa5/faq12-deadline-20261220` from the approved development base. No push, merge, tag, deployment, paid model call, or rehearsal-stack/Docker change.
