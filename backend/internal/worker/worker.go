@@ -15,6 +15,7 @@ import (
 	"leetkob/backend/internal/hardrules"
 	"leetkob/backend/internal/sandbox"
 	"leetkob/backend/internal/semantic"
+	"leetkob/backend/internal/telemetry"
 )
 
 var ErrLeaseLost = errors.New("job lease no longer belongs to this worker")
@@ -45,7 +46,15 @@ func (w Worker) Claim(ctx context.Context) (Job, error) {
 }
 
 // Complete saves all findings together after checking this worker still owns the job.
-func (w Worker) Complete(ctx context.Context, job Job, verdict, detail string, checks []hardrules.Verdict) error {
+func (w Worker) Complete(ctx context.Context, job Job, verdict, detail string, checks []hardrules.Verdict) (errOut error) {
+	ctx, finish := telemetry.Start(ctx, "worker", "result.store")
+	defer func() {
+		if errOut != nil {
+			finish("error")
+		} else {
+			finish("ok")
+		}
+	}()
 	tx, err := w.DB.Begin(ctx)
 
 	if err != nil {
@@ -108,6 +117,25 @@ func (w Worker) ProcessOne(ctx context.Context) (bool, error) {
 		return false, err
 	}
 
+	var lab string
+	var queued time.Time
+	if err = w.DB.QueryRow(ctx, "SELECT s.lab_id::text,j.created_at FROM submissions s JOIN jobs j ON j.submission_id=s.id WHERE j.id=$1", job.ID).Scan(&lab, &queued); err != nil {
+		return true, err
+	}
+	ctx = telemetry.With(ctx, &telemetry.Scope{DB: w.DB, Submission: job.SubmissionID, Lab: lab, Parent: "intake"})
+	// Cross-process queue wait is explicitly wall-clock age, not a monotonic duration.
+	telemetry.Record(w.DB, telemetry.Event{SubmissionID: job.SubmissionID, LabID: lab, SpanID: "queue-" + job.Token,
+		ParentID: "intake", Service: "worker", Stage: "queue.wait.wall", Outcome: "claimed", StartedAt: queued,
+		DurationMS: float64(time.Since(queued).Microseconds()) / 1000})
+	ctx = telemetry.With(ctx, &telemetry.Scope{DB: w.DB, Submission: job.SubmissionID, Lab: lab, Parent: "queue-" + job.Token})
+	ctx, finishJob := telemetry.Start(ctx, "worker", "worker.process")
+	defer func() {
+		if err != nil {
+			finishJob("error")
+		} else {
+			finishJob("ok")
+		}
+	}()
 	workCtx, cancel := context.WithCancel(ctx)
 	defer cancel()
 	// Refresh the lease while compilation and multiple test cases run. A failed
@@ -154,6 +182,9 @@ func (w Worker) ProcessOne(ctx context.Context) (bool, error) {
 
 // judge runs private tests first, then checks rules only for Accepted code.
 func (w Worker) judge(ctx context.Context, job Job) error {
+	ctx, finishJudge := telemetry.Start(ctx, "worker", "judge")
+	judgeOutcome := "error"
+	defer func() { finishJudge(judgeOutcome) }()
 	var source []byte
 	var lab string
 
@@ -200,10 +231,12 @@ func (w Worker) judge(ctx context.Context, job Job) error {
 		}
 
 		if result.Verdict != "Executed" {
+			judgeOutcome = result.Verdict
 			return w.Complete(ctx, job, result.Verdict, fmt.Sprintf("Test case %d did not complete successfully.", i+1), nil)
 		}
 
 		if normalize(result.Output) != normalize(test.expected) {
+			judgeOutcome = "Wrong Answer"
 			return w.Complete(ctx, job, "Wrong Answer", fmt.Sprintf("Output did not match test case %d.", i+1), nil)
 		}
 	}
@@ -233,8 +266,18 @@ func (w Worker) judge(ctx context.Context, job Job) error {
 		return err
 	}
 
+	// End pure judge timing before rules/model work; the outer worker span
+	// remains the parent of those subsequent stages.
+	judgeOutcome = "Accepted"
+	finishJudge(judgeOutcome)
 	// Rule findings are separate from the program verdict and TA deductions.
-	checks, err := hardrules.Check(ctx, w.Runner, source, constraints)
+	ruleCtx, finishRules := telemetry.Start(ctx, "worker", "rules")
+	checks, err := hardrules.Check(ruleCtx, w.Runner, source, constraints)
+	if err != nil {
+		finishRules("error")
+	} else {
+		finishRules("ok")
+	}
 
 	if err != nil {
 		// A failed syntax check is uncertain, never an automatic pass or deduction.
@@ -254,6 +297,8 @@ func (w Worker) judge(ctx context.Context, job Job) error {
 		}
 	}
 
+	modelCtx, finishModel := telemetry.Start(ctx, "worker", "model.stage")
+	modelOutcome := "skipped_no_checker"
 	if w.SemanticFor != nil {
 		var statement, studentID, email string
 		err := w.DB.QueryRow(ctx, `SELECT l.statement,u.id::text,u.email
@@ -265,14 +310,26 @@ func (w Worker) judge(ctx context.Context, job Job) error {
 		}
 
 		checker := w.SemanticFor(lab, job.SubmissionID)
+		modelOutcome = "skipped_no_semantic_constraints"
+		for _, check := range checks {
+			if check.Source == "semantic_pending" {
+				modelOutcome = "evaluated"
+				if !checker.Enabled {
+					modelOutcome = "skipped_disabled"
+				}
+				break
+			}
+		}
 		checker.Redactions = []string{studentID, email}
 		// Account email is the only name-like account field in this schema.
 		if local, _, ok := strings.Cut(email, "@"); ok && len(local) >= 3 {
 			checker.Redactions = append(checker.Redactions, local)
 		}
-		checks = checker.Check(ctx, statement, source, constraints, checks)
+		checks = checker.Check(modelCtx, statement, source, constraints, checks)
 	}
+	finishModel(modelOutcome)
 
+	judgeOutcome = "Accepted"
 	return w.Complete(ctx, job, "Accepted", "All test cases passed.", checks)
 }
 

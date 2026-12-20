@@ -15,6 +15,8 @@ import (
 	"leetkob/backend/internal/hardrules"
 	"leetkob/backend/internal/sandbox"
 	"leetkob/backend/internal/semantic"
+	"leetkob/backend/internal/telemetry"
+	"time"
 )
 
 type fakeRunner struct{}
@@ -374,6 +376,35 @@ func TestDurableWorker(t *testing.T) {
 		var after int64
 		if err := db.QueryRow(ctx, `SELECT COALESCE(sum(charged_micro_usd),0)::bigint FROM model_calls WHERE lab_id=$1`, lab).Scan(&after); err != nil || after != charged {
 			t.Fatalf("cap changed balance: %d -> %d: %v", charged, after, err)
+		}
+	})
+	t.Run("provider telemetry records success and timeout without payloads", func(t *testing.T) {
+		id := enqueue()
+		for _, outcome := range []string{"response_received", "request_timeout"} {
+			m := &budgetedModel{db: db, lab: lab, submission: id, config: ModelConfig{BudgetMicroUSD: 100000000}}
+			m.newModel = func(record func(semantic.CallLog) error) (semantic.Model, error) {
+				return fakeSemanticModel(func(context.Context, semantic.Request) ([]byte, error) {
+					return nil, record(semantic.CallLog{Model: semantic.SupportedModel, ProviderID: "fake-request-id",
+						StartedAt: time.Now().UTC(), DurationMS: 12, UsageKnown: true, CostMicroUSD: 7, Outcome: outcome,
+						Prompt: semantic.Request{Source: "never-log-code", Statement: "never-log-tests"}, Response: json.RawMessage(`{"secret":"never-log-response"}`)})
+				}), nil
+			}
+			if _, err := m.Generate(telemetry.With(ctx, &telemetry.Scope{DB: db, Lab: lab, Submission: id, Parent: "model-parent"}), semantic.Request{}); err != nil {
+				t.Fatal(err)
+			}
+		}
+		var success, timeout int
+		if err := db.QueryRow(ctx, `SELECT count(*) FILTER(WHERE outcome='ok'),count(*) FILTER(WHERE outcome='timeout') FROM telemetry_spans WHERE submission_id=$1 AND stage='provider.call'`, id).Scan(&success, &timeout); err != nil || success != 1 || timeout != 1 {
+			t.Fatalf("provider outcomes success=%d timeout=%d err=%v", success, timeout, err)
+		}
+		var data string
+		if err := db.QueryRow(ctx, `SELECT string_agg(call_log::text,'') FROM model_calls WHERE submission_id=$1`, id).Scan(&data); err != nil {
+			t.Fatal(err)
+		}
+		for _, payload := range []string{"never-log", "prompt", "response\""} {
+			if strings.Contains(data, payload) {
+				t.Fatalf("payload in audit %s", data)
+			}
 		}
 	})
 }

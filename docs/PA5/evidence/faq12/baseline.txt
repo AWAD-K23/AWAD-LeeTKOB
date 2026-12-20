@@ -1,0 +1,12 @@
+ok  	leetkob/backend/cmd/checker	2.441s
+?   	leetkob/backend/cmd/create-user	[no test files]
+?   	leetkob/backend/cmd/migrate	[no test files]
+?   	leetkob/backend/cmd/server	[no test files]
+ok  	leetkob/backend/cmd/worker	1.109s
+ok  	leetkob/backend/internal/api	8.785s
+ok  	leetkob/backend/internal/checker	2.002s
+ok  	leetkob/backend/internal/hardrules	1.299s
+?   	leetkob/backend/internal/localenv	[no test files]
+ok  	leetkob/backend/internal/sandbox	0.939s
+ok  	leetkob/backend/internal/semantic	32.886s
+ok  	leetkob/backend/internal/worker	3.130s

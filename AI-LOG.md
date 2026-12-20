@@ -1,27 +1,98 @@
 # AI log
 
-## 2026-12-02 - Dependency audit follow-up
+## 2026-12-20 — PA5 C3 instrumentation and local alert recovery
 
-- **Tool / task:** Codex; prepare our PA4 branch independently after the user requested ignoring the teammate branch. The first PR run failed its dependency security check while live evaluation was still running; it was cancelled to limit additional provider spending.
-- **Changed:** Updated the lockfile resolutions for vulnerable `cross-spawn` and `minimatch` through `npm audit fix --package-lock-only`. No application behavior, evaluator data, labels, tests or thresholds were changed. A clean install and audit report zero vulnerabilities.
-- **Limit:** Cancellation does not make the failed run pass. A fresh required PR evaluation and independent reviewer approval are still necessary.
+- **Scope / source:** GPT-6 Luna Fast in OpenCode; isolated branch
+  `pa5/faq12-deadline-20261220`. Starting handoff `2aeac8b`; regression RED
+  checkpoints `8e10b60` and `d2cb7aa`; runtime instrumentation
+  `8064bf173bcd4550d4b33c23dfb8fc635e80e8d2`; SLO boundary tests `e56c363`.
+  No push, merge, tag, public deployment, paid provider call or submission.
+  The dirty main `docs/PA3/MEMBER3-HANDOFF.md` was left unchanged.
+- **Changed:** Added fixed-column durable payload-free spans and JSON logs across
+  intake, queue, worker, sandbox, rules, model-stage/call and stored result; TA-
+  scoped dashboard/JSON access; monotonic in-process durations; and persisted
+  cumulative per-lab 95%-within-60s alert transitions. Cross-process queue wait
+  and receipt-to-result SLO are explicitly wall-clock/database measures.
+- **Local rehearsal:** Exact API product source `8064bf1` ran in the reused
+  isolated WSL stack. A fresh submission caused the SLO to FIRE at 1/1; after
+  the restricted real worker returned Accepted late, it remained FIRING. Nineteen
+  sequential timely real sandbox results then produced 20 results with one
+  breach (95% timely) and the persisted alert RESOLVED. Database reconciliation:
+  20 submissions/results, all Accepted, zero model-call rows/charges; model off,
+  queue drained. Evidence: [C3 bundle](docs/PA5/evidence/c3/README.md).
+- **First failure / rejected workaround:** The first separate lab's two-header
+  C++ smoke returned a genuine 23.6s sandbox wall-limit TLE amid measured WSL
+  host load above 50 on 8 CPUs. It remains retained with its actual firing/partial
+  trace; contention is only a plausible contributor. The retry used `<cstdio>`
+  and a two-integer fixture with a genuine `printf` hard rule to reduce compiler
+  work. No sandbox limits or verdicts were relaxed, and the failed result was not
+  rewritten as success.
+- **Privacy / security / cost:** 41 inspected sandbox create events matched the
+  existing image policy: uid 65534, network none, 256 MiB, PID 32, read-only
+  root, all capabilities dropped, no bind mounts, non-privileged and no model
+  key. Local C3 ledger shows zero calls and zero charged microUSD; real-provider
+  behavior, request IDs, usage and cost remain NOT VERIFIED. Public telemetry,
+  autonomous monitor supervision/notifications and marking credentials remain
+  release blockers.
+- **Verification / cleanup:** Full Go/PostgreSQL suite, vet, Go formatting,
+  focused race regressions and frontend lint/format/types/build passed on the
+  implementation candidate; Node harness/monitor syntax, docs links, credential
+  scan and `git diff --check` were rechecked after the live run. Frontend retained
+  two existing Fast Refresh warnings and bundle-size warning. Stopped only the
+  recorded C3 recovery worker; left reused API/web/PostgreSQL and unrelated
+  services intact.
 
-## 2026-12-02 - Fresh live evaluation
+## 2026-12-20 — PA5 real worker flow, load/telemetry preparation, release gates
 
-- **Tool / task:** Codex; user authorized a fresh real-model evaluation while pursuing stronger PA4 evidence. The official set passed (0 wrongful, 36/37 recall, 3/102 unsure); own cases failed (0 wrongful, 7/9 recall, 4/20 unsure). All 77 calls have provider IDs/known usage, no errors or retries; estimated US$0.043191. [Run evidence](eval/runs/pa4-dec02-live/run-summary.json) retains both reports and audit logs.
-- **Changed / limit:** Preserved the failed result rather than retrying or altering cases. Windows own-dataset byte hash differs from historical CI metadata, so no byte-identical comparison is claimed. The public frontend lacks the PA4 publication UI; VM access remains necessary. No deployed or held-out result is claimed.
+- **Tool / scope:** GPT-6.1 Sol in OpenCode; local Windows Playwright and Ubuntu-24.04/WSL Docker. Product tested at `a32286d38d579cd25ba97a83f06380f0116fe74f`; evidence harness checkpoint `0453b49`, successful C2 evidence `b2228c4`. Existing isolated Compose project/database reused; dirty main and unrelated services preserved. No push, merge, tag, public deploy, submission or paid call.
+- **Changed — real flow:** Added a repeatable browser harness with separate authenticated contexts, real student submission, real restricted worker, exact-line TA review and actual Publish/appeal controls. Successful run: 11:20:31Z queued, 11:21:27Z student saw Accepted with zero reloads, 11:22:04Z Publish refused pending review, 11:22:08Z Publish stored mark 7, 11:22:17Z open student page showed accepted appeal/mark 10 and reason. Original mark remains 7. Evidence in `docs/PA5/evidence/real-flow/`.
+- **Rejected / caught mistakes:** The first harness relied on the asynchronously populated class dropdown default and created a lab in the TA's other class; student labs were empty. Read-only DB diagnosis showed zero submissions/publications there. Explicitly selecting the class fixed the harness. The second harness omitted the documented backticks around `std::sort`; the worker correctly returned `semantic_pending`, not a hard-rule violation. Retained both failed attempts and reran with a fresh correctly declared lab; never overwrote a verdict or weakened the scanner. These were assistant setup mistakes, not semantic successes.
+- **Changed — load:** Added a zero-dependency Node/container harness, distinct accounts, bounded pre-burst login, stable retry keys, burst/final timing and status reports. Mock protocol test passed. Live sandbox smoke: 3/3 Accepted, zero 5xx/duplicates, 40.512s observed drain, 3 hard-rule violations; database model ledger 0 calls/0 microUSD. Based on that measured serial throughput, a second trusted worker was added for the 80-account run; no claimed single-worker 80 baseline.
+- **Changed — observation and drill:** Inventoried missing native HTTP correlation/spans/dashboard; added external local queue sampling and actual sandbox-create audit. The controlled 35s worker-hold drill fired the oldest-job >30s warning at 11:18:58Z and resolved at 11:19:13Z. It is not the deployed percentile SLO alert. Post-mortem includes the actual evidence and owned follow-ups.
+- **Verified boundary:** Real infinite loop returned TLE after 9,968ms including startup/compilation, before the helper's 20,000ms wall fallback. Actual sandbox audit shows non-root, network none, 256MiB, PID limit 32, read-only root, dropped capabilities, no host binds/key. No claim of FAQ-default parity beyond the measured existing policy.
+- **Release / rejected claims:** Fresh read-only GitHub query: main `0ac368e`, PR #29 OPEN at `cc09ea5`, no `pa5` tag. Prepared local release/rollback/video/ZIP gates; ignored ZIP-only `ACCESS.md`. Did not mistake Dec 23 marking-window end for a verified deadline extension, prior seeded results for a full worker run, or local model-off evidence for paid semantic verification.
+- **Cost / limits:** Model-off local C2 ledger measured 0 calls and 0 charged microUSD. Production provider remains the configured Gemini implementation, but the deployed model, current cap and a fresh real semantic verdict/cost are NOT VERIFIED. Full C3 distributed tracing and public release/video remain blocked. Live 80-account outcome is recorded separately when completed, not inferred from smoke.
+- **Final load measurement:** Actual two-worker burst at 11:25:15Z dispatched 80 distinct students in 117ms; 80 HTTP 201 and 80 Accepted by 11:32:42Z, zero 5xx, duplicate jobs/results or retries. Request p50/p95 1,463/2,003ms; submit-to-observed-final p50/p95 250,753/429,744ms; drain 446,782ms. Read-only DB reconciliation confirms 80 submissions/students/jobs/results and hard-rule violations, zero model calls and zero charged microUSD. This is local hard-rule throughput, not public/semantic-provider verification. During-run screenshot and raw outputs are linked from `load/RESULT.md`.
+- **Final checks / cleanup:** Full Go suite against isolated PostgreSQL 17, vet, Go formatting, frontend lint/format/types/build and Node harness test passed. Frontend retained two Fast Refresh warnings and a bundle-size warning. Stopped exactly the two rehearsal workers and the two external observers; left the reused API/web/PostgreSQL stack healthy and all unrelated services intact. No production behavior changed in these evidence commits.
+- **Rejected — reporting:** The first post-mortem draft paired the earlier failed attempt with the later retained worker log. Evidence review caught the mismatch; the final timeline uses the successful run's single submission ID, retained log and 56.8s observation. Also rejected equating C4's 15-minute pass with the proposed 60s SLO: the measured burst p95 429.744s fails that target.
 
-## 2026-12-02 - Local submission evidence
+## 2026-12-20 - PA5 FAQ-13/14 appeals
 
-- **Tool / task:** Codex; improve independently verifiable PA4 evidence without new model calls. The user chose to submit without red-team evidence; no target or attack results are invented.
-- **Verified:** Go format/vet, PostgreSQL-backed suite, all seven guardrail bypass mutations, five Node tooling tests and official hashes passed. Rebuilt checker produced valid model-off official and own outputs; the unchanged evaluator failed accuracy thresholds as expected. See [fresh local verification](PA4.md#fresh-local-verification).
-- **Rejected / limit:** Did not weaken the memory attack assertion when the full Docker suite failed: its memory case timed out instead of returning memory limit. It passed two of three isolated repeats and failed one. No passing full Docker result, held-out accuracy, deployed verification, live call or proxy access is claimed.
+- **Scope:** Continued from `0b1b5266f1cc59415b405dfe410f7151c4cf85c5` on the isolated `pa5/faq12-deadline-20261220` worktree. No push, merge, tag, deployment, submission or paid call.
+- **Contract:** One appeal per current published deduction through day seven, with a sentence; assigned TA gives a reason for acceptance or rejection; rejection is terminal. `published_results` remains the original snapshot and later marks use append-only adjustment history. Manual correction is a separate operation.
+- **Test-first:** PostgreSQL HTTP tests failed before production code because published result mark fields and appeal/manual-mark routes were absent. Test-only checkpoint `2c158ee`. Added concurrent duplicate appeal and accept/reject decision coverage; the appeal race test passed ten repetitions and under Go race detection.
+- **Changed:** Added appeal and append-only mark-adjustment migration, owner/assigned-TA guarded endpoints, per-deduction statuses and mark history, plus student polling and TA decision/manual-correction UI. The current score composes accepted appeals and later manual corrections without mutating the baseline.
+- **Local rehearsal:** Private PostgreSQL 18 and temporary accounts/data only. Pre-publication request returned 409, cross-student request 404, accepted and rejected decisions 200, reopen attempt 409, manual correction 200. Student result returned current mark 8, original mark 5, both appeal outcomes/reasons, and appeal/manual histories (5→7, 7→8).
+- **C2 browser evidence follow-up:** After the initial OpenCode browser click transport failed with `DOM.getNodeForLocation`, Playwright used separate authenticated student/TA contexts and successfully clicked the student appeal controls plus TA **Accept and remove deduction** and **Reject appeal** controls. The student result page remained open during both TA decisions and polling updated it to current 7 / 10 (original 5 / 10), both statuses and reasons, without reload. Reopen returned 409. Screenshots and Playwright JSON are in `docs/PA5/evidence/`. This was seeded data, not judge-to-Publish; no paid semantic verification was run.
+- **Verification:** `go -C backend test ./... -count=1`, appeal-focused `go test -race`, `go vet`, Go formatting, `npm run check --prefix frontend`, and `git diff --check` passed. Frontend check emitted two existing Fast Refresh warnings and a chunk-size warning.
+- **Commits:** Test RED `2c158ee`; API/migration `e4bb0464f3ab6f0740141f21ab98d21acd6312b2`; UI/docs `fb5716a6095457c2263bbb651b850f8081080d6e`.
+- **Cleanup / evidence:** Stopped the private API, frontend and PostgreSQL processes after the final Playwright run; verified ports 8080, 5173 and 55434 have no listeners. Retained the isolated temporary database files, without deleting them. See [appeal verification](docs/PA5/FAQ13-14-APPEALS-VERIFICATION.md) and [publication contract](docs/contract/publication.md). No remote Git operations.
 
-## 2026-11-28 - Publication UI and identical-source CI variability
+## 2026-12-20 - PA5 FAQ-02/03 Publish admission readiness barrier
 
-- **Tool / task:** Codex; continue remaining PA4 work without new paid calls. Compared successful PR run 46038997206 with failed main run 46101044500: GitHub reports zero source-file changes. Main had one wrongful finding and 8/9 own-case recall, so independent confirmation has not established reliability.
-- **Changed:** Added sampled/required-review labels, publication progress and server-error handling, Publish, and polling student published results with 404/invalidation hiding. Added a mocked browser regression covering pending review, stale denial, configured deduction despite injection text, publication and later invalidation. Existing browser fixtures now stub the added reads without removing assertions. Expanded PA4 fairness analysis and updated the plan. Generalized paid CI to PRs/tags, skipping duplicate main runs while preserving the required PR gate.
-- **Verified / limits:** Frontend lint/format/types/build and the full twelve-test browser suite passed; only existing lint/bundle warnings. Browser tests use mocked APIs, not deployed authorization or real-model evidence. User confirmed no red-team assignment yet; target/results remain empty. No deployment, external attacks, paid call, push, merge or release was performed.
+- **Scope:** Continued locally from `d06a5182443f2b600b226d347a3e0bc4f24e6776` on `pa5/faq12-deadline-20261220`. No push, deployment, paid call, or rehearsal-stack change.
+- **Contract check:** Official FAQ-02 says the latest pre-deadline submission counts irrespective of verdict and the queue is provisional until cutoff. FAQ-03 explicitly uses server receipt rather than judging completion. FAQ-12 requires elapsed deadline and completed TA review; repeat Publish is idempotent and does not alter prior publication. Existing contract also gates incomplete judging.
+- **Test-first:** PostgreSQL regression `0801c98` failed before the fix because Publish returned 200 with an empty snapshot while a pre-cutoff receipt handler was held. Barrier implementation `6f086d4` made Publish wait for registrations to drain before its existing locked guards. Final review found session middleware ran before handler registration; PostgreSQL regression `17a95f3` failed because that request was not registered, and `f71fe5e` moved registration and trusted timestamp capture to the outer API wrapper before session loading. The receipt timestamp and `< deadline` decision remain unchanged. `ede4ae6` covers concurrent drain, context cancellation, retry, malformed-body and job-insert rollback cleanup.
+- **Stable Publish:** FAQ-12 audit found repeat Publish upserted `published_at`. PostgreSQL regression `a8cc3fe` failed against that behavior; implementation now returns the existing publication unchanged for the same current revision.
+- **Current race coverage:** The in-flight Publish cannot commit while admission is outstanding; after admission it cannot pass an incomplete job or required TA review. After judging and TA review complete, a subsequent Publish includes the on-time submission. Matching post-cutoff retry replays the original 201; mismatch stays 422; a new late key is rejected without changing current published results.
+- **Topology assumption:** The readiness barrier is in-memory per `api.Server`. All submission and Publish traffic for a lab must route to the same live API process. It does not cover horizontal API replicas or process loss during an in-flight request; a shared durable ingress/admission protocol is needed for those topologies. This assumption and limit are in [publication contract](docs/contract/publication.md) and [verification](docs/PA5/FAQ02-03-SUBMISSION-FREEZE-VERIFICATION.md).
+- **Verification:** `go -C backend test ./... -count=1` passed with private PostgreSQL; the focused in-flight Publish regression passed three consecutive runs; `go -C backend vet ./...`, `node scripts/check-go-format.mjs`, and `git diff --check` passed. Appeals remain separate.
+
+## 2026-12-20 - PA5 FAQ-02/03 submission admission and population
+
+- **Scope:** Local slice on `pa5/faq12-deadline-20261220`. No push, merge, tag, deployment, paid call, or rehearsal-stack change. Appeals remain separate.
+- **Changed:** New submissions use one trusted server receipt instant, reject equality/after cutoff without rows/jobs/keys, preserve no-deadline compatibility and idempotent replay/mismatch ordering. Review, progress and Publish now select the latest strictly pre-deadline eligible attempt (or any attempt without a deadline), with deterministic `(created_at,id)` ordering. Older/late attempts remain read-only.
+- **Test-first commits:** Admission RED `6089f0d` then implementation `c000921`; replay characterization `8ea9034`; latest eligible population RED `6ac9f66` then shared selector and review/Publish/student-mark coverage `b8d3b3d`; Publish race RED `f8a72c0`.
+- **Verified race conflict:** A pre-cutoff receipt (`deadline−1µs`) paused before admission while Publish acquires/commits the lab lock first then returns 201 and inserts a submission/job. The active publication remains stored but no longer matches the current review revision. Rejecting the request violates strict FAQ receipt semantics; accepting it invalidates the published revision. Existing lock alone cannot settle this. A passing characterization and exact outcome are documented in [verification](docs/PA5/FAQ02-03-SUBMISSION-FREEZE-VERIFICATION.md); do not claim the freeze is complete pending product policy.
+- **Environment/limits:** Private PostgreSQL 18 cluster at `127.0.0.1:55433`, isolated from rehearsal Compose. Full verification/checkpoint still in progress; no external operations.
+
+## 2026-12-20 - PA5 FAQ-12 deadline and legacy recovery
+
+- **Scope:** Continued only in isolated branch `pa5/faq12-deadline-20261220` from the approved development base. No push, merge, tag, deployment, paid model call, or rehearsal-stack/Docker change.
+- **Changed:** Added nullable deadline creation contract and Publish time guard, then one-time assigned-TA recovery for never-published NULL-deadline labs. Migration `00010_deadline_configuration.sql` stores actor/time/NULL→explicit audit; the lab lock serializes recovery with Publish. API exposes server-calculated deadline/review readiness. New-lab UI requires a local-time deadline and sends UTC; TA review UI offers one-time recovery and explains both early Publish and historical-publication refusal. PR #29 was inspected and left untouched/unmerged.
+- **Test-first checkpoints:** Deadline creation RED/GREEN `8d36c4d`/`3ccf75f`; missing-deadline Publish `5202d18`/`e0d8e8b`; clock boundary `4087f99`/`05cce1b`; strict timestamp `627e0c9`/`74560aa`. Companion config/audit `ad1f866`/`e335d3c`; publication/concurrency `e59507c`/`c0672b2`; readiness `05b7543`/`c405761`; UI `ce3d5e6`/`4189971`; history explanation `0500867`, `f8ea33f`/`cb56aab`.
+- **Verified:** Full Go/PostgreSQL suite, `go vet`, Go format and whitespace checks passed. All 14 Playwright tests passed. A separate signed-in browser smoke used the actual Go API and private PostgreSQL to configure a legacy lab; SQL confirmed the persisted deadline and one audit row. Frontend lint/typecheck/build passed; lint/build emitted existing warnings. `npm run format:check` remains blocked solely by unchanged `frontend/src/style.css`, which also fails when checked at Git HEAD. `npm ci` reported three dependency advisories (one high, two critical); no dependency upgrade was bundled.
+- **Limits:** The temporary native PostgreSQL cluster, API, smoke account and temporary browser test were stopped/removed. Late-submission admission/counting semantics and appeals are separate slices. This is not full C2, release approval, deployment, or independent review. See [verification](docs/PA5/FAQ12-DEADLINE-VERIFICATION.md) and [contract](docs/contract/publication.md).
 
 ## 2026-11-27 - Follow-up CI failure and independent confirmation
 

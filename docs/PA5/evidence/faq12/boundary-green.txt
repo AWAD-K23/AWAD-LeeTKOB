@@ -1,0 +1,16 @@
+=== RUN   TestPublishRequiresDeadline
+--- PASS: TestPublishRequiresDeadline (0.89s)
+=== RUN   TestPublishDeadlineBoundary
+=== RUN   TestPublishDeadlineBoundary/before
+=== RUN   TestPublishDeadlineBoundary/at
+=== RUN   TestPublishDeadlineBoundary/after
+--- PASS: TestPublishDeadlineBoundary (2.36s)
+    --- PASS: TestPublishDeadlineBoundary/before (0.78s)
+    --- PASS: TestPublishDeadlineBoundary/at (0.84s)
+    --- PASS: TestPublishDeadlineBoundary/after (0.75s)
+=== RUN   TestPublishElapsedDeadlineRetainsReviewGate
+--- PASS: TestPublishElapsedDeadlineRetainsReviewGate (1.06s)
+=== RUN   TestPublicationGate
+--- PASS: TestPublicationGate (1.48s)
+PASS
+ok  	leetkob/backend/internal/api	6.119s

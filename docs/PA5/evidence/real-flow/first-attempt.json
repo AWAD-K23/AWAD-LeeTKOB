@@ -1,0 +1,18 @@
+{
+  "sha": "a32286d38d579cd25ba97a83f06380f0116fe74f",
+  "startedAt": "2026-12-20T11:15:08.618Z",
+  "events": [
+    {
+      "at": "2026-12-20T11:15:17.717Z",
+      "name": "class/lab created through UI",
+      "classId": "73f4329c-05df-4f9a-aeb4-a0acbc54abb3",
+      "labId": "a6977fb8-83e8-43a4-9c66-c6f58ac2f5f0",
+      "deadline": "2026-12-20T11:17:00.000Z"
+    },
+    {
+      "at": "2026-12-20T11:15:51.479Z",
+      "name": "FIRST FAILURE",
+      "message": "locator.fill: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('textbox', { name: 'C++ source', exact: true })\u001b[22m\n\n    at C:\\Users\\ADMIN\\.local\\share\\opencode\\worktree\\d267be\\pa5-faq12-deadline-20261220\\scripts\\pa5-c2-real.cjs:66:77"
+    }
+  ]
+}

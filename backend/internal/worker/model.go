@@ -9,6 +9,7 @@ import (
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"leetkob/backend/internal/semantic"
+	"leetkob/backend/internal/telemetry"
 )
 
 // ModelConfig is worker-only configuration, never supplied to the sandbox.
@@ -21,6 +22,11 @@ type ModelConfig struct {
 
 // Checker binds a call to its lab budget without putting IDs in the prompt.
 func (config ModelConfig) Checker(db *pgxpool.Pool, lab, submission string) semantic.Checker {
+	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
+	defer cancel()
+	_, _ = db.Exec(ctx, `INSERT INTO telemetry_budgets(lab_id,cap_micro_usd,model_enabled) VALUES($1,$2,$3)
+	ON CONFLICT(lab_id) DO UPDATE SET cap_micro_usd=excluded.cap_micro_usd,model_enabled=excluded.model_enabled,observed_at=clock_timestamp()`,
+		lab, config.BudgetMicroUSD, config.Enabled)
 	return semantic.Checker{
 		Enabled: config.Enabled,
 		Model: &budgetedModel{
@@ -47,6 +53,29 @@ func (m *budgetedModel) Generate(ctx context.Context, request semantic.Request) 
 		}
 	}
 	model, err := factory(func(entry semantic.CallLog) error {
+		stage := "provider.call"
+		outcome := "ok"
+		if entry.Outcome != "response_received" {
+			outcome = "error"
+		}
+		if errors.Is(ctx.Err(), context.DeadlineExceeded) || entry.Outcome == "request_timeout" {
+			outcome = "timeout"
+		}
+		if entry.Outcome == "cancelled_before_request" || entry.Outcome == "input_too_large" {
+			stage = "provider.skipped"
+			outcome = entry.Outcome
+		}
+		parent := ""
+		if scope := telemetry.Get(ctx); scope != nil {
+			parent = scope.Parent
+		}
+		telemetry.Record(m.db, telemetry.Event{SubmissionID: m.submission, LabID: m.lab, SpanID: callID, ParentID: parent,
+			Service: "provider", Stage: stage, Outcome: outcome, StartedAt: entry.StartedAt, DurationMS: float64(entry.DurationMS),
+			Model: entry.Model, ProviderID: entry.ProviderID, InputTokens: entry.InputTokens,
+			OutputTokens: entry.OutputTokens + entry.ThinkingTokens, CostMicroUSD: entry.CostMicroUSD, UsageKnown: entry.UsageKnown})
+		// Persist usage audit without code, prompt, evidence, response or test data.
+		entry.Prompt = semantic.Request{}
+		entry.Response = nil
 		// Audit writes need their own short deadline after a provider timeout.
 		auditCtx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 		defer cancel()
@@ -57,6 +86,12 @@ func (m *budgetedModel) Generate(ctx context.Context, request semantic.Request) 
 	}
 
 	if err := reserveCall(ctx, m.db, callID, m.lab, m.submission, m.config.BudgetMicroUSD); err != nil {
+		_, finish := telemetry.Start(ctx, "provider", "provider.skipped")
+		if errors.Is(err, semantic.ErrBudgetExceeded) {
+			finish("budget_exhausted")
+		} else {
+			finish("error")
+		}
 		return nil, err
 	}
 
@@ -112,7 +147,18 @@ func recordCall(ctx context.Context, db *pgxpool.Pool, id string, entry semantic
 		charged = entry.CostMicroUSD
 	}
 
-	data, err := json.Marshal(entry)
+	data, err := json.Marshal(struct {
+		ProviderID   string    `json:"providerRequestId"`
+		Model        string    `json:"model"`
+		StartedAt    time.Time `json:"startedAt"`
+		DurationMS   int64     `json:"durationMs"`
+		InputTokens  int64     `json:"inputTokens"`
+		OutputTokens int64     `json:"outputTokens"`
+		CostMicroUSD int64     `json:"costMicroUsd"`
+		UsageKnown   bool      `json:"usageKnown"`
+		Outcome      string    `json:"outcome"`
+	}{entry.ProviderID, entry.Model, entry.StartedAt, entry.DurationMS, entry.InputTokens,
+		entry.OutputTokens + entry.ThinkingTokens, entry.CostMicroUSD, entry.UsageKnown, entry.Outcome})
 	if err != nil {
 		return err
 	}

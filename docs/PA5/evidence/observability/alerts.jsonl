@@ -1,0 +1,8 @@
+{"at": "2026-12-20T11:18:58.576268+00:00", "state": "FIRING", "rule": "oldest unfinished rehearsal job >30s", "observedSeconds": 35.890744, "kind": "external local observer; not deployed alertmanager"}
+{"at": "2026-12-20T11:19:13.392205+00:00", "state": "RESOLVED", "rule": "oldest unfinished rehearsal job >30s", "observedSeconds": 0, "kind": "external local observer; not deployed alertmanager"}
+{"at": "2026-12-20T11:20:58.933254+00:00", "state": "FIRING", "rule": "oldest unfinished rehearsal job >30s", "observedSeconds": 30.343957, "kind": "external local observer; not deployed alertmanager"}
+{"at": "2026-12-20T11:21:28.935258+00:00", "state": "RESOLVED", "rule": "oldest unfinished rehearsal job >30s", "observedSeconds": 0, "kind": "external local observer; not deployed alertmanager"}
+{"at": "2026-12-20T11:23:31.491907+00:00", "state": "FIRING", "rule": "oldest unfinished rehearsal job >30s", "observedSeconds": 35.539866, "kind": "external local observer; not deployed alertmanager"}
+{"at": "2026-12-20T11:23:38.734648+00:00", "state": "RESOLVED", "rule": "oldest unfinished rehearsal job >30s", "observedSeconds": 0, "kind": "external local observer; not deployed alertmanager"}
+{"at": "2026-12-20T11:25:45.311368+00:00", "state": "FIRING", "rule": "oldest unfinished rehearsal job >30s", "observedSeconds": 30.52601, "kind": "external local observer; not deployed alertmanager"}
+{"at": "2026-12-20T11:32:46.065559+00:00", "state": "RESOLVED", "rule": "oldest unfinished rehearsal job >30s", "observedSeconds": 0, "kind": "external local observer; not deployed alertmanager"}

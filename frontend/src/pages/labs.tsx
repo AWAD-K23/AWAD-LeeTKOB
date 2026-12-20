@@ -189,6 +189,7 @@ export function LabForm() {
   const [preview, setPreview] = useState(false);
   const [statement, setStatement] = useState("");
   const [title, setTitle] = useState("");
+  const [deadline, setDeadline] = useState("");
 
   const allowNavigation = useUnsavedChanges(dirty);
 
@@ -197,6 +198,7 @@ export function LabForm() {
       api<{ id: string }>(`/classes/${classId}/labs`, {
         title,
         statement,
+        deadline: new Date(deadline).toISOString(),
         tests: tests.map(({ input, expectedOutput }) => ({
           input,
           expectedOutput,
@@ -296,6 +298,21 @@ export function LabForm() {
                 onChange={(event) => setTitle(event.target.value)}
               />
             </label>
+            <label>
+              Deadline
+              <input
+                aria-label="Deadline"
+                name="deadline"
+                type="datetime-local"
+                required
+                value={deadline}
+                onChange={(event) => setDeadline(event.target.value)}
+              />
+            </label>
+            <p className="help-text">
+              Deadline is interpreted in your browser’s local timezone and
+              stored as an absolute UTC time.
+            </p>
             <div className="inline-heading">
               <label htmlFor="statement">Statement</label>
               <button
@@ -519,7 +536,7 @@ export function LabForm() {
             </button>
             <button
               className="btn btn-primary"
-              disabled={save.isPending || !classes.data?.length}
+              disabled={save.isPending || !classes.data?.length || !deadline}
             >
               {save.isPending ? "Creating…" : "Create lab"}
             </button>

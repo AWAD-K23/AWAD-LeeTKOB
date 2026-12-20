@@ -1,0 +1,11 @@
+{
+  "ExitCode": 0,
+  "PackagesPassed": 8,
+  "TestEventsPassed": 164,
+  "Failed": 0,
+  "SkippedTests": [
+    "leetkob/backend/internal/sandbox/TestAttacks",
+    "leetkob/backend/internal/hardrules/TestSyntaxTraps",
+    "leetkob/backend/internal/hardrules/TestStatementAndTypeBans"
+  ]
+}

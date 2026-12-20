@@ -272,7 +272,9 @@ function Application() {
           />
           <Route
             path="submissions/:id"
-            element={user.role !== "admin" ? <SubmissionPage /> : deny}
+            element={
+              user.role !== "admin" ? <SubmissionPage user={user} /> : deny
+            }
           />
           <Route
             path="*"

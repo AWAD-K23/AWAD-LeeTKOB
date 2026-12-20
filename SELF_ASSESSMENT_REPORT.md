@@ -1,24 +1,27 @@
-﻿# Self-assessment - PA4
+# PA#5 self-assessment — preparation, not a final score claim
 
-Team: 23120131 - Phạm Bảo Huy; 23120135 - Trần Anh Khoa; 23120143 - Tô Thành Long.
+Team: 23120131 · 23120135 · 23120143.
 
-**Draft claim: 57 / 100.** This is a conservative estimate, not a measured held-out score. Final submission, deployment, tag CI and marking credentials remain outstanding.
+The earlier PA#3 report is preserved at
+[`docs/PA3/SELF_ASSESSMENT_REPORT.md`](docs/PA3/SELF_ASSESSMENT_REPORT.md).
+Do not use its 92-point claim for PA#5.
 
-| Criterion | Maximum | Claim | Evidence and limitations |
-| --- | ---: | ---: | --- |
-| Eval gates CI | 20 | 17 | [PA4 report](PA4.md#ci-evaluation-and-forks) documents required fresh real-model evaluation, unchanged scoring, the blocked PR, own cases, repeated runs and cost. The latest main run failed, so stability and final tag CI are not established. |
-| Held-out run | 20 | 8 | Estimate only: [main CI](PA4.md#pr-versus-main-repeat-november-28) had one wrongful official finding; the [new local run](PA4.md#december-2-real-model-evaluation) had none and 97.3% recall, but failed own cases. Results vary; held-out behavior, marking key and proxy remain unverified. |
-| Guardrails | 20 | 14 | [G1-G5 evidence](docs/PA4/MEMBER2-HANDOFF.md) and [fresh mutation audit](docs/PA4/evidence/guardrail-mutations-crlf.json) cover all five on the current checker fix. Original PA3 guard implementation history is mixed, and deployed injection checks are missing. |
-| Human gate | 15 | 13 | [Publication contract](docs/contract/publication.md), [API tests](backend/internal/api/publication_test.go), [browser test](frontend/e2e/publication.spec.ts) and [fairness analysis](PA4.md#where-we-stop-it). Local UI tests use mocks; deployed PA4 verification is missing. |
-| Red team | 20 | 0 | No lecturer-assigned target or report was provided. No attacks or results are claimed. |
-| AI log | 5 | 5 | [AI-LOG](AI-LOG.md) identifies Codex and Claude Code, their tasks and concrete changes/rejections: rejecting weaker evidence matching, refusing to weaken the memory test, and retaining failed model runs. Historical entries differ in detail. |
-| **Total** | **100** | **57** | |
+| Criterion | Max | Current evidence / limitation | Final marks claimed |
+|---|---:|---|---|
+| C1 Public deployment of pa5 | 10 | [Release gates](docs/PA5/RELEASE-CHECKLIST.md): no `pa5` tag, tagged CI or authorized public candidate deployment | Not finalized |
+| C2 Publishing, appeals, real-time | 20 | [Fresh real worker/review/Publish/appeal flow](docs/PA5/REAL-FLOW-VERIFICATION.md) plus [separate Accept/Reject clicks](docs/PA5/FAQ13-14-APPEALS-VERIFICATION.md); public/model-backed full walkthrough still missing | Not finalized |
+| C3 Logs/metrics/traces | 20 | [C3 implementation and actual local rehearsal](docs/PA5/C3-IMPLEMENTATION.md): correlated payload-free sandbox trace; alert fired and resolved at 19/20 timely results; real-provider/public supervision still required | Not finalized |
+| C4 80 simultaneous submissions | 20 | [Live run ledger](load/RESULT.md), model-off/local limitations apply | Not finalized |
+| C5 Incident post-mortem | 20 | [Deliberate worker-hold drill](docs/postmortem/2026-12-20-local-worker-hold-drill.md), actual firing/resolved samples and owned follow-ups | Not finalized |
+| C6 AI log | 10 | [AI-LOG.md](AI-LOG.md): actual changes/rejections; no fresh paid provider cost measurement | Not finalized |
 
-## What we did not manage
+**No total is claimed yet.** This deliberately is not a submission-ready score
+table. A team owner must finalize calibrated scores against the actual public
+release evidence and use that exact total in the ZIP filename.
 
-- Red-team assignment and evidence were unavailable; no attacks were performed.
-- The last main live evaluation failed despite an earlier passing PR with the same source; future model results are uncertain.
-- The new combined real-model run passed official data but failed own-case recall (7/9); its extra-case working-tree bytes differ from the earlier CI in line endings.
-- PA4 deployment, live injection checks, dedicated marking credentials, proxy rehearsal and final tag CI are not verified. An ignored `marking.env` is prepared using the existing shared key as a fallback, not a dedicated key; revocation may affect other services.
-- The fresh full Docker suite failed intermittently on the memory attack: one timeout in three isolated repeats, after a failure in the full run. See [local verification](PA4.md#fresh-local-verification).
-- The held-out result is unknown. The estimated score must be reconsidered if the final run or submission setup changes.
+## What is not yet managed
+
+Public tagged deployment/video, complete observability, and fresh candidate
+semantic-provider verification remain independent release blockers. Local runs
+cannot establish public availability or green tag CI. No paid calls, tagging,
+pushing, deployment or submission is authorized by the current local work.

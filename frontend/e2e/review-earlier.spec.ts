@@ -65,6 +65,23 @@ test("TA review shows earlier submissions read-only, outside the queue", async (
       ],
     }),
   );
+  await page.route("**/api/labs/lab-a/publication", (route) =>
+    route.fulfill({
+      json: {
+        reviewRevision: 1,
+        required: 1,
+        reviewed: 0,
+        pending: 1,
+        incompleteSubmissions: 0,
+        published: false,
+        deadline: null,
+        deadlineReached: false,
+        canSetDeadline: true,
+        canPublish: false,
+        previouslyPublished: false,
+      },
+    }),
+  );
 
   await page.goto("/labs/lab-a/review");
   await expect(

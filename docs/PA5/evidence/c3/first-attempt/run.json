@@ -1,0 +1,32 @@
+{
+  "sha": "8064bf173bcd4550d4b33c23dfb8fc635e80e8d2",
+  "startedAt": "2026-12-20T12:39:27.731Z",
+  "events": [
+    {
+      "at": "2026-12-20T12:39:38.585Z",
+      "name": "fresh lab setup; no seeded outcomes",
+      "labId": "91ffc460-1b3a-47ee-8af5-2910e026623c"
+    },
+    {
+      "at": "2026-12-20T12:39:43.883Z",
+      "name": "intake queued; consumer deliberately stopped",
+      "submissionId": "79e43d17-4814-4422-9fbd-fb39e43854b6"
+    },
+    {
+      "at": "2026-12-20T12:40:45.143Z",
+      "name": "95%-within-60s alert actually fired",
+      "slo": {
+        "breached": 1,
+        "eligible": 1,
+        "state": "FIRING",
+        "target": "95% final within 60s",
+        "window": "all submissions in this lab; unfinished eligible after 60s"
+      }
+    },
+    {
+      "at": "2026-12-20T12:41:27.750Z",
+      "name": "FIRST FAILURE",
+      "message": "Error: expect(locator).toContainText(expected) failed\n\nLocator: locator('.result-content')\nExpected substring: \"Accepted\"\nReceived string:    \"Time Limit ExceededTest case 1 did not complete successfully.View submission\"\nTimeout: 20000ms\n\nCall log:\n  - Expect \"toContainText\" locator('.result-content') with timeout 20000ms\n  - waiting for locator('.result-content')\n    6 × locator resolved to <div role=\"status\" class=\"result-content\">…</div>\n      - unexpected value \"processingYour submission is in the judging queue. Results will update automatically.View submission\"\n    37 × locator resolved to <div role=\"status\" class=\"result-content\">…</div>\n       - unexpected value \"Time Limit ExceededTest case 1 did not complete successfully.View submission\"\n\n    at captureRawStack (C:\\Users\\ADMIN\\.local\\share\\opencode\\worktree\\d267be\\pa5-faq12-deadline-20261220\\frontend\\node_modules\\playwright-core\\lib\\coreBundle.js:9551:17)\n    at callMatcherAsStep (C:\\Users\\ADMIN\\.local\\share\\opencode\\worktree\\d267be\\pa5-faq12-deadline-20261220\\frontend\\node_modules\\playwright\\lib\\matchers\\expect.js:13342:57)\n    at Object.toContainText (C:\\Users\\ADMIN\\.local\\share\\opencode\\worktree\\d267be\\pa5-faq12-deadline-20261220\\frontend\\node_modules\\playwright\\lib\\matchers\\expect.js:13334:23)\n    at C:\\Users\\ADMIN\\.local\\share\\opencode\\worktree\\d267be\\pa5-faq12-deadline-20261220\\scripts\\pa5-c3-evidence.cjs:80:54"
+    }
+  ]
+}
