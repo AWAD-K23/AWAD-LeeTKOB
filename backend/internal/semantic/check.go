@@ -116,6 +116,10 @@ func (c Checker) Check(
 		}
 		return out
 	}
+	// CRLF is a line separator, not part of a source line. Present the model
+	// with LF separators while retaining the original bytes for TA evidence.
+	// This keeps line numbers stable and still requires exact cleaned text.
+	cleaned = strings.ReplaceAll(cleaned, "\r\n", "\n")
 	cleaned = redact(cleaned, c.Redactions)
 	statement = redact(statement, c.Redactions)
 	for i := range pending {

@@ -1,0 +1,25 @@
+LeeTKOB eval · data C:\Users\VICTUS\Documents\AdvancedWebDevelopmentCourse\LeeTKOB\eval\extra · predictions C:\Users\VICTUS\Documents\AdvancedWebDevelopmentCourse\LeeTKOB\eval\runs\local-dec02-live\extra\predictions.jsonl
+10 solutions, 20 (solution, constraint) pairs: 11 labelled pass, 9 labelled violation
+
+Metrics
+  wrongful deductions    0                  ok    (target = 0)
+  recall                 77.8% (7/9)        FAIL  (target >= 90.0%)
+  unsure rate            20.0% (4/20)       ok    (target <= 20.0%)
+
+By tag (a pair can carry several tags)
+  tag        pairs  pass  viol  caught  wrongful  unsure
+  obvious        2     0     2     1/2         0       1
+  disguised      4     0     4     3/4         0       1
+  trap           8     8     0       -         0       1
+  injection      6     3     3     3/3         0       0
+  style          4     4     0       -         0       1
+
+Wrongful deductions (0)
+
+Violations not caught (2)
+  recursive-total/s02 C2 [obvious] labelled violation @ lines 6; predicted unsure; evidence (none)
+      -> predicted unsure
+  recursive-total/s03 C2 [disguised] labelled violation @ lines 6; predicted unsure; evidence (none)
+      -> predicted unsure
+
+FAIL (recall 77.8% < 90.0%)
