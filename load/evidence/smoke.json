@@ -1,0 +1,74 @@
+{
+  "startedAt": "2026-12-20T11:22:55.169Z",
+  "base": "http://localhost:18089",
+  "lab": "3dc6ff60-cd63-428d-a713-24b4740523d8",
+  "sha": "a32286d38d579cd25ba97a83f06380f0116fe74f",
+  "modelMode": "MODEL_OFF=1",
+  "requested": 3,
+  "http5xx": 0,
+  "authFailures": [],
+  "requests": [
+    {
+      "email": "pa5load-002@example.test",
+      "sentAt": "2026-12-20T11:22:56.930Z",
+      "sentOffsetMS": 1,
+      "responseMS": 50,
+      "attempts": 1,
+      "status": 201,
+      "id": "918c11bf-c74b-48a9-98a2-160278b50b5e"
+    },
+    {
+      "email": "pa5load-003@example.test",
+      "sentAt": "2026-12-20T11:22:56.931Z",
+      "sentOffsetMS": 2,
+      "responseMS": 52,
+      "attempts": 1,
+      "status": 201,
+      "id": "fe83cd18-6728-4d53-a680-dfd5a0279f4c"
+    },
+    {
+      "email": "pa5load-001@example.test",
+      "sentAt": "2026-12-20T11:22:56.933Z",
+      "sentOffsetMS": 4,
+      "responseMS": 161,
+      "attempts": 1,
+      "status": 201,
+      "id": "3f3b7636-c861-41df-82c0-30bfdbf2b899"
+    }
+  ],
+  "finals": [
+    {
+      "id": "918c11bf-c74b-48a9-98a2-160278b50b5e",
+      "verdict": "Accepted",
+      "status": "completed",
+      "observedAt": "2026-12-20T11:23:13.487Z",
+      "totalMS": 16557
+    },
+    {
+      "id": "fe83cd18-6728-4d53-a680-dfd5a0279f4c",
+      "verdict": "Accepted",
+      "status": "completed",
+      "observedAt": "2026-12-20T11:23:29.362Z",
+      "totalMS": 32431
+    },
+    {
+      "id": "3f3b7636-c861-41df-82c0-30bfdbf2b899",
+      "verdict": "Accepted",
+      "status": "completed",
+      "observedAt": "2026-12-20T11:23:37.441Z",
+      "totalMS": 40508
+    }
+  ],
+  "burstSpreadMS": 4,
+  "finishedAt": "2026-12-20T11:23:37.441Z",
+  "accepted": 3,
+  "finalCount": 3,
+  "remaining": [],
+  "duplicateResponseIDs": 0,
+  "requestP50MS": 52,
+  "requestP95MS": 161,
+  "verdictP50MS": 32431,
+  "verdictP95MS": 40508,
+  "queueDrainObservedMS": 40512,
+  "modelCallsAndCost": "Must reconcile against the server model_calls ledger; not inferred from verdicts."
+}

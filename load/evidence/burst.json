@@ -1,0 +1,1306 @@
+{
+  "startedAt": "2026-12-20T11:24:23.370Z",
+  "base": "http://localhost:18089",
+  "lab": "edee2804-57d4-4465-9103-4799ec8e629e",
+  "sha": "a32286d38d579cd25ba97a83f06380f0116fe74f",
+  "modelMode": "MODEL_OFF=1",
+  "requested": 80,
+  "http5xx": 0,
+  "authFailures": [],
+  "requests": [
+    {
+      "email": "pa5load-002@example.test",
+      "sentAt": "2026-12-20T11:25:15.266Z",
+      "sentOffsetMS": 6,
+      "responseMS": 370,
+      "attempts": 1,
+      "status": 201,
+      "id": "ec66bc56-c056-43c9-a822-899445a37136"
+    },
+    {
+      "email": "pa5load-001@example.test",
+      "sentAt": "2026-12-20T11:25:15.261Z",
+      "sentOffsetMS": 1,
+      "responseMS": 412,
+      "attempts": 1,
+      "status": 201,
+      "id": "6d55dff8-9c25-43aa-b7d9-dcb73d1e7dad"
+    },
+    {
+      "email": "pa5load-003@example.test",
+      "sentAt": "2026-12-20T11:25:15.265Z",
+      "sentOffsetMS": 5,
+      "responseMS": 582,
+      "attempts": 1,
+      "status": 201,
+      "id": "a0ea1ed4-5344-439f-be4e-284879d24aff"
+    },
+    {
+      "email": "pa5load-004@example.test",
+      "sentAt": "2026-12-20T11:25:15.266Z",
+      "sentOffsetMS": 6,
+      "responseMS": 619,
+      "attempts": 1,
+      "status": 201,
+      "id": "741a509e-5789-40f1-a75b-077c091df411"
+    },
+    {
+      "email": "pa5load-007@example.test",
+      "sentAt": "2026-12-20T11:25:15.266Z",
+      "sentOffsetMS": 6,
+      "responseMS": 625,
+      "attempts": 1,
+      "status": 201,
+      "id": "9f35b79b-e6da-471c-ae55-70e6f7cc2d6f"
+    },
+    {
+      "email": "pa5load-008@example.test",
+      "sentAt": "2026-12-20T11:25:15.268Z",
+      "sentOffsetMS": 8,
+      "responseMS": 628,
+      "attempts": 1,
+      "status": 201,
+      "id": "a0c7384e-e43f-4351-af80-684225e4c5ce"
+    },
+    {
+      "email": "pa5load-014@example.test",
+      "sentAt": "2026-12-20T11:25:15.291Z",
+      "sentOffsetMS": 31,
+      "responseMS": 636,
+      "attempts": 1,
+      "status": 201,
+      "id": "4da2a5a1-d831-43ad-bb32-c5cd7b2cb127"
+    },
+    {
+      "email": "pa5load-011@example.test",
+      "sentAt": "2026-12-20T11:25:15.269Z",
+      "sentOffsetMS": 9,
+      "responseMS": 700,
+      "attempts": 1,
+      "status": 201,
+      "id": "042b30d3-c7fd-43ea-aa97-8cebf74d4aaa"
+    },
+    {
+      "email": "pa5load-005@example.test",
+      "sentAt": "2026-12-20T11:25:15.268Z",
+      "sentOffsetMS": 8,
+      "responseMS": 734,
+      "attempts": 1,
+      "status": 201,
+      "id": "1a377ad5-a124-4fc4-9176-0675cc7d5443"
+    },
+    {
+      "email": "pa5load-016@example.test",
+      "sentAt": "2026-12-20T11:25:15.292Z",
+      "sentOffsetMS": 32,
+      "responseMS": 768,
+      "attempts": 1,
+      "status": 201,
+      "id": "a6fed65b-ce0a-413e-a6e6-9062ccf9c0a7"
+    },
+    {
+      "email": "pa5load-036@example.test",
+      "sentAt": "2026-12-20T11:25:15.335Z",
+      "sentOffsetMS": 75,
+      "responseMS": 739,
+      "attempts": 1,
+      "status": 201,
+      "id": "b6e8366a-7c4e-4d5b-aaa5-c63d22c1cadd"
+    },
+    {
+      "email": "pa5load-050@example.test",
+      "sentAt": "2026-12-20T11:25:15.355Z",
+      "sentOffsetMS": 95,
+      "responseMS": 734,
+      "attempts": 1,
+      "status": 201,
+      "id": "cfa18b75-941c-4460-9315-ea48ee27cad4"
+    },
+    {
+      "email": "pa5load-010@example.test",
+      "sentAt": "2026-12-20T11:25:15.269Z",
+      "sentOffsetMS": 9,
+      "responseMS": 831,
+      "attempts": 1,
+      "status": 201,
+      "id": "5b790d2b-df16-4422-b6c8-06aeeac2ee04"
+    },
+    {
+      "email": "pa5load-013@example.test",
+      "sentAt": "2026-12-20T11:25:15.292Z",
+      "sentOffsetMS": 32,
+      "responseMS": 827,
+      "attempts": 1,
+      "status": 201,
+      "id": "ced39129-cd39-41b0-9828-cca1132a801d"
+    },
+    {
+      "email": "pa5load-038@example.test",
+      "sentAt": "2026-12-20T11:25:15.337Z",
+      "sentOffsetMS": 77,
+      "responseMS": 818,
+      "attempts": 1,
+      "status": 201,
+      "id": "13fe2aa8-467a-42ab-af46-c446cc970582"
+    },
+    {
+      "email": "pa5load-012@example.test",
+      "sentAt": "2026-12-20T11:25:15.276Z",
+      "sentOffsetMS": 16,
+      "responseMS": 938,
+      "attempts": 1,
+      "status": 201,
+      "id": "9acc23c6-3f47-4420-8d06-0b760c04f52e"
+    },
+    {
+      "email": "pa5load-006@example.test",
+      "sentAt": "2026-12-20T11:25:15.267Z",
+      "sentOffsetMS": 7,
+      "responseMS": 967,
+      "attempts": 1,
+      "status": 201,
+      "id": "78cccea3-1e21-4aba-ad29-5f347efce22a"
+    },
+    {
+      "email": "pa5load-023@example.test",
+      "sentAt": "2026-12-20T11:25:15.308Z",
+      "sentOffsetMS": 48,
+      "responseMS": 951,
+      "attempts": 1,
+      "status": 201,
+      "id": "70093d89-2cf0-4c59-993b-dea6dba55adf"
+    },
+    {
+      "email": "pa5load-037@example.test",
+      "sentAt": "2026-12-20T11:25:15.336Z",
+      "sentOffsetMS": 76,
+      "responseMS": 942,
+      "attempts": 1,
+      "status": 201,
+      "id": "150d9a2a-7443-4025-98a7-f0e3d3cbfc20"
+    },
+    {
+      "email": "pa5load-025@example.test",
+      "sentAt": "2026-12-20T11:25:15.309Z",
+      "sentOffsetMS": 49,
+      "responseMS": 988,
+      "attempts": 1,
+      "status": 201,
+      "id": "a6e38ead-ab12-46c0-b9ed-9964a389c936"
+    },
+    {
+      "email": "pa5load-052@example.test",
+      "sentAt": "2026-12-20T11:25:15.356Z",
+      "sentOffsetMS": 96,
+      "responseMS": 980,
+      "attempts": 1,
+      "status": 201,
+      "id": "1ddd0c6c-1c0d-4071-9fef-fb059f0a1d56"
+    },
+    {
+      "email": "pa5load-024@example.test",
+      "sentAt": "2026-12-20T11:25:15.307Z",
+      "sentOffsetMS": 47,
+      "responseMS": 1055,
+      "attempts": 1,
+      "status": 201,
+      "id": "6ff0d3ca-6e57-4de2-a665-21715aebd46a"
+    },
+    {
+      "email": "pa5load-058@example.test",
+      "sentAt": "2026-12-20T11:25:15.359Z",
+      "sentOffsetMS": 99,
+      "responseMS": 1018,
+      "attempts": 1,
+      "status": 201,
+      "id": "67182441-e33b-46e0-bb6a-fa45d951c412"
+    },
+    {
+      "email": "pa5load-032@example.test",
+      "sentAt": "2026-12-20T11:25:15.334Z",
+      "sentOffsetMS": 74,
+      "responseMS": 1073,
+      "attempts": 1,
+      "status": 201,
+      "id": "08911a74-d238-49cd-b140-0b646a04b004"
+    },
+    {
+      "email": "pa5load-077@example.test",
+      "sentAt": "2026-12-20T11:25:15.376Z",
+      "sentOffsetMS": 116,
+      "responseMS": 1122,
+      "attempts": 1,
+      "status": 201,
+      "id": "9a288f90-0ff3-43ae-b6f4-293fa545fa74"
+    },
+    {
+      "email": "pa5load-078@example.test",
+      "sentAt": "2026-12-20T11:25:15.376Z",
+      "sentOffsetMS": 116,
+      "responseMS": 1158,
+      "attempts": 1,
+      "status": 201,
+      "id": "92dce669-904d-4d57-93ce-d74007b8c6ca"
+    },
+    {
+      "email": "pa5load-026@example.test",
+      "sentAt": "2026-12-20T11:25:15.309Z",
+      "sentOffsetMS": 49,
+      "responseMS": 1284,
+      "attempts": 1,
+      "status": 201,
+      "id": "3f5e296b-4fe5-4edd-9711-9b8de943d05e"
+    },
+    {
+      "email": "pa5load-030@example.test",
+      "sentAt": "2026-12-20T11:25:15.324Z",
+      "sentOffsetMS": 64,
+      "responseMS": 1296,
+      "attempts": 1,
+      "status": 201,
+      "id": "89e20126-b5cf-4c59-af21-d3648e79178b"
+    },
+    {
+      "email": "pa5load-039@example.test",
+      "sentAt": "2026-12-20T11:25:15.337Z",
+      "sentOffsetMS": 77,
+      "responseMS": 1296,
+      "attempts": 1,
+      "status": 201,
+      "id": "c07ad0a1-465e-483a-9ec1-ab1213de0b5f"
+    },
+    {
+      "email": "pa5load-020@example.test",
+      "sentAt": "2026-12-20T11:25:15.302Z",
+      "sentOffsetMS": 42,
+      "responseMS": 1373,
+      "attempts": 1,
+      "status": 201,
+      "id": "dde423d4-a161-4367-a3cf-7c979333d2b0"
+    },
+    {
+      "email": "pa5load-018@example.test",
+      "sentAt": "2026-12-20T11:25:15.296Z",
+      "sentOffsetMS": 36,
+      "responseMS": 1380,
+      "attempts": 1,
+      "status": 201,
+      "id": "5623609b-7ba2-4fe1-a3ce-a4ceca5d6f63"
+    },
+    {
+      "email": "pa5load-031@example.test",
+      "sentAt": "2026-12-20T11:25:15.323Z",
+      "sentOffsetMS": 63,
+      "responseMS": 1353,
+      "attempts": 1,
+      "status": 201,
+      "id": "c7120cb6-0b3f-420b-bfba-8b534e93cab8"
+    },
+    {
+      "email": "pa5load-028@example.test",
+      "sentAt": "2026-12-20T11:25:15.310Z",
+      "sentOffsetMS": 50,
+      "responseMS": 1381,
+      "attempts": 1,
+      "status": 201,
+      "id": "bc432558-7469-4275-be71-0efd2ba0de93"
+    },
+    {
+      "email": "pa5load-035@example.test",
+      "sentAt": "2026-12-20T11:25:15.335Z",
+      "sentOffsetMS": 75,
+      "responseMS": 1357,
+      "attempts": 1,
+      "status": 201,
+      "id": "cec9427a-aef8-406b-a132-a9883a94bb4e"
+    },
+    {
+      "email": "pa5load-017@example.test",
+      "sentAt": "2026-12-20T11:25:15.293Z",
+      "sentOffsetMS": 33,
+      "responseMS": 1442,
+      "attempts": 1,
+      "status": 201,
+      "id": "1d7d3725-1921-438b-be8d-3310c56d411a"
+    },
+    {
+      "email": "pa5load-074@example.test",
+      "sentAt": "2026-12-20T11:25:15.372Z",
+      "sentOffsetMS": 112,
+      "responseMS": 1364,
+      "attempts": 1,
+      "status": 201,
+      "id": "576e8ebc-cce9-4b93-8bc0-e86eeedbbf4a"
+    },
+    {
+      "email": "pa5load-075@example.test",
+      "sentAt": "2026-12-20T11:25:15.373Z",
+      "sentOffsetMS": 113,
+      "responseMS": 1364,
+      "attempts": 1,
+      "status": 201,
+      "id": "a61a7c05-f7ed-472a-bf68-69dfde7c229b"
+    },
+    {
+      "email": "pa5load-019@example.test",
+      "sentAt": "2026-12-20T11:25:15.300Z",
+      "sentOffsetMS": 40,
+      "responseMS": 1463,
+      "attempts": 1,
+      "status": 201,
+      "id": "2d865927-3f83-4a13-afb2-46839121d91f"
+    },
+    {
+      "email": "pa5load-015@example.test",
+      "sentAt": "2026-12-20T11:25:15.293Z",
+      "sentOffsetMS": 33,
+      "responseMS": 1489,
+      "attempts": 1,
+      "status": 201,
+      "id": "7101f42e-13fe-4b50-8c87-171048d6b026"
+    },
+    {
+      "email": "pa5load-034@example.test",
+      "sentAt": "2026-12-20T11:25:15.336Z",
+      "sentOffsetMS": 76,
+      "responseMS": 1452,
+      "attempts": 1,
+      "status": 201,
+      "id": "54848755-78ef-4184-a5b1-51a48aed380c"
+    },
+    {
+      "email": "pa5load-053@example.test",
+      "sentAt": "2026-12-20T11:25:15.356Z",
+      "sentOffsetMS": 96,
+      "responseMS": 1443,
+      "attempts": 1,
+      "status": 201,
+      "id": "74d0dad0-b871-41ba-ad7a-c5ec5e1e9ae9"
+    },
+    {
+      "email": "pa5load-051@example.test",
+      "sentAt": "2026-12-20T11:25:15.355Z",
+      "sentOffsetMS": 95,
+      "responseMS": 1464,
+      "attempts": 1,
+      "status": 201,
+      "id": "563cc57b-6197-4202-8ae1-e7ada564c625"
+    },
+    {
+      "email": "pa5load-041@example.test",
+      "sentAt": "2026-12-20T11:25:15.343Z",
+      "sentOffsetMS": 83,
+      "responseMS": 1487,
+      "attempts": 1,
+      "status": 201,
+      "id": "95dc9630-95de-4b66-8dff-d1b278bed6a9"
+    },
+    {
+      "email": "pa5load-033@example.test",
+      "sentAt": "2026-12-20T11:25:15.336Z",
+      "sentOffsetMS": 76,
+      "responseMS": 1513,
+      "attempts": 1,
+      "status": 201,
+      "id": "28999641-99b3-4e15-8258-0af77d094ad3"
+    },
+    {
+      "email": "pa5load-076@example.test",
+      "sentAt": "2026-12-20T11:25:15.372Z",
+      "sentOffsetMS": 112,
+      "responseMS": 1506,
+      "attempts": 1,
+      "status": 201,
+      "id": "af99df07-3277-4ebc-b32d-13a482616be5"
+    },
+    {
+      "email": "pa5load-054@example.test",
+      "sentAt": "2026-12-20T11:25:15.357Z",
+      "sentOffsetMS": 97,
+      "responseMS": 1534,
+      "attempts": 1,
+      "status": 201,
+      "id": "aa394e20-6072-420b-8967-bbbce00d172d"
+    },
+    {
+      "email": "pa5load-021@example.test",
+      "sentAt": "2026-12-20T11:25:15.308Z",
+      "sentOffsetMS": 48,
+      "responseMS": 1595,
+      "attempts": 1,
+      "status": 201,
+      "id": "025ba526-1510-44b1-95bb-254bf9d9ead5"
+    },
+    {
+      "email": "pa5load-055@example.test",
+      "sentAt": "2026-12-20T11:25:15.357Z",
+      "sentOffsetMS": 97,
+      "responseMS": 1559,
+      "attempts": 1,
+      "status": 201,
+      "id": "b3bf010c-2c68-4f9f-88cf-c7981032e067"
+    },
+    {
+      "email": "pa5load-071@example.test",
+      "sentAt": "2026-12-20T11:25:15.369Z",
+      "sentOffsetMS": 109,
+      "responseMS": 1562,
+      "attempts": 1,
+      "status": 201,
+      "id": "cd28b805-3037-4382-b880-2c495730443d"
+    },
+    {
+      "email": "pa5load-027@example.test",
+      "sentAt": "2026-12-20T11:25:15.309Z",
+      "sentOffsetMS": 49,
+      "responseMS": 1650,
+      "attempts": 1,
+      "status": 201,
+      "id": "78dff9d3-7108-471d-9bbd-bb17e8bfee50"
+    },
+    {
+      "email": "pa5load-044@example.test",
+      "sentAt": "2026-12-20T11:25:15.337Z",
+      "sentOffsetMS": 77,
+      "responseMS": 1642,
+      "attempts": 1,
+      "status": 201,
+      "id": "216913c0-7b45-4154-877c-f1df86124a3e"
+    },
+    {
+      "email": "pa5load-079@example.test",
+      "sentAt": "2026-12-20T11:25:15.377Z",
+      "sentOffsetMS": 117,
+      "responseMS": 1612,
+      "attempts": 1,
+      "status": 201,
+      "id": "edc84fc4-4c53-429a-82c2-83747d700230"
+    },
+    {
+      "email": "pa5load-009@example.test",
+      "sentAt": "2026-12-20T11:25:15.269Z",
+      "sentOffsetMS": 9,
+      "responseMS": 1734,
+      "attempts": 1,
+      "status": 201,
+      "id": "2bed773b-ba14-4d99-902e-22dc3fe1f9db"
+    },
+    {
+      "email": "pa5load-047@example.test",
+      "sentAt": "2026-12-20T11:25:15.354Z",
+      "sentOffsetMS": 94,
+      "responseMS": 1662,
+      "attempts": 1,
+      "status": 201,
+      "id": "e239508e-57af-4f64-b7b3-ddb36e838834"
+    },
+    {
+      "email": "pa5load-049@example.test",
+      "sentAt": "2026-12-20T11:25:15.356Z",
+      "sentOffsetMS": 96,
+      "responseMS": 1664,
+      "attempts": 1,
+      "status": 201,
+      "id": "29f97ee5-4e81-4623-b201-2633f8afb909"
+    },
+    {
+      "email": "pa5load-064@example.test",
+      "sentAt": "2026-12-20T11:25:15.364Z",
+      "sentOffsetMS": 104,
+      "responseMS": 1676,
+      "attempts": 1,
+      "status": 201,
+      "id": "f87ceefe-428d-4637-9dbf-cf6e68c53879"
+    },
+    {
+      "email": "pa5load-048@example.test",
+      "sentAt": "2026-12-20T11:25:15.354Z",
+      "sentOffsetMS": 94,
+      "responseMS": 1692,
+      "attempts": 1,
+      "status": 201,
+      "id": "a2a4d50b-6788-48e7-b3d4-c7e5cd2eec0c"
+    },
+    {
+      "email": "pa5load-069@example.test",
+      "sentAt": "2026-12-20T11:25:15.368Z",
+      "sentOffsetMS": 108,
+      "responseMS": 1747,
+      "attempts": 1,
+      "status": 201,
+      "id": "bc702ad4-2de0-4ad5-8141-343c64253cff"
+    },
+    {
+      "email": "pa5load-022@example.test",
+      "sentAt": "2026-12-20T11:25:15.306Z",
+      "sentOffsetMS": 46,
+      "responseMS": 1810,
+      "attempts": 1,
+      "status": 201,
+      "id": "9958e451-d318-4c9a-baba-67b73b3c2736"
+    },
+    {
+      "email": "pa5load-040@example.test",
+      "sentAt": "2026-12-20T11:25:15.337Z",
+      "sentOffsetMS": 77,
+      "responseMS": 1779,
+      "attempts": 1,
+      "status": 201,
+      "id": "7d13c5b7-5128-423e-9e34-5035c8998763"
+    },
+    {
+      "email": "pa5load-068@example.test",
+      "sentAt": "2026-12-20T11:25:15.368Z",
+      "sentOffsetMS": 108,
+      "responseMS": 1749,
+      "attempts": 1,
+      "status": 201,
+      "id": "2bc1b380-dc63-4266-bd2a-35ddb95400a8"
+    },
+    {
+      "email": "pa5load-043@example.test",
+      "sentAt": "2026-12-20T11:25:15.343Z",
+      "sentOffsetMS": 83,
+      "responseMS": 1774,
+      "attempts": 1,
+      "status": 201,
+      "id": "2bc26b31-b19c-41c1-9e62-0a22c390031b"
+    },
+    {
+      "email": "pa5load-080@example.test",
+      "sentAt": "2026-12-20T11:25:15.377Z",
+      "sentOffsetMS": 117,
+      "responseMS": 1759,
+      "attempts": 1,
+      "status": 201,
+      "id": "64068262-72da-4092-96f0-77bf7f2706fe"
+    },
+    {
+      "email": "pa5load-061@example.test",
+      "sentAt": "2026-12-20T11:25:15.365Z",
+      "sentOffsetMS": 105,
+      "responseMS": 1778,
+      "attempts": 1,
+      "status": 201,
+      "id": "3ccacfed-2e07-4214-b618-ba3a166a534d"
+    },
+    {
+      "email": "pa5load-059@example.test",
+      "sentAt": "2026-12-20T11:25:15.358Z",
+      "sentOffsetMS": 98,
+      "responseMS": 1794,
+      "attempts": 1,
+      "status": 201,
+      "id": "cfbf8157-4945-47b7-b009-6cc715733f2d"
+    },
+    {
+      "email": "pa5load-065@example.test",
+      "sentAt": "2026-12-20T11:25:15.368Z",
+      "sentOffsetMS": 108,
+      "responseMS": 1810,
+      "attempts": 1,
+      "status": 201,
+      "id": "10f313a0-83e9-48f1-987c-434b7fed259c"
+    },
+    {
+      "email": "pa5load-042@example.test",
+      "sentAt": "2026-12-20T11:25:15.338Z",
+      "sentOffsetMS": 78,
+      "responseMS": 1863,
+      "attempts": 1,
+      "status": 201,
+      "id": "c373436c-c3b4-4634-9c85-8e73a1d8c471"
+    },
+    {
+      "email": "pa5load-060@example.test",
+      "sentAt": "2026-12-20T11:25:15.359Z",
+      "sentOffsetMS": 99,
+      "responseMS": 1844,
+      "attempts": 1,
+      "status": 201,
+      "id": "d02c1a7e-8909-4fd9-87b1-476ebf1588c1"
+    },
+    {
+      "email": "pa5load-046@example.test",
+      "sentAt": "2026-12-20T11:25:15.353Z",
+      "sentOffsetMS": 93,
+      "responseMS": 1877,
+      "attempts": 1,
+      "status": 201,
+      "id": "56f1d845-dd26-4073-bce8-8524623bcd27"
+    },
+    {
+      "email": "pa5load-072@example.test",
+      "sentAt": "2026-12-20T11:25:15.369Z",
+      "sentOffsetMS": 109,
+      "responseMS": 1867,
+      "attempts": 1,
+      "status": 201,
+      "id": "5ad73e81-1bd2-4c11-a0f4-d94109dd9c59"
+    },
+    {
+      "email": "pa5load-029@example.test",
+      "sentAt": "2026-12-20T11:25:15.314Z",
+      "sentOffsetMS": 54,
+      "responseMS": 1978,
+      "attempts": 1,
+      "status": 201,
+      "id": "45839453-4fc6-45f1-8bfb-15f0779ff817"
+    },
+    {
+      "email": "pa5load-057@example.test",
+      "sentAt": "2026-12-20T11:25:15.358Z",
+      "sentOffsetMS": 98,
+      "responseMS": 1954,
+      "attempts": 1,
+      "status": 201,
+      "id": "768cc1cf-e790-412e-ad41-629333b6024f"
+    },
+    {
+      "email": "pa5load-066@example.test",
+      "sentAt": "2026-12-20T11:25:15.367Z",
+      "sentOffsetMS": 107,
+      "responseMS": 1969,
+      "attempts": 1,
+      "status": 201,
+      "id": "2053a242-123d-4326-bd6a-0996b22f1510"
+    },
+    {
+      "email": "pa5load-056@example.test",
+      "sentAt": "2026-12-20T11:25:15.357Z",
+      "sentOffsetMS": 97,
+      "responseMS": 1991,
+      "attempts": 1,
+      "status": 201,
+      "id": "8b1178dd-5ade-4247-8733-1375b0b7d430"
+    },
+    {
+      "email": "pa5load-070@example.test",
+      "sentAt": "2026-12-20T11:25:15.371Z",
+      "sentOffsetMS": 111,
+      "responseMS": 1983,
+      "attempts": 1,
+      "status": 201,
+      "id": "aa811ec7-6e08-4d09-b0df-5dfa3b58c787"
+    },
+    {
+      "email": "pa5load-073@example.test",
+      "sentAt": "2026-12-20T11:25:15.372Z",
+      "sentOffsetMS": 112,
+      "responseMS": 2003,
+      "attempts": 1,
+      "status": 201,
+      "id": "ce92b60b-e603-4fef-bcc2-825e1e72f528"
+    },
+    {
+      "email": "pa5load-045@example.test",
+      "sentAt": "2026-12-20T11:25:15.355Z",
+      "sentOffsetMS": 95,
+      "responseMS": 2039,
+      "attempts": 1,
+      "status": 201,
+      "id": "75b17773-5f47-4ba7-b3ce-dc276cccb68a"
+    },
+    {
+      "email": "pa5load-063@example.test",
+      "sentAt": "2026-12-20T11:25:15.367Z",
+      "sentOffsetMS": 107,
+      "responseMS": 2045,
+      "attempts": 1,
+      "status": 201,
+      "id": "0ef60018-3ee7-47ad-93ef-249ceabd332a"
+    },
+    {
+      "email": "pa5load-062@example.test",
+      "sentAt": "2026-12-20T11:25:15.363Z",
+      "sentOffsetMS": 103,
+      "responseMS": 2064,
+      "attempts": 1,
+      "status": 201,
+      "id": "5ade0733-d39d-4672-a699-b1af41eb6b24"
+    },
+    {
+      "email": "pa5load-067@example.test",
+      "sentAt": "2026-12-20T11:25:15.367Z",
+      "sentOffsetMS": 107,
+      "responseMS": 2096,
+      "attempts": 1,
+      "status": 201,
+      "id": "e6b580b3-b071-441a-a767-c23bf5ba7244"
+    }
+  ],
+  "finals": [
+    {
+      "id": "ec66bc56-c056-43c9-a822-899445a37136",
+      "verdict": "Accepted",
+      "status": "completed",
+      "observedAt": "2026-12-20T11:25:36.086Z",
+      "totalMS": 20820
+    },
+    {
+      "id": "6d55dff8-9c25-43aa-b7d9-dcb73d1e7dad",
+      "verdict": "Accepted",
+      "status": "completed",
+      "observedAt": "2026-12-20T11:25:36.170Z",
+      "totalMS": 20909
+    },
+    {
+      "id": "741a509e-5789-40f1-a75b-077c091df411",
+      "verdict": "Accepted",
+      "status": "completed",
+      "observedAt": "2026-12-20T11:25:52.906Z",
+      "totalMS": 37640
+    },
+    {
+      "id": "a0ea1ed4-5344-439f-be4e-284879d24aff",
+      "verdict": "Accepted",
+      "status": "completed",
+      "observedAt": "2026-12-20T11:25:52.907Z",
+      "totalMS": 37642
+    },
+    {
+      "id": "9f35b79b-e6da-471c-ae55-70e6f7cc2d6f",
+      "verdict": "Accepted",
+      "status": "completed",
+      "observedAt": "2026-12-20T11:26:18.517Z",
+      "totalMS": 63251
+    },
+    {
+      "id": "1a377ad5-a124-4fc4-9176-0675cc7d5443",
+      "verdict": "Accepted",
+      "status": "completed",
+      "observedAt": "2026-12-20T11:26:18.739Z",
+      "totalMS": 63471
+    },
+    {
+      "id": "a0c7384e-e43f-4351-af80-684225e4c5ce",
+      "verdict": "Accepted",
+      "status": "completed",
+      "observedAt": "2026-12-20T11:26:34.808Z",
+      "totalMS": 79540
+    },
+    {
+      "id": "a6fed65b-ce0a-413e-a6e6-9062ccf9c0a7",
+      "verdict": "Accepted",
+      "status": "completed",
+      "observedAt": "2026-12-20T11:26:37.178Z",
+      "totalMS": 81886
+    },
+    {
+      "id": "4da2a5a1-d831-43ad-bb32-c5cd7b2cb127",
+      "verdict": "Accepted",
+      "status": "completed",
+      "observedAt": "2026-12-20T11:26:49.362Z",
+      "totalMS": 94072
+    },
+    {
+      "id": "042b30d3-c7fd-43ea-aa97-8cebf74d4aaa",
+      "verdict": "Accepted",
+      "status": "completed",
+      "observedAt": "2026-12-20T11:26:52.003Z",
+      "totalMS": 96734
+    },
+    {
+      "id": "9acc23c6-3f47-4420-8d06-0b760c04f52e",
+      "verdict": "Accepted",
+      "status": "completed",
+      "observedAt": "2026-12-20T11:27:03.201Z",
+      "totalMS": 107925
+    },
+    {
+      "id": "ced39129-cd39-41b0-9828-cca1132a801d",
+      "verdict": "Accepted",
+      "status": "completed",
+      "observedAt": "2026-12-20T11:27:05.469Z",
+      "totalMS": 110177
+    },
+    {
+      "id": "cfa18b75-941c-4460-9315-ea48ee27cad4",
+      "verdict": "Accepted",
+      "status": "completed",
+      "observedAt": "2026-12-20T11:27:12.215Z",
+      "totalMS": 116860
+    },
+    {
+      "id": "5b790d2b-df16-4422-b6c8-06aeeac2ee04",
+      "verdict": "Accepted",
+      "status": "completed",
+      "observedAt": "2026-12-20T11:27:14.569Z",
+      "totalMS": 119300
+    },
+    {
+      "id": "b6e8366a-7c4e-4d5b-aaa5-c63d22c1cadd",
+      "verdict": "Accepted",
+      "status": "completed",
+      "observedAt": "2026-12-20T11:27:26.024Z",
+      "totalMS": 130689
+    },
+    {
+      "id": "150d9a2a-7443-4025-98a7-f0e3d3cbfc20",
+      "verdict": "Accepted",
+      "status": "completed",
+      "observedAt": "2026-12-20T11:27:28.268Z",
+      "totalMS": 132932
+    },
+    {
+      "id": "13fe2aa8-467a-42ab-af46-c446cc970582",
+      "verdict": "Accepted",
+      "status": "completed",
+      "observedAt": "2026-12-20T11:27:37.434Z",
+      "totalMS": 142097
+    },
+    {
+      "id": "70093d89-2cf0-4c59-993b-dea6dba55adf",
+      "verdict": "Accepted",
+      "status": "completed",
+      "observedAt": "2026-12-20T11:27:37.476Z",
+      "totalMS": 142168
+    },
+    {
+      "id": "78cccea3-1e21-4aba-ad29-5f347efce22a",
+      "verdict": "Accepted",
+      "status": "completed",
+      "observedAt": "2026-12-20T11:27:51.316Z",
+      "totalMS": 156049
+    },
+    {
+      "id": "1ddd0c6c-1c0d-4071-9fef-fb059f0a1d56",
+      "verdict": "Accepted",
+      "status": "completed",
+      "observedAt": "2026-12-20T11:27:51.384Z",
+      "totalMS": 156028
+    },
+    {
+      "id": "bc432558-7469-4275-be71-0efd2ba0de93",
+      "verdict": "Accepted",
+      "status": "completed",
+      "observedAt": "2026-12-20T11:28:00.187Z",
+      "totalMS": 164877
+    },
+    {
+      "id": "92dce669-904d-4d57-93ce-d74007b8c6ca",
+      "verdict": "Accepted",
+      "status": "completed",
+      "observedAt": "2026-12-20T11:28:00.191Z",
+      "totalMS": 164815
+    },
+    {
+      "id": "a6e38ead-ab12-46c0-b9ed-9964a389c936",
+      "verdict": "Accepted",
+      "status": "completed",
+      "observedAt": "2026-12-20T11:28:06.615Z",
+      "totalMS": 171306
+    },
+    {
+      "id": "9a288f90-0ff3-43ae-b6f4-293fa545fa74",
+      "verdict": "Accepted",
+      "status": "completed",
+      "observedAt": "2026-12-20T11:28:08.933Z",
+      "totalMS": 173557
+    },
+    {
+      "id": "67182441-e33b-46e0-bb6a-fa45d951c412",
+      "verdict": "Accepted",
+      "status": "completed",
+      "observedAt": "2026-12-20T11:28:18.009Z",
+      "totalMS": 182650
+    },
+    {
+      "id": "6ff0d3ca-6e57-4de2-a665-21715aebd46a",
+      "verdict": "Accepted",
+      "status": "completed",
+      "observedAt": "2026-12-20T11:28:20.141Z",
+      "totalMS": 184834
+    },
+    {
+      "id": "3f5e296b-4fe5-4edd-9711-9b8de943d05e",
+      "verdict": "Accepted",
+      "status": "completed",
+      "observedAt": "2026-12-20T11:28:26.633Z",
+      "totalMS": 191324
+    },
+    {
+      "id": "08911a74-d238-49cd-b140-0b646a04b004",
+      "verdict": "Accepted",
+      "status": "completed",
+      "observedAt": "2026-12-20T11:28:28.807Z",
+      "totalMS": 193473
+    },
+    {
+      "id": "dde423d4-a161-4367-a3cf-7c979333d2b0",
+      "verdict": "Accepted",
+      "status": "completed",
+      "observedAt": "2026-12-20T11:28:35.367Z",
+      "totalMS": 200065
+    },
+    {
+      "id": "1d7d3725-1921-438b-be8d-3310c56d411a",
+      "verdict": "Accepted",
+      "status": "completed",
+      "observedAt": "2026-12-20T11:28:35.376Z",
+      "totalMS": 200083
+    },
+    {
+      "id": "89e20126-b5cf-4c59-af21-d3648e79178b",
+      "verdict": "Accepted",
+      "status": "completed",
+      "observedAt": "2026-12-20T11:28:46.447Z",
+      "totalMS": 211123
+    },
+    {
+      "id": "c07ad0a1-465e-483a-9ec1-ab1213de0b5f",
+      "verdict": "Accepted",
+      "status": "completed",
+      "observedAt": "2026-12-20T11:28:46.505Z",
+      "totalMS": 211168
+    },
+    {
+      "id": "5623609b-7ba2-4fe1-a3ce-a4ceca5d6f63",
+      "verdict": "Accepted",
+      "status": "completed",
+      "observedAt": "2026-12-20T11:28:59.972Z",
+      "totalMS": 224676
+    },
+    {
+      "id": "cec9427a-aef8-406b-a132-a9883a94bb4e",
+      "verdict": "Accepted",
+      "status": "completed",
+      "observedAt": "2026-12-20T11:28:59.988Z",
+      "totalMS": 224653
+    },
+    {
+      "id": "c7120cb6-0b3f-420b-bfba-8b534e93cab8",
+      "verdict": "Accepted",
+      "status": "completed",
+      "observedAt": "2026-12-20T11:29:10.869Z",
+      "totalMS": 235546
+    },
+    {
+      "id": "2bed773b-ba14-4d99-902e-22dc3fe1f9db",
+      "verdict": "Accepted",
+      "status": "completed",
+      "observedAt": "2026-12-20T11:29:10.920Z",
+      "totalMS": 235651
+    },
+    {
+      "id": "576e8ebc-cce9-4b93-8bc0-e86eeedbbf4a",
+      "verdict": "Accepted",
+      "status": "completed",
+      "observedAt": "2026-12-20T11:29:19.393Z",
+      "totalMS": 244021
+    },
+    {
+      "id": "2d865927-3f83-4a13-afb2-46839121d91f",
+      "verdict": "Accepted",
+      "status": "completed",
+      "observedAt": "2026-12-20T11:29:19.463Z",
+      "totalMS": 244163
+    },
+    {
+      "id": "78dff9d3-7108-471d-9bbd-bb17e8bfee50",
+      "verdict": "Accepted",
+      "status": "completed",
+      "observedAt": "2026-12-20T11:29:26.062Z",
+      "totalMS": 250753
+    },
+    {
+      "id": "a61a7c05-f7ed-472a-bf68-69dfde7c229b",
+      "verdict": "Accepted",
+      "status": "completed",
+      "observedAt": "2026-12-20T11:29:26.082Z",
+      "totalMS": 250709
+    },
+    {
+      "id": "28999641-99b3-4e15-8258-0af77d094ad3",
+      "verdict": "Accepted",
+      "status": "completed",
+      "observedAt": "2026-12-20T11:29:32.528Z",
+      "totalMS": 257193
+    },
+    {
+      "id": "54848755-78ef-4184-a5b1-51a48aed380c",
+      "verdict": "Accepted",
+      "status": "completed",
+      "observedAt": "2026-12-20T11:29:34.745Z",
+      "totalMS": 259409
+    },
+    {
+      "id": "7101f42e-13fe-4b50-8c87-171048d6b026",
+      "verdict": "Accepted",
+      "status": "completed",
+      "observedAt": "2026-12-20T11:29:43.261Z",
+      "totalMS": 267968
+    },
+    {
+      "id": "af99df07-3277-4ebc-b32d-13a482616be5",
+      "verdict": "Accepted",
+      "status": "completed",
+      "observedAt": "2026-12-20T11:29:45.429Z",
+      "totalMS": 270057
+    },
+    {
+      "id": "74d0dad0-b871-41ba-ad7a-c5ec5e1e9ae9",
+      "verdict": "Accepted",
+      "status": "completed",
+      "observedAt": "2026-12-20T11:29:53.994Z",
+      "totalMS": 278638
+    },
+    {
+      "id": "563cc57b-6197-4202-8ae1-e7ada564c625",
+      "verdict": "Accepted",
+      "status": "completed",
+      "observedAt": "2026-12-20T11:29:56.242Z",
+      "totalMS": 280887
+    },
+    {
+      "id": "95dc9630-95de-4b66-8dff-d1b278bed6a9",
+      "verdict": "Accepted",
+      "status": "completed",
+      "observedAt": "2026-12-20T11:30:01.032Z",
+      "totalMS": 285689
+    },
+    {
+      "id": "edc84fc4-4c53-429a-82c2-83747d700230",
+      "verdict": "Accepted",
+      "status": "completed",
+      "observedAt": "2026-12-20T11:30:03.154Z",
+      "totalMS": 287777
+    },
+    {
+      "id": "b3bf010c-2c68-4f9f-88cf-c7981032e067",
+      "verdict": "Accepted",
+      "status": "completed",
+      "observedAt": "2026-12-20T11:30:11.705Z",
+      "totalMS": 296349
+    },
+    {
+      "id": "aa394e20-6072-420b-8967-bbbce00d172d",
+      "verdict": "Accepted",
+      "status": "completed",
+      "observedAt": "2026-12-20T11:30:13.982Z",
+      "totalMS": 298625
+    },
+    {
+      "id": "29f97ee5-4e81-4623-b201-2633f8afb909",
+      "verdict": "Accepted",
+      "status": "completed",
+      "observedAt": "2026-12-20T11:30:20.461Z",
+      "totalMS": 305105
+    },
+    {
+      "id": "cd28b805-3037-4382-b880-2c495730443d",
+      "verdict": "Accepted",
+      "status": "completed",
+      "observedAt": "2026-12-20T11:30:24.742Z",
+      "totalMS": 309373
+    },
+    {
+      "id": "025ba526-1510-44b1-95bb-254bf9d9ead5",
+      "verdict": "Accepted",
+      "status": "completed",
+      "observedAt": "2026-12-20T11:30:26.612Z",
+      "totalMS": 311304
+    },
+    {
+      "id": "a2a4d50b-6788-48e7-b3d4-c7e5cd2eec0c",
+      "verdict": "Accepted",
+      "status": "completed",
+      "observedAt": "2026-12-20T11:30:28.704Z",
+      "totalMS": 313350
+    },
+    {
+      "id": "e239508e-57af-4f64-b7b3-ddb36e838834",
+      "verdict": "Accepted",
+      "status": "completed",
+      "observedAt": "2026-12-20T11:30:37.406Z",
+      "totalMS": 322052
+    },
+    {
+      "id": "3ccacfed-2e07-4214-b618-ba3a166a534d",
+      "verdict": "Accepted",
+      "status": "completed",
+      "observedAt": "2026-12-20T11:30:39.579Z",
+      "totalMS": 324214
+    },
+    {
+      "id": "7d13c5b7-5128-423e-9e34-5035c8998763",
+      "verdict": "Accepted",
+      "status": "completed",
+      "observedAt": "2026-12-20T11:30:47.997Z",
+      "totalMS": 332660
+    },
+    {
+      "id": "216913c0-7b45-4154-877c-f1df86124a3e",
+      "verdict": "Accepted",
+      "status": "completed",
+      "observedAt": "2026-12-20T11:30:50.118Z",
+      "totalMS": 334781
+    },
+    {
+      "id": "bc702ad4-2de0-4ad5-8141-343c64253cff",
+      "verdict": "Accepted",
+      "status": "completed",
+      "observedAt": "2026-12-20T11:30:56.245Z",
+      "totalMS": 340877
+    },
+    {
+      "id": "9958e451-d318-4c9a-baba-67b73b3c2736",
+      "verdict": "Accepted",
+      "status": "completed",
+      "observedAt": "2026-12-20T11:30:58.450Z",
+      "totalMS": 343144
+    },
+    {
+      "id": "cfbf8157-4945-47b7-b009-6cc715733f2d",
+      "verdict": "Accepted",
+      "status": "completed",
+      "observedAt": "2026-12-20T11:31:07.008Z",
+      "totalMS": 351650
+    },
+    {
+      "id": "f87ceefe-428d-4637-9dbf-cf6e68c53879",
+      "verdict": "Accepted",
+      "status": "completed",
+      "observedAt": "2026-12-20T11:31:11.271Z",
+      "totalMS": 355907
+    },
+    {
+      "id": "2bc1b380-dc63-4266-bd2a-35ddb95400a8",
+      "verdict": "Accepted",
+      "status": "completed",
+      "observedAt": "2026-12-20T11:31:17.460Z",
+      "totalMS": 362092
+    },
+    {
+      "id": "2bc26b31-b19c-41c1-9e62-0a22c390031b",
+      "verdict": "Accepted",
+      "status": "completed",
+      "observedAt": "2026-12-20T11:31:19.531Z",
+      "totalMS": 364188
+    },
+    {
+      "id": "d02c1a7e-8909-4fd9-87b1-476ebf1588c1",
+      "verdict": "Accepted",
+      "status": "completed",
+      "observedAt": "2026-12-20T11:31:25.762Z",
+      "totalMS": 370403
+    },
+    {
+      "id": "45839453-4fc6-45f1-8bfb-15f0779ff817",
+      "verdict": "Accepted",
+      "status": "completed",
+      "observedAt": "2026-12-20T11:31:27.513Z",
+      "totalMS": 372199
+    },
+    {
+      "id": "56f1d845-dd26-4073-bce8-8524623bcd27",
+      "verdict": "Accepted",
+      "status": "completed",
+      "observedAt": "2026-12-20T11:31:35.754Z",
+      "totalMS": 380401
+    },
+    {
+      "id": "5ad73e81-1bd2-4c11-a0f4-d94109dd9c59",
+      "verdict": "Accepted",
+      "status": "completed",
+      "observedAt": "2026-12-20T11:31:39.900Z",
+      "totalMS": 384531
+    },
+    {
+      "id": "c373436c-c3b4-4634-9c85-8e73a1d8c471",
+      "verdict": "Accepted",
+      "status": "completed",
+      "observedAt": "2026-12-20T11:31:46.113Z",
+      "totalMS": 390775
+    },
+    {
+      "id": "64068262-72da-4092-96f0-77bf7f2706fe",
+      "verdict": "Accepted",
+      "status": "completed",
+      "observedAt": "2026-12-20T11:31:54.353Z",
+      "totalMS": 398976
+    },
+    {
+      "id": "2053a242-123d-4326-bd6a-0996b22f1510",
+      "verdict": "Accepted",
+      "status": "completed",
+      "observedAt": "2026-12-20T11:31:56.242Z",
+      "totalMS": 400875
+    },
+    {
+      "id": "8b1178dd-5ade-4247-8733-1375b0b7d430",
+      "verdict": "Accepted",
+      "status": "completed",
+      "observedAt": "2026-12-20T11:32:02.543Z",
+      "totalMS": 407186
+    },
+    {
+      "id": "75b17773-5f47-4ba7-b3ce-dc276cccb68a",
+      "verdict": "Accepted",
+      "status": "completed",
+      "observedAt": "2026-12-20T11:32:08.752Z",
+      "totalMS": 413397
+    },
+    {
+      "id": "10f313a0-83e9-48f1-987c-434b7fed259c",
+      "verdict": "Accepted",
+      "status": "completed",
+      "observedAt": "2026-12-20T11:32:14.885Z",
+      "totalMS": 419517
+    },
+    {
+      "id": "5ade0733-d39d-4672-a699-b1af41eb6b24",
+      "verdict": "Accepted",
+      "status": "completed",
+      "observedAt": "2026-12-20T11:32:21.026Z",
+      "totalMS": 425663
+    },
+    {
+      "id": "768cc1cf-e790-412e-ad41-629333b6024f",
+      "verdict": "Accepted",
+      "status": "completed",
+      "observedAt": "2026-12-20T11:32:25.102Z",
+      "totalMS": 429744
+    },
+    {
+      "id": "e6b580b3-b071-441a-a767-c23bf5ba7244",
+      "verdict": "Accepted",
+      "status": "completed",
+      "observedAt": "2026-12-20T11:32:31.186Z",
+      "totalMS": 435819
+    },
+    {
+      "id": "aa811ec7-6e08-4d09-b0df-5dfa3b58c787",
+      "verdict": "Accepted",
+      "status": "completed",
+      "observedAt": "2026-12-20T11:32:35.226Z",
+      "totalMS": 439855
+    },
+    {
+      "id": "ce92b60b-e603-4fef-bcc2-825e1e72f528",
+      "verdict": "Accepted",
+      "status": "completed",
+      "observedAt": "2026-12-20T11:32:41.326Z",
+      "totalMS": 445954
+    },
+    {
+      "id": "0ef60018-3ee7-47ad-93ef-249ceabd332a",
+      "verdict": "Accepted",
+      "status": "completed",
+      "observedAt": "2026-12-20T11:32:42.040Z",
+      "totalMS": 446673
+    }
+  ],
+  "burstSpreadMS": 117,
+  "finishedAt": "2026-12-20T11:32:42.040Z",
+  "accepted": 80,
+  "finalCount": 80,
+  "remaining": [],
+  "duplicateResponseIDs": 0,
+  "requestP50MS": 1463,
+  "requestP95MS": 2003,
+  "verdictP50MS": 250753,
+  "verdictP95MS": 429744,
+  "queueDrainObservedMS": 446782,
+  "modelCallsAndCost": "Must reconcile against the server model_calls ledger; not inferred from verdicts."
+}
