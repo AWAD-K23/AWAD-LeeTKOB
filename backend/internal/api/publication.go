@@ -205,6 +205,15 @@ func (s *Server) publish(w http.ResponseWriter, r *http.Request) {
 		fail(w, 409, "deadline-required", "Deadline required", "Set a lab deadline before publishing.")
 		return
 	}
+	now := time.Now
+	if s.Now != nil {
+		now = s.Now
+	}
+	// Read the server clock after the lock; equality means the deadline elapsed.
+	if now().Before(*deadline) {
+		fail(w, 409, "deadline-not-reached", "Deadline not reached", "Wait until the lab deadline before publishing.")
+		return
+	}
 	p, err := progress(r.Context(), tx, lab, revision)
 	if err != nil {
 		internal(w)
