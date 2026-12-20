@@ -65,6 +65,15 @@ func (s *Server) configureDeadline(w http.ResponseWriter, r *http.Request) {
 		fail(w, 409, "deadline-already-set", "Deadline already set", "The deadline is already configured and cannot be rewritten.")
 		return
 	}
+	var published bool
+	if err = tx.QueryRow(r.Context(), `SELECT EXISTS(SELECT 1 FROM lab_publications WHERE lab_id=$1)`, lab).Scan(&published); err != nil {
+		internal(w)
+		return
+	}
+	if published {
+		fail(w, 409, "lab-already-published", "Lab already published", "A previously published lab cannot use deadline recovery.")
+		return
+	}
 	if _, err = tx.Exec(r.Context(), `UPDATE labs SET deadline=$2 WHERE id=$1`, lab, deadline); err != nil {
 		internal(w)
 		return
