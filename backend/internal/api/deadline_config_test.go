@@ -185,3 +185,39 @@ func TestConfigureDeadlineRacesPublish(t *testing.T) {
 		t.Fatalf("partial/contradictory state: status=%d audits=%d publications=%d", result.Code, audits, publications)
 	}
 }
+
+func TestPublicationDeadlineReadiness(t *testing.T) {
+	now := time.Date(2030, 6, 1, 12, 0, 0, 0, time.UTC)
+	for _, tc := range []struct {
+		name                 string
+		deadline             *time.Time
+		canSet, reached, can bool
+	}{
+		{"missing", nil, true, false, false},
+		{"future", timePointer(now.Add(time.Microsecond)), false, false, false},
+		{"at", timePointer(now), false, true, true},
+		{"past", timePointer(now.Add(-time.Microsecond)), false, true, true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			f := newDeadlineFixture(t)
+			f.exec(t, `UPDATE labs SET deadline=$2 WHERE id=$1`, f.lab, tc.deadline)
+			f.server.Now = func() time.Time { return now }
+			out := f.request("GET", "/labs/"+f.lab+"/publication", "")
+			requireStatus(t, out, 200)
+			var data map[string]any
+			if err := json.Unmarshal(out.Body.Bytes(), &data); err != nil {
+				t.Fatal(err)
+			}
+			for field, want := range map[string]bool{"canSetDeadline": tc.canSet, "deadlineReached": tc.reached, "canPublish": tc.can} {
+				if got, present := data[field]; !present || got != want {
+					t.Errorf("%s: got %v present=%t want %t", field, got, present, want)
+				}
+			}
+			if _, present := data["deadline"]; !present {
+				t.Error("deadline must be present even when null")
+			}
+		})
+	}
+}
+
+func timePointer(value time.Time) *time.Time { return &value }
