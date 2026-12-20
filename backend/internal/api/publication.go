@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"io"
+	"math"
 	"math/big"
 	"net/http"
 	"time"
@@ -299,13 +300,15 @@ func (s *Server) publishedResult(w http.ResponseWriter, r *http.Request) {
 	}
 	var revision int64
 	var deduction float64
-	var at, by string
-	err = s.DB.QueryRow(r.Context(), `SELECT p.revision,p.deduction::float8,pub.published_at::text,pub.published_by::text
+	var publishedAt time.Time
+	var publishedBy string
+	err = s.DB.QueryRow(r.Context(), `SELECT p.revision,p.deduction::float8,pub.published_at,pub.published_by::text
  FROM published_results p JOIN lab_publications pub ON pub.lab_id=p.lab_id AND pub.revision=p.revision AND pub.active
  JOIN labs l ON l.id=p.lab_id AND l.review_revision=p.revision
  JOIN submissions s ON s.id=p.submission_id
  WHERE s.id=$1 AND (($3='student' AND s.student_id=$2) OR ($3='ta' AND EXISTS
- (SELECT 1 FROM class_tas t WHERE t.class_id=l.class_id AND t.ta_id=$2)))`, submission, id, role).Scan(&revision, &deduction, &at, &by)
+ (SELECT 1 FROM class_tas t WHERE t.class_id=l.class_id AND t.ta_id=$2)))`,
+		submission, id, role).Scan(&revision, &deduction, &publishedAt, &publishedBy)
 	if errors.Is(err, pgx.ErrNoRows) {
 		fail(w, 404, "not-found", "Result not found", "The published result was not found.")
 		return
@@ -314,5 +317,94 @@ func (s *Server) publishedResult(w http.ResponseWriter, r *http.Request) {
 		internal(w)
 		return
 	}
-	jsonResponse(w, map[string]any{"submissionId": submission.String(), "reviewRevision": revision, "deduction": deduction, "publishedAt": at, "publishedBy": by})
+	ctx := r.Context()
+	var currentMark float64
+	err = s.DB.QueryRow(ctx, `SELECT COALESCE(
+		(SELECT new_mark::float8 FROM mark_adjustments
+		 WHERE submission_id=$1 AND revision=$2 ORDER BY created_at DESC,id DESC LIMIT 1),
+		GREATEST(0,10-$3))`, submission, revision, deduction).Scan(&currentMark)
+	if err != nil {
+		internal(w)
+		return
+	}
+	type deductionResult struct {
+		ConstraintID   string  `json:"constraintId"`
+		Constraint     string  `json:"constraint"`
+		Amount         float64 `json:"amount"`
+		AppealID       string  `json:"appealId,omitempty"`
+		AppealStatus   string  `json:"appealStatus,omitempty"`
+		Explanation    string  `json:"explanation,omitempty"`
+		DecisionReason string  `json:"decisionReason,omitempty"`
+		DecidedBy      string  `json:"decidedBy,omitempty"`
+		DecidedAt      string  `json:"decidedAt,omitempty"`
+		CanAppeal      bool    `json:"canAppeal"`
+	}
+	rows, err := s.DB.Query(ctx, `SELECT c.id::text,c.description,cr.applied_deduction::float8,
+		COALESCE(a.id::text,''),COALESCE(a.status,''),COALESCE(a.explanation,''),
+		COALESCE(a.decision_reason,''),COALESCE(a.decided_by::text,''),COALESCE(a.decided_at::text,'')
+		FROM constraint_reviews cr
+		JOIN lab_constraints c ON c.id=cr.constraint_id
+		LEFT JOIN appeals a ON a.lab_id=c.lab_id AND a.revision=cr.review_revision
+			AND a.submission_id=cr.submission_id AND a.constraint_id=c.id
+		WHERE cr.submission_id=$1 AND cr.review_revision=$2 AND cr.decision='violation'
+			AND cr.applied_deduction>0
+		ORDER BY c.id`, submission, revision)
+	if err != nil {
+		internal(w)
+		return
+	}
+	deductions := []deductionResult{}
+	for rows.Next() {
+		var item deductionResult
+		if err = rows.Scan(&item.ConstraintID, &item.Constraint, &item.Amount, &item.AppealID,
+			&item.AppealStatus, &item.Explanation, &item.DecisionReason, &item.DecidedBy, &item.DecidedAt); err != nil {
+			rows.Close()
+			internal(w)
+			return
+		}
+		now := appealNow(s)
+		item.CanAppeal = role == "student" && item.AppealID == "" &&
+			!publishedAt.After(now) && !now.After(publishedAt.Add(appealWindow))
+		deductions = append(deductions, item)
+	}
+	if err = rows.Err(); err != nil {
+		rows.Close()
+		internal(w)
+		return
+	}
+	rows.Close()
+	historyRows, err := s.DB.Query(ctx, `SELECT kind,COALESCE(appeal_id::text,''),actor_id::text,reason,
+		previous_mark::float8,new_mark::float8,created_at::text
+		FROM mark_adjustments WHERE submission_id=$1 AND revision=$2 ORDER BY created_at,id`, submission, revision)
+	if err != nil {
+		internal(w)
+		return
+	}
+	history := []map[string]any{}
+	for historyRows.Next() {
+		var kind, appealID, actor, reason, createdAt string
+		var previousMark, newMark float64
+		if err = historyRows.Scan(&kind, &appealID, &actor, &reason, &previousMark, &newMark, &createdAt); err != nil {
+			historyRows.Close()
+			internal(w)
+			return
+		}
+		history = append(history, map[string]any{
+			"type": kind, "appealId": appealID, "actorId": actor, "reason": reason,
+			"previousMark": previousMark, "newMark": newMark, "createdAt": createdAt,
+		})
+	}
+	if err = historyRows.Err(); err != nil {
+		historyRows.Close()
+		internal(w)
+		return
+	}
+	historyRows.Close()
+	jsonResponse(w, map[string]any{
+		"submissionId": submission.String(), "reviewRevision": revision,
+		"deduction": deduction, "originalDeduction": deduction,
+		"mark": currentMark, "originalMark": math.Max(0, 10-deduction),
+		"deductions": deductions, "markHistory": history,
+		"publishedAt": publishedAt.UTC().Format(time.RFC3339Nano), "publishedBy": publishedBy,
+	})
 }

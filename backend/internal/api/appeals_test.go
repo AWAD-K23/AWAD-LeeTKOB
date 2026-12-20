@@ -268,9 +268,23 @@ func TestAppealGuardsAndManualCorrectionAreSeparate(t *testing.T) {
 		if out := f.request(http.MethodPost, path, `{"explanation":"I did not violate the constraint."}`, f.other); out.Code != http.StatusNotFound {
 			t.Fatalf("cross-student appeal: %d %s", out.Code, out.Body)
 		}
-		f.exec(`DELETE FROM lab_publications WHERE lab_id=$1`, f.lab)
+		f.exec(`UPDATE lab_publications SET active=false WHERE lab_id=$1`, f.lab)
 		if out := f.request(http.MethodPost, path, `{"explanation":"I did not violate the constraint."}`, f.student); out.Code != http.StatusConflict {
 			t.Fatalf("pre-publication appeal: %d %s", out.Code, out.Body)
+		}
+	})
+	t.Run("future publication timestamps cannot be appealed", func(t *testing.T) {
+		f := newAppealFixture(t)
+		future := time.Now().UTC().Add(time.Minute)
+		f.exec(`UPDATE lab_publications SET published_at=$2 WHERE lab_id=$1`, f.lab, future)
+		f.server.Now = func() time.Time { return time.Now().UTC() }
+		path := fmt.Sprintf("/submissions/%s/constraints/%s/appeals", f.submission, f.constraintOne)
+		if out := f.request(http.MethodPost, path, `{"explanation":"I did not violate this constraint."}`, f.student); out.Code != http.StatusConflict {
+			t.Fatalf("future publication timestamp: %d %s", out.Code, out.Body)
+		}
+		result := f.request(http.MethodGet, "/submissions/"+f.submission+"/published-result", "", f.student)
+		if result.Code != http.StatusOK || !strings.Contains(result.Body.String(), `"canAppeal":false`) {
+			t.Fatalf("future publication incorrectly enables appeal in UI response: %d %s", result.Code, result.Body)
 		}
 	})
 	t.Run("explanation requires a sentence and manual correction is distinct", func(t *testing.T) {
@@ -278,6 +292,21 @@ func TestAppealGuardsAndManualCorrectionAreSeparate(t *testing.T) {
 		path := fmt.Sprintf("/submissions/%s/constraints/%s/appeals", f.submission, f.constraintOne)
 		if out := f.request(http.MethodPost, path, `{"explanation":"I disagree"}`, f.student); out.Code != http.StatusBadRequest {
 			t.Fatalf("explanation without a sentence: %d %s", out.Code, out.Body)
+		}
+		if out := f.request(http.MethodPost, path, `{"explanation":"."}`, f.student); out.Code != http.StatusBadRequest {
+			t.Fatalf("punctuation without an explanation: %d %s", out.Code, out.Body)
+		}
+		created := f.request(http.MethodPost, path,
+			`{"explanation":"This constraint is not violated by my solution."}`, f.student)
+		var appeal struct {
+			ID string `json:"id"`
+		}
+		if created.Code != http.StatusCreated || json.Unmarshal(created.Body.Bytes(), &appeal) != nil {
+			t.Fatalf("create appeal for reason validation: %d %s", created.Code, created.Body)
+		}
+		if out := f.request(http.MethodPost, fmt.Sprintf("/labs/%s/appeals/%s/decision", f.lab, appeal.ID),
+			`{"decision":"accepted","reason":"."}`, f.ta); out.Code != http.StatusBadRequest {
+			t.Fatalf("punctuation without a decision reason: %d %s", out.Code, out.Body)
 		}
 		if out := f.request(http.MethodPost, "/submissions/"+f.submission+"/manual-mark",
 			`{"mark":8,"reason":"Manual correction after checking the rubric."}`, f.ta); out.Code != http.StatusOK {
@@ -293,4 +322,64 @@ func TestAppealGuardsAndManualCorrectionAreSeparate(t *testing.T) {
 			t.Fatalf("manual mark history: %d %s", result.Code, result.Body)
 		}
 	})
+}
+
+func TestAppealDecisionRaceCreatesOneTransitionAndAdjustment(t *testing.T) {
+	f := newAppealFixture(t)
+	appealPath := fmt.Sprintf("/submissions/%s/constraints/%s/appeals", f.submission, f.constraintOne)
+	created := f.request(http.MethodPost, appealPath,
+		`{"explanation":"I followed the required algorithm and did not violate this constraint."}`, f.student)
+	if created.Code != http.StatusCreated {
+		t.Fatalf("create appeal: %d %s", created.Code, created.Body)
+	}
+	var appeal struct {
+		ID string `json:"id"`
+	}
+	if err := json.Unmarshal(created.Body.Bytes(), &appeal); err != nil {
+		t.Fatal(err)
+	}
+	path := fmt.Sprintf("/labs/%s/appeals/%s/decision", f.lab, appeal.ID)
+	var responses [2]*httptest.ResponseRecorder
+	var wg sync.WaitGroup
+	for i, decision := range []string{"accepted", "rejected"} {
+		wg.Add(1)
+		go func(i int, decision string) {
+			defer wg.Done()
+			responses[i] = f.request(http.MethodPost, path,
+				fmt.Sprintf(`{"decision":%q,"reason":"Reviewed the submitted evidence."}`, decision), f.ta)
+		}(i, decision)
+	}
+	wg.Wait()
+	successes, conflicts := 0, 0
+	for _, response := range responses {
+		switch response.Code {
+		case http.StatusOK:
+			successes++
+		case http.StatusConflict:
+			conflicts++
+		default:
+			t.Fatalf("decision race: %d %s", response.Code, response.Body)
+		}
+	}
+	if successes != 1 || conflicts != 1 {
+		t.Fatalf("decision race returned %d successes and %d conflicts", successes, conflicts)
+	}
+	var adjustments int
+	if err := f.db.QueryRow(context.Background(),
+		`SELECT count(*) FROM mark_adjustments WHERE appeal_id=$1`, appeal.ID).Scan(&adjustments); err != nil {
+		t.Fatal(err)
+	}
+	if adjustments > 1 {
+		t.Fatalf("decision race created %d mark adjustments", adjustments)
+	}
+	var status string
+	if err := f.db.QueryRow(context.Background(), `SELECT status FROM appeals WHERE id=$1`, appeal.ID).Scan(&status); err != nil {
+		t.Fatal(err)
+	}
+	if status != "accepted" && status != "rejected" {
+		t.Fatalf("unexpected terminal appeal status %q", status)
+	}
+	if (status == "accepted" && adjustments != 1) || (status == "rejected" && adjustments != 0) {
+		t.Fatalf("status %s has %d adjustments", status, adjustments)
+	}
 }
