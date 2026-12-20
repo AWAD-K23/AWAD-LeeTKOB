@@ -1,15 +1,100 @@
 package api
 
 import (
+	"context"
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"sync"
 	"sync/atomic"
 	"testing"
 	"time"
 
+	"github.com/alexedwards/scs/v2"
 	"github.com/google/uuid"
 )
+
+type blockingSessionStore struct {
+	scs.CtxStore
+	blocked atomic.Bool
+	once    sync.Once
+	entered chan struct{}
+	release chan struct{}
+}
+
+func (s *blockingSessionStore) FindCtx(ctx context.Context, token string) ([]byte, bool, error) {
+	s.once.Do(func() {
+		s.blocked.Store(true)
+		close(s.entered)
+		<-s.release
+		s.blocked.Store(false)
+	})
+	return s.CtxStore.FindCtx(ctx, token)
+}
+
+func TestPublishWaitsForRequestBeforeSessionMiddleware(t *testing.T) {
+	f := newStudentSubmissionFixture(t)
+	deadline := time.Date(2030, 6, 1, 12, 0, 0, 0, time.UTC)
+	f.exec(t, `UPDATE labs SET deadline=$2 WHERE id=$1`, f.lab, deadline)
+	store := &blockingSessionStore{
+		CtxStore: f.server.Sessions.Store.(scs.CtxStore),
+		entered:  make(chan struct{}),
+		release:  make(chan struct{}),
+	}
+	f.server.Sessions.Store = store
+	f.server.Now = func() time.Time {
+		if store.blocked.Load() {
+			return deadline.Add(time.Second)
+		}
+		return deadline.Add(-time.Microsecond)
+	}
+
+	submissionDone := make(chan *httptest.ResponseRecorder, 1)
+	go func() {
+		submissionDone <- f.submit("session-middleware-race", `{"source":"int main() {}"}`)
+	}()
+	<-store.entered
+	waitCtx, cancel := context.WithTimeout(context.Background(), 50*time.Millisecond)
+	err := f.server.admissions.wait(waitCtx, f.lab)
+	cancel()
+	if err != context.DeadlineExceeded {
+		close(store.release)
+		<-submissionDone
+		t.Fatalf("request held in session middleware was not registered before receipt processing: wait returned %v", err)
+	}
+
+	publishDone := make(chan *httptest.ResponseRecorder, 1)
+	go func() {
+		publishDone <- f.request(http.MethodPost, "/labs/"+f.lab+"/publish", `{"reviewRevision":1}`)
+	}()
+	select {
+	case published := <-publishDone:
+		close(store.release)
+		<-submissionDone
+		t.Fatalf("Publish returned %d while an on-time request was in session middleware: %s",
+			published.Code, published.Body)
+	case <-time.After(2 * time.Second):
+	}
+	close(store.release)
+	submitted := <-submissionDone
+	if submitted.Code != http.StatusCreated {
+		t.Fatalf("on-time submission: %d %s", submitted.Code, submitted.Body)
+	}
+	published := <-publishDone
+	if published.Code == http.StatusOK {
+		t.Fatalf("Publish committed before the request's submission/job rows: %s", published.Body)
+	}
+	var rows, publications int
+	if err := f.db.QueryRow(t.Context(), `SELECT
+ (SELECT count(*) FROM submissions WHERE lab_id=$1),
+ (SELECT count(*) FROM lab_publications WHERE lab_id=$1 AND active)`, f.lab).
+		Scan(&rows, &publications); err != nil {
+		t.Fatal(err)
+	}
+	if rows != 1 || publications != 0 {
+		t.Fatalf("middleware race state: rows=%d active publications=%d", rows, publications)
+	}
+}
 
 func TestPublishWaitsForOnTimeAdmissionAndIncludesSubmission(t *testing.T) {
 	f := newStudentSubmissionFixture(t)
