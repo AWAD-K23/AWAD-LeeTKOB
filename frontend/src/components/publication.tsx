@@ -104,13 +104,16 @@ export function PublicationPanel({ labId }: { labId: string }) {
           {state.published ? (
             <p role="status">Marks published for this review revision.</p>
           ) : (
-            <button
-              className="btn btn-primary"
-              disabled={!state.canPublish || publish.isPending}
-              onClick={() => publish.mutate()}
-            >
-              Publish marks
-            </button>
+            <>
+              <p role="status">Marks are not published.</p>
+              <button
+                className="btn btn-primary"
+                disabled={!state.canPublish || publish.isPending}
+                onClick={() => publish.mutate()}
+              >
+                Publish marks
+              </button>
+            </>
           )}
         </>
       )}

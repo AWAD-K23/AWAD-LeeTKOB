@@ -44,6 +44,11 @@ test("required sampled review, stale Publish denial and published student deduct
         pending: reviewed ? 0 : 1,
         incompleteSubmissions: 0,
         published,
+        deadline: "2026-11-28T00:00:00Z",
+        deadlineReached: true,
+        canSetDeadline: false,
+        canPublish: reviewed && !published,
+        previouslyPublished: published,
       };
     else if (path.endsWith("/review")) {
       expect(route.request().postDataJSON()).toEqual({
@@ -67,7 +72,25 @@ test("required sampled review, stale Publish denial and published student deduct
       return route.fulfill({ status: 204 });
     } else if (path.endsWith("/published-result")) {
       if (!published) return route.fulfill({ status: 404, json: {} });
-      json = { deduction: 3, publishedAt: "2026-11-28" };
+      json = {
+        submissionId: "s",
+        reviewRevision: 9,
+        deduction: 3,
+        originalDeduction: 3,
+        mark: 7,
+        originalMark: 7,
+        publishedAt: "2026-11-28T00:00:00Z",
+        publishedBy: "ta",
+        deductions: [
+          {
+            constraintId: "c",
+            constraint: "Use recursion",
+            amount: 3,
+            canAppeal: true,
+          },
+        ],
+        markHistory: [],
+      };
     } else if (path === "/api/submissions/s")
       json = {
         id: "s",
@@ -80,7 +103,7 @@ test("required sampled review, stale Publish denial and published student deduct
   });
   await page.goto("/labs/lab/review");
   await expect(page.getByText("Sampled pass - review required")).toBeVisible();
-  const publish = page.getByRole("button", { name: "Publish results" });
+  const publish = page.getByRole("button", { name: "Publish marks" });
   await expect(publish).toBeDisabled();
   await page.getByLabel("Evidence line for a violation").fill("1");
   await page.getByRole("button", { name: "Confirm violation" }).click();
@@ -89,20 +112,25 @@ test("required sampled review, stale Publish denial and published student deduct
   await expect(
     page.getByText("Review population changed. Reload and review again."),
   ).toBeVisible();
-  await expect(page.getByText("Results are not published.")).toBeVisible();
+  await expect(page.getByText("Marks are not published.")).toBeVisible();
   await publish.click();
-  await expect(page.getByText("Results published.")).toBeVisible();
+  await expect(
+    page.getByText("Marks published for this review revision."),
+  ).toBeVisible();
   role = "student";
   await page.goto("/submissions/s");
-  await expect(page.getByLabel("Published result")).toContainText(
-    "Published deduction: 3",
-  );
+  await expect(
+    page.getByRole("heading", { name: "Published mark" }),
+  ).toBeVisible();
+  await expect(page.getByText("Published deduction: 3 points")).toBeVisible();
   published = false;
   await page.reload();
   await expect(
-    page.getByText("No published result is available."),
+    page.getByText(
+      "Published marks will appear here automatically after your TA publishes.",
+    ),
   ).toBeVisible();
-  await expect(page.getByLabel("Published result")).not.toContainText(
-    "Published deduction:",
-  );
+  await expect(
+    page.getByRole("heading", { name: "Published mark" }),
+  ).toHaveCount(0);
 });

@@ -16,11 +16,45 @@ Fresh GitHub GraphQL response (not cached local refs):
 - Dirty local main is at `05ef504`; its existing
   `docs/PA3/MEMBER3-HANDOFF.md` edit was left untouched.
 
-These are point-in-time observations, not release approval.
+These are point-in-time observations, not release approval. PR #29 remains open
+on GitHub; its head is integrated only in the local candidate below.
+
+## Local integrated candidate (not a release)
+
+- Branch: `pa5/integrated-rc-20261220`, based on verified remote main
+  `0ac368eff00e2fb3d974d1b22446e249277891f6`.
+- Distinct local merge parents: PR #29 head
+  `cc09ea5649d955b5dbf209c4ecd8a9bd7d6c000c` and preserved C3 handoff
+  `64fee5924d58f2b496784eb0bc35756fef83e7c9`.
+- Publish UI reconciliation: retained deadline-aware `PublicationPanel` and
+  appeal-aware student result/TA appeal queue; restored PR sampled-review
+  indicator and immediate publication-readiness refresh. The merged browser
+  regression keeps stale-revision and published-result checks with the C3
+  deadline/readiness response shape.
+- CI tags are explicit: `pa2`, `pa3`, `pa4`, `pa5`; the paid live-eval job still
+  runs on PRs and release tags, not ordinary main pushes.
+- Deployment inspection: `compose.pa3.yaml` runs the migration service before
+  API startup; `vm-bootstrap.sh` checks out a tag/branch, rebuilds from source,
+  and enables `leetkob-stack` plus the host `leetkob-worker` systemd units. No
+  rollback rehearsal or backup/restore was run. The script does not roll back
+  image digests or accept a raw commit SHA; rollback remains operator-controlled.
+- The original 80-student run remains evidence for product SHA
+  `a32286d38d579cd25ba97a83f06380f0116fe74f`; it was not rerun.
+- A lockfile-only Vite patch update to 6.4.6 removes the critical Vite advisory;
+  local `npm audit` reports zero vulnerabilities.
+- Local candidate verification: Go format, `go vet`, and the full PostgreSQL-
+  backed Go suite passed (`-parallel=1`); focused Publish admission/deadline,
+  appeal transition, telemetry access/payload, cross-queue trace, and alert
+  transition regressions passed against an isolated PostgreSQL 17 container.
+  All migrations 00001–00012 applied successfully. Frontend check and all 15
+  Playwright tests passed. The frontend reports two existing Fast Refresh
+  lint warnings and the existing >500 kB bundle warning; E2E emitted harmless
+  proxy errors for deliberately unmocked API requests. These local checks do
+  not replace tagged CI, an exact-SHA deployment, or the public release gates.
 
 ## Release gates requiring owner action/authorization
 
-- [ ] Review candidate integration versus current main and PR #29; do not
+- [ ] Independent review of the local candidate and its exact final SHA; do not
   overwrite or bypass existing branch protection.
 - [ ] Final exact release SHA, all required CI checks, then authorized `pa5` tag
   and **green CI for that tag**, not only a branch.
@@ -47,7 +81,7 @@ These are point-in-time observations, not release approval.
 |---|---|---|
 | Retry after uncertain successful submission | Stable idempotency key and persisted submission/job transaction; matching retry replays existing result | Explicit dropped-response-after-commit rehearsal not yet captured in this run |
 | Sandbox CPU cutoff before wall timeout | Runner executes `prlimit --cpu=2:2` inside restricted container; real infinite-loop helper returned TLE in 9,968ms including container/compile overhead, below 20,000ms wall fallback | [Measured JSON](evidence/observability/cpu-cutoff.json); no relaxed sandbox flags |
-| Monotonic provider duration | `gemini.go` stores `time.Now().UTC()` then `time.Since(entry.StartedAt)`; UTC conversion loses Go monotonic component | Still a code-level gap, not repaired or claimed by model-off runs |
+| Monotonic provider duration | Current C3 source starts with unmodified `time.Now()` and measures in-process duration with `time.Since(started)`; UTC is serialized separately | In-process provider duration retains Go's monotonic component; persisted cross-process queue wait/SLO remains explicitly wall-clock/DB time |
 | Separate RED test commit before new guard | `2c158ee` precedes API guard/schema `e4bb046`; earlier deadline guard RED/GREEN history documented | Any new production fix must reproduce failure and land a separate failing-test commit |
 | One API process Publish barrier | Full local checks cover one live server and database guard | Not crash-durable/horizontally shared ingress; no replica safety claim |
 | Class-context lab creation | First real-flow attempt selected the TA's other class when async options populated | Explicit normal UI selection made the harness reliable; the product's async default selection still needs a focused regression before a fix |
@@ -75,6 +109,7 @@ release-dependent requirements remain blocked until the gates above are met.
 - `8e10b60`, `d2cb7aa`, `8064bf1`, `e56c363`: C3 access/dashboard RED,
   correlation/provider regressions, instrumentation, and exact SLO boundary tests.
 
-The earlier C2/load API/frontend product was archived from `a32286d`. The later
-C3 candidate `8064bf1` adds the telemetry migration/API/worker instrumentation;
-`e56c363` adds tests only. Neither has been integrated, tagged or deployed.
+The earlier C2/load run remains tied to product SHA `a32286d38d579cd25ba97a83f06380f0116fe74f`.
+The C3 instrumentation and SLO tests at `8064bf1`/`e56c363` are included in the
+local candidate; they are not tagged or deployed. Public telemetry/supervision
+remains a release blocker.

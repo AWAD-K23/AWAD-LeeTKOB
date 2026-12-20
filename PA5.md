@@ -2,7 +2,10 @@
 
 Original C2/load product SHA: `a32286d38d579cd25ba97a83f06380f0116fe74f`.
 C3 instrumentation candidate: `8064bf173bcd4550d4b33c23dfb8fc635e80e8d2`.
-The working branch is `pa5/faq12-deadline-20261220`.
+The preserved C3 handoff remains on `pa5/faq12-deadline-20261220`. The separate
+local release candidate is `pa5/integrated-rc-20261220`, based on verified remote
+main and integrating the verified PR #29 head plus C3 handoff. This candidate is
+not pushed, tagged, deployed, or submitted.
 
 **Release is not authorized or complete.** No `pa5` tag, tagged CI, public
 candidate deployment, current marking accounts, or qualifying video is claimed.
@@ -49,12 +52,15 @@ Git, screenshots or student-code containers. Pin the sandbox image separately.
 Do not run multiple API replicas with the current in-process Publish admission
 barrier.
 
-Before release, back up PostgreSQL and record current image digests/SHA.
-Build/roll out API and web together, migrate forward, check `/api/me`,
-all marking roles and a fresh sandboxed submission. A failed rollout restores
-the recorded prior API/web images only if compatible with the new schema;
-otherwise stop writes and use the approved database restore plan. Do not run
-destructive migration downs against live marks without review.
+Before release, back up PostgreSQL and record the checked-out Git ref and image
+identifiers. `deploy/vm-bootstrap.sh` checks out a repository tag or branch and
+rebuilds API/web from source; it does not restore prior image digests or accept
+an arbitrary commit SHA. For rollback, select a previously verified tag or
+branch and confirm schema compatibility before rerunning bootstrap. If schema
+compatibility is uncertain, stop writes and use an owner-approved database
+restore plan; database restore is destructive and was not rehearsed here. Check
+`/api/me`, all marking roles and a fresh sandboxed submission after startup. Do
+not run migration downs against live marks.
 
 Missing release-version endpoint/footer is a known C1 gap; container provenance
 is local evidence, not a public SHA display.

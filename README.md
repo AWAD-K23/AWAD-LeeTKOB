@@ -250,8 +250,10 @@ npm run check --prefix frontend
 - Install Chromium once with `npx --prefix frontend playwright install chromium`,
   then run `npm run e2e --prefix frontend` for browser workflows.
 - `npm audit --prefix frontend` checks frontend dependencies.
-- CI runs `gates`, `secret-history`, `e2e`, and `sandbox` on pull requests, `main`
-  pushes, and the `pa2`/`pa3` tags. Offline checker checks run in the sandbox job.
+- CI runs `gates`, `secret-history`, `e2e`, and `sandbox` on pull requests and
+  `main` pushes. The paid live-eval job runs on pull requests and explicit
+  `pa2`/`pa3`/`pa4`/`pa5` release tags, not ordinary main pushes. Offline checker
+  checks run in the sandbox job.
 - `secret-history` uses the standalone MIT-licensed Gitleaks CLI v8.30.1,
   downloaded with a pinned SHA-256 checksum. It scans the full fetched Git
   history with `gitleaks git --log-opts="--all" --redact --exit-code=1 .` and
