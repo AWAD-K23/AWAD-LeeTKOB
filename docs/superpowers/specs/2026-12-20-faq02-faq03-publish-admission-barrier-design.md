@@ -13,20 +13,21 @@ Publish only after deadline and required TA review; repeat Publish is safe.
 An on-time HTTP request that has entered the submission handler must not be
 omitted by a Publish that completes while the request is still being admitted.
 The stored eligibility timestamp remains the trusted server clock value captured
-at handler entry. Neither a database lock nor admission-barrier registration is
-the timestamp or the cutoff predicate.
+by the outer API ingress wrapper before session middleware. Neither a database
+lock nor admission-barrier registration is the timestamp or the cutoff predicate.
 
 ## Selected design
 
-Use a zero-value, per-`api.Server`, per-lab in-memory admission barrier. Every
-submission handler with a valid lab UUID registers before sampling the trusted
-clock and unregisters on every return path, after any database transaction
+Use a zero-value, per-`api.Server`, per-lab in-memory admission barrier. The
+outer wrapper registers each matching submission request and samples the trusted
+clock before `Sessions.LoadAndSave` performs session I/O. It unregisters on
+every return path, after session middleware and any database transaction
 rollback/commit handling. Publish waits on a condition channel until registered
-submission handlers drain, then runs the existing lab-row lock, deadline,
-review and judging completeness checks. This is an event-driven wait, not a
-sleep. A request that commits just before the barrier drains is visible to
-Publish; its queued job or required TA review keeps Publish from committing
-until those work items finish. Later Publish then snapshots the eligible row.
+requests drain, then runs the existing lab-row lock, deadline, review and
+judging completeness checks. This is an event-driven wait, not a sleep. A
+request that commits just before the barrier drains is visible to Publish; its
+queued job or required TA review keeps Publish from committing until that work
+finishes. Later Publish then snapshots the eligible row.
 
 Matching idempotent replays and rejected/failed requests are registered too,
 and always unregister. This keeps lifecycle cleanup simple and avoids a replay

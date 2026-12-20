@@ -58,9 +58,11 @@ Publish snapshots and student result visibility use the latest eligible
 pre-deadline submission per student, ordered by `(created_at DESC, id DESC)`;
 verdict does not affect which eligible attempt counts. Appeals remain separate.
 
-**Submission/Publish readiness barrier:** each submission handler registers in
-an in-process, per-lab barrier before capturing its trusted receipt timestamp
-and releases the registration only after its transaction commits or rolls back.
+**Submission/Publish readiness barrier:** the outer API ingress wrapper registers
+each matching submission request in an in-process, per-lab barrier and captures
+its trusted receipt timestamp before session middleware runs. It releases the
+registration only after middleware and the submission transaction finish, whether
+they commit or roll back.
 Publish waits for all currently registered handlers to drain, then acquires the
 existing lab-row lock and repeats the revision, deadline, judging and TA-review
 guards. The timestamp sample remains the cutoff receipt instant; neither

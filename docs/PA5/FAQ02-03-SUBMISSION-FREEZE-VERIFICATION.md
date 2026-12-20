@@ -17,7 +17,8 @@ cross-replica or crash-durable fence.
 
 ## Verified behavior
 
-- The API captures one trusted `Server.Now` instant at handler entry, stores it
+- The outer API ingress wrapper captures one trusted `Server.Now` instant before
+  session middleware, and the handler stores it
   as `created_at`, and considers a new submission eligible only when
   `received_at < deadline`. Equality and later are rejected with 409
   `deadline-passed` and no submission/job/idempotency row.
@@ -35,6 +36,9 @@ cross-replica or crash-durable fence.
   admission commits, the first Publish cannot complete while its job is
   incomplete. After job completion and required TA review, a subsequent Publish
   includes that submission in `published_results`.
+- A second regression blocks session loading after the outer API ingress has
+  captured a pre-cutoff receipt. Publish remains fenced while that request is
+  still inside session middleware.
 - Matching replay and mismatch paths drain their barrier registration. Malformed
   JSON and forced job-insert failure both release the registration; the latter
   rolls back the submission transaction and permits an empty Publish.
@@ -52,6 +56,9 @@ The fix in `6f086d4` adds a condition-channel barrier around submit handler
 lifecycle and waits before Publish's existing row lock. The receipt remains the
 trusted clock sample, not lock acquisition. The completed regression includes
 required TA review and verifies the later snapshot contains the on-time attempt.
+Final review also found session loading precedes the submit handler; `17a95f3`
+is a PostgreSQL RED for that gap. `f71fe5e` moves registration and timestamp
+capture to the outer HTTP wrapper before session middleware.
 
 ## Test-first commits
 
@@ -67,6 +74,8 @@ required TA review and verifies the later snapshot contains the on-time attempt.
 - `ede4ae6` — barrier concurrency, replay and failure-cleanup coverage.
 - `a8cc3fe` — repeated Publish stability PostgreSQL RED.
 - `6f07535` — repeated Publish now returns without updating existing results.
+- `17a95f3` — session-middleware ordering PostgreSQL RED.
+- `f71fe5e` — ingress-level receipt/barrier fence before session loading.
 
 Existing publication test data was adjusted to use timestamps before its
 configured 2000 deadline. The prior fixture used `now()` after that deadline,
@@ -85,6 +94,7 @@ Executed after the readiness-barrier and idempotent-Publish changes:
 
 - `go -C backend test ./... -count=1` — passed (private PostgreSQL configured).
 - `go -C backend test ./internal/api -run '^TestPublishWaitsForOnTimeAdmissionAndIncludesSubmission$' -count=3` — passed all three runs.
+- `go -C backend test ./internal/api -run '^TestPublishWaitsForRequestBeforeSessionMiddleware$' -count=3` — passed all three runs.
 - `go -C backend test -race ./internal/api -count=1` — passed.
 - `go -C backend vet ./...` — passed.
 - `node scripts/check-go-format.mjs` — passed.

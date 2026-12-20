@@ -4,7 +4,7 @@
 
 **Goal:** Ensure Publish cannot pass an on-time submission handler that is still in flight, without changing trusted receipt time or the existing review/judging gates.
 
-**Architecture:** Add a zero-value per-Server, per-lab in-memory condition barrier. Submit registers before capturing `Server.Now`, and unregisters after transaction cleanup on every path. Publish waits for registered requests to drain, then performs the existing locked readiness check; queued judging and required TA reviews continue to block it.
+**Architecture:** Add a zero-value per-Server, per-lab in-memory condition barrier. The outer ingress wrapper registers and captures `Server.Now` before session middleware; it unregisters only after middleware and transaction cleanup on every path. Publish waits for registered requests to drain, then performs the existing locked readiness check; queued judging and required TA reviews continue to block it.
 
 **Tech Stack:** Go, Chi, pgx, PostgreSQL-backed API tests.
 
@@ -33,11 +33,12 @@
 **Files:**
 - Modify: `backend/internal/api/submission_publish_race_test.go`
 
-- [x] Replace the previous expected-conflict characterization with a deterministic regression: block `Server.Now` after the submission handler registers, start Publish, and ensure Publish cannot return while the request remains in flight.
+- [x] Replace the previous expected-conflict characterization with deterministic regressions that block receipt capture and session loading before the submit handler; Publish cannot return while either accepted on-time request is in flight.
 - [x] Release the request and assert its pre-cutoff row/job commit; the in-flight Publish must not publish that incomplete job.
 - [x] Complete the job and required TA review, retry Publish with the current revision, and assert the on-time submission is in `published_results`.
 - [x] Run the focused PostgreSQL test against current code and confirm RED because Publish commits before the blocked request is admitted.
 - [x] Commit only the failing regression test before production changes (`0801c98`).
+- [x] Add the separate session-middleware race regression, observe RED before the ingress fix, and commit it (`17a95f3`).
 
 ### Task 2: Barrier and cleanup
 
@@ -50,7 +51,7 @@
 **Interfaces:**
 - `admissionBarrier.begin(lab string) func()` increments active requests and returns an idempotent release function.
 - `admissionBarrier.wait(ctx context.Context, lab string) error` waits for active requests to drain using a change channel, not polling/sleep.
-- `Server` owns a zero-value barrier. Submit begins immediately after parsing the lab UUID and before sampling `Server.Now`; its deferred release runs after transaction rollback/commit cleanup.
+- `Server` owns a zero-value barrier. The outer wrapper matches the POST path, parses the lab UUID, registers and samples `Server.Now` before session middleware; its deferred release runs after session middleware and transaction rollback/commit cleanup.
 - Publish waits before `reviewPopulation`; its existing transaction lock, revision, deadline, judging and TA-review checks remain authoritative.
 
 - [x] Add barrier unit tests for concurrent begin/release, idempotent release, context cancellation and reuse after drain. The integration regression supplied the pre-fix RED; unit tests characterize the new implementation.
@@ -58,7 +59,7 @@
 - [x] Make submit register before clock capture and ensure rollback/commit defers run before barrier release.
 - [x] Make Publish wait before taking the lab lock and preserve existing deadline and progress checks.
 - [x] Run focused regression and barrier tests; confirm the in-flight Publish is blocked and then returns stale/pending rather than committing incomplete results.
-- [x] Commit the barrier implementation (`6f086d4`).
+- [x] Commit the barrier implementation (`6f086d4`) and close the pre-session gap in `f71fe5e`.
 
 ### Task 3: Retry and failure cleanup
 
@@ -81,5 +82,5 @@
 
 - [x] Document readiness behavior and the single-live-API-process assumption; note multi-replica/restart limits.
 - [x] Add same-revision Publish stability regression RED (`a8cc3fe`) and keep its publication timestamp/results unchanged on retry (`6f07535`).
-- [x] Run full backend PostgreSQL tests, `go vet`, Go formatting, and `git diff --check`.
+- [x] Run full backend PostgreSQL tests, both focused race regressions three times, API race detector, `go vet`, Go formatting, and `git diff --check`.
 - [ ] Verify exact final SHA and clean worktree; stop only the private test database. No remote operations.
