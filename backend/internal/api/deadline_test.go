@@ -91,7 +91,12 @@ func TestCreateLabDeadline(t *testing.T) {
 		{"empty", `,"deadline":""`, "", 400},
 		{"invalid date", `,"deadline":"2030-02-30T12:00:00Z"`, "", 400},
 		{"missing offset", `,"deadline":"2030-06-01T12:00:00"`, "", 400},
+		{"one digit hour", `,"deadline":"2030-06-01T2:00:00Z"`, "", 400},
+		{"comma fraction", `,"deadline":"2030-06-01T12:00:00,5Z"`, "", 400},
+		{"invalid offset hour", `,"deadline":"2030-06-01T12:00:00+24:00"`, "", 400},
+		{"invalid offset minute", `,"deadline":"2030-06-01T12:00:00+07:60"`, "", 400},
 		{"zero", `,"deadline":"0001-01-01T00:00:00Z"`, "", 400},
+		{"year zero", `,"deadline":"0000-01-01T00:00:00Z"`, "", 400},
 		{"number", `,"deadline":123`, "", 400},
 		{"object", `,"deadline":{}`, "", 400},
 	} {
