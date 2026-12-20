@@ -13,7 +13,15 @@ import {
   Send,
   Search,
 } from "lucide-react";
-import { api, type Lab, type Submission, type User } from "@/lib/api";
+import {
+  api,
+  ApiError,
+  type Lab,
+  type PublishedResult,
+  type Submission,
+  type User,
+} from "@/lib/api";
+import { StudentPublishedResult } from "@/components/appeals";
 import {
   Breadcrumb,
   EmptyState,
@@ -474,7 +482,7 @@ export function SubmissionsPage() {
   );
 }
 
-export function SubmissionPage() {
+export function SubmissionPage({ user }: { user: User }) {
   const { id } = useParams();
   const query = useQuery({
     queryKey: ["submission", id],
@@ -484,6 +492,21 @@ export function SubmissionPage() {
       ["completed", "failed"].includes(state.state.data?.status ?? "")
         ? false
         : 1500,
+  });
+  const published = useQuery({
+    queryKey: ["published-result", id],
+    queryFn: async () => {
+      try {
+        return await api<PublishedResult>(
+          `/submissions/${id}/published-result`,
+        );
+      } catch (error) {
+        if (error instanceof ApiError && error.status === 404) return null;
+        throw error;
+      }
+    },
+    enabled: user.role === "student" && !!id,
+    refetchInterval: (state) => (state.state.error ? false : 2500),
   });
 
   return (
@@ -511,6 +534,22 @@ export function SubmissionPage() {
               <p className="help-text">
                 Judge results and published marks are separate.
               </p>
+              {user.role === "student" && (
+                <>
+                  <Feedback
+                    error={published.error}
+                    retry={() => void published.refetch()}
+                  />
+                  {published.data ? (
+                    <StudentPublishedResult result={published.data} />
+                  ) : (
+                    <p className="muted" role="status">
+                      Published marks will appear here automatically after your
+                      TA publishes.
+                    </p>
+                  )}
+                </>
+              )}
               <Link className="text-link" to={`/labs/${query.data.labId}`}>
                 Return to lab
               </Link>

@@ -10,6 +10,7 @@ import {
   PageHeader,
 } from "@/components/layout";
 import { PublicationPanel } from "@/components/publication";
+import { AppealQueuePanel } from "@/components/appeals";
 
 type Evidence = { line: number; text: string };
 type Finding = {
@@ -214,6 +215,7 @@ export function ReviewQueuePage() {
         description="Findings stay private until a TA decides. No mark is published here."
       />
       <PublicationPanel labId={id} />
+      <AppealQueuePanel labId={id} />
       <Feedback error={queue.error} retry={() => void queue.refetch()} />
       {!queue.error && !queue.data?.length && (
         <EmptyState title="No counted Accepted submissions yet">

@@ -133,6 +133,41 @@ returns 404. Otherwise it returns `submissionId`, `reviewRevision`, `deduction`,
 `publishedAt`, and `publishedBy`. Existing status/history responses keep their PA3
 shape and expose no deductions. Model findings never write published results.
 
+### PA5 FAQ-13/14 appeals and subsequent mark changes
+
+`published_results` is the immutable baseline snapshot. The initial score is
+`max(0, 10 - deduction)`. An owning student may submit one appeal for each
+positive, TA-selected constraint violation in the active publication, through
+`publishedAt + 7 days` inclusive, with at least one explanatory sentence.
+Judge verdicts and manual marks are not appealable. The server derives the owner,
+published revision, constraint and deduction; none are trusted from the request.
+
+`POST /submissions/{submissionId}/constraints/{constraintId}/appeals` accepts
+`{"explanation":"..."}`. Duplicate, late, unpublished, future-dated or
+non-current deductions are rejected; another student receives 404. An appeal
+transitions from `pending` exactly once to `accepted` or `rejected`.
+
+Assigned TAs use `GET /labs/{labId}/appeals` and
+`POST /labs/{labId}/appeals/{appealId}/decision` with
+`{"decision":"accepted|rejected","reason":"..."}`. Both outcomes require a
+non-empty reason. Acceptance appends a mark adjustment and removes that selected
+deduction from the current score; rejection leaves the mark unchanged and cannot
+be reopened. The appeal decision and accepted adjustment commit atomically.
+
+`GET /submissions/{submissionId}/published-result` retains the original
+`deduction`, `publishedAt` and `publishedBy` fields, and adds `originalDeduction`,
+`originalMark`, current `mark`, per-deduction appeal status/reasons and
+`markHistory`. History records actor, time, reason and previous/current marks.
+Students poll the published result so a TA decision becomes visible without a
+manual reload.
+
+TA manual corrections remain separate from appeals:
+`POST /submissions/{submissionId}/manual-mark` accepts
+`{"mark":0..10,"reason":"..."}` from an assigned TA. It appends a `manual`
+adjustment; it does not reopen or change the outcome of an appeal. Subsequent
+accepted appeals compose from the latest mark, while the publication snapshot
+and earlier history remain intact.
+
 All population writers acquire the same lab row through triggers, including direct
 SQL and worker writes. Publish and review use that lock before reading the
 population. A concurrent writer either commits first and is included, or follows

@@ -31,6 +31,53 @@ export type Submission = {
   detail?: string;
   source?: string;
 };
+export type PublishedDeduction = {
+  constraintId: string;
+  constraint: string;
+  amount: number;
+  appealId?: string;
+  appealStatus?: "pending" | "accepted" | "rejected";
+  explanation?: string;
+  decisionReason?: string;
+  decidedBy?: string;
+  decidedAt?: string;
+  canAppeal: boolean;
+};
+export type MarkAdjustment = {
+  type: "appeal" | "manual";
+  appealId: string;
+  actorId: string;
+  reason: string;
+  previousMark: number;
+  newMark: number;
+  createdAt: string;
+};
+export type PublishedResult = {
+  submissionId: string;
+  reviewRevision: number;
+  deduction: number;
+  originalDeduction: number;
+  mark: number;
+  originalMark: number;
+  publishedAt: string;
+  publishedBy: string;
+  deductions: PublishedDeduction[];
+  markHistory: MarkAdjustment[];
+};
+export type Appeal = {
+  id: string;
+  submissionId: string;
+  studentId: string;
+  constraintId: string;
+  constraint: string;
+  deduction: number;
+  explanation: string;
+  status: "pending" | "accepted" | "rejected";
+  submittedAt: string;
+  decidedBy: string;
+  decisionReason: string;
+  decidedAt: string;
+};
 
 export class ApiError extends Error {
   constructor(
