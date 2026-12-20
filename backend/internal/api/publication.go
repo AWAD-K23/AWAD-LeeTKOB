@@ -8,6 +8,7 @@ import (
 	"io"
 	"math/big"
 	"net/http"
+	"time"
 
 	"github.com/go-chi/chi/v5"
 	"github.com/google/uuid"
@@ -192,6 +193,16 @@ func (s *Server) publish(w http.ResponseWriter, r *http.Request) {
 	defer tx.Rollback(r.Context())
 	if in.Revision != revision {
 		fail(w, 409, "stale-review-population", "Review population changed", "Reload and review the current population.")
+		return
+	}
+	// reviewPopulation holds the lab row lock until this transaction completes.
+	var deadline *time.Time
+	if err = tx.QueryRow(r.Context(), `SELECT deadline FROM labs WHERE id=$1`, lab).Scan(&deadline); err != nil {
+		internal(w)
+		return
+	}
+	if deadline == nil {
+		fail(w, 409, "deadline-required", "Deadline required", "Set a lab deadline before publishing.")
 		return
 	}
 	p, err := progress(r.Context(), tx, lab, revision)

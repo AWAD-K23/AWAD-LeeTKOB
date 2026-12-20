@@ -107,7 +107,8 @@ func TestPublicationGate(t *testing.T) {
 	}
 	exec(`INSERT INTO classes(id,name) VALUES($1,'Own'),($2,'Other')`, class, otherClass)
 	exec(`INSERT INTO class_tas(class_id,ta_id) VALUES($1,$2),($3,$4)`, class, ta, otherClass, otherTA)
-	exec(`INSERT INTO labs(id,title,class_id) VALUES($1,'Publication',$2)`, lab, class)
+	// Existing review/race assertions exercise an explicitly elapsed deadline.
+	exec(`INSERT INTO labs(id,title,class_id,deadline) VALUES($1,'Publication',$2,'2000-01-01T00:00:00Z')`, lab, class)
 	exec(`INSERT INTO enrollments(lab_id,student_id) VALUES($1,$2)`, lab, student)
 	exec(`INSERT INTO submissions(id,lab_id,student_id,source,created_at) VALUES($1,$2,$3,$4,now())`, submission, lab, student, []byte("int main() {}"))
 	exec(`INSERT INTO jobs(id,submission_id,status) VALUES($1,$2,'completed')`, uuid.NewString(), submission)
