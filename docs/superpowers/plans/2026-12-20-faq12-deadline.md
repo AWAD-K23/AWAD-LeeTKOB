@@ -30,19 +30,19 @@ Files: new `backend/internal/api/deadline_test.go`,
 `backend/migrations/00009_lab_deadline.sql`; modify `backend/internal/api/lab.go`.
 Interface: optional JSON `deadline`, SQL nullable `labs.deadline timestamptz`.
 
-- [ ] Add real API tests for explicit valid/invalid deadlines, omission, persistence,
+- [x] Add real API tests for explicit valid/invalid deadlines, omission, persistence,
   and legacy migration; run `go -C backend test ./internal/api -run 'Test(CreateLabDeadline|DeadlineMigration)' -count=1 -v`.
-- [ ] Observe RED, save output and commit tests only.
-- [ ] Add migration and strict input validation/persistence; observe GREEN; commit.
+- [x] Observe RED, save output and commit tests only.
+- [x] Add migration and strict input validation/persistence; observe GREEN; commit.
 
 ### Task 2: Missing deadline gate
 
 Files: `deadline_test.go`, `publication.go`, existing `publication_test.go`.
 Interface: POST Publish returns 409 `deadline-required` when null.
 
-- [ ] Add `TestPublishRequiresDeadline`; run targeted test, observe HTTP 200 vs
+- [x] Add `TestPublishRequiresDeadline`; run targeted test, observe HTTP 200 vs
   required 409 and commit only test.
-- [ ] Add locked deadline read/refusal; adapt old publication fixture to explicit
+- [x] Add locked deadline read/refusal; adapt old publication fixture to explicit
   elapsed deadline (not loosen assertions); run both tests GREEN and commit fix.
 
 ### Task 3: Deterministic time boundary
@@ -50,14 +50,39 @@ Interface: POST Publish returns 409 `deadline-required` when null.
 Files: `deadline_test.go`, `publication.go`, `server.go`.
 Interface: `Server.Now func() time.Time`, nil means real server clock.
 
-- [ ] Add `TestPublishDeadlineBoundary`, cases before/at/after, plus elapsed
+- [x] Add `TestPublishDeadlineBoundary`, cases before/at/after, plus elapsed
   deadline + pending-review denial; run RED, commit only tests.
-- [ ] Implement future-deadline gate after lock; run boundary and full API suite
+- [x] Implement future-deadline gate after lock; run boundary and full API suite
   GREEN; commit fix.
 
 ### Task 4: Verify and document
 
-- [ ] Run all Go tests with private PostgreSQL, vet, format check; record exact
+- [x] Run all Go tests with private PostgreSQL, vet, format check; record exact
   executed/skipped tests and self-review findings.
-- [ ] Update endpoint contract, AI-LOG and evidence; state release blockers and
+- [x] Update endpoint contract, AI-LOG and evidence; state release blockers and
   next frontend/appeals slices. Commit local docs only.
+
+## Execution ledger
+
+Pre-flight: creation produces nullable `labs.deadline`; both Publish gates read
+the same column under the existing lab lock. No shared-interface conflict.
+
+- Task 1 complete: `8d36c4d` RED → `3ccf75f` GREEN; full PostgreSQL-backed Go
+  suite passed. Existing API fixture schema setup updated for migration 00009.
+- Task 2 complete: `5202d18` RED HTTP 200 → `e0d8e8b` GREEN HTTP 409.
+- Task 3 complete: `4087f99` RED before=200 → `05cce1b` GREEN before=409,
+  at/after=200; elapsed pending reviews still=409.
+- Validation follow-up: `627e0c9` RED malformed timestamps=201 →
+  `74560aa` GREEN=400. Go parser permissiveness caught by new cases.
+- Task 4 complete: 164 passing test/subtest events, zero failures; three
+  Docker-dependent tests skipped. Vet/format green. New deadline tests repeated
+  three times successfully. Native private test cluster stopped afterward.
+
+Ruling: use installed native PostgreSQL rather than a Docker container — avoids
+all rehearsal Docker access — production container/PG17 parity remains unproven.
+Ruling: include clock seam with focused RED test, not enforcement — proves
+HTTP behavior instead of compilation failure — seam alone changes no verdict.
+Final review: author self-review; no additional model/reviewer called under
+the no-paid-model constraint. No independent review/merge readiness claimed.
+Release blockers and exact commit/evidence mapping are in
+`docs/PA5/FAQ12-DEADLINE-VERIFICATION.md`.

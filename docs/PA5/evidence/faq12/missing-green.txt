@@ -1,0 +1,156 @@
+=== RUN   TestPassword
+--- PASS: TestPassword (0.49s)
+=== RUN   TestDecodeObject
+--- PASS: TestDecodeObject (0.00s)
+=== RUN   TestIdempotencyKeyFormat
+--- PASS: TestIdempotencyKeyFormat (0.00s)
+=== RUN   TestOriginMustMatchConfiguredValue
+--- PASS: TestOriginMustMatchConfiguredValue (0.00s)
+=== RUN   TestPasswordHashUsesFreshSalt
+--- PASS: TestPasswordHashUsesFreshSalt (0.66s)
+=== RUN   TestSubmissionContract
+=== RUN   TestSubmissionContract/class_setup_and_status_ownership
+=== RUN   TestSubmissionContract/lab_creation_access_and_persistence
+=== RUN   TestSubmissionContract/unauthenticated
+=== RUN   TestSubmissionContract/enrollment
+=== RUN   TestSubmissionContract/non-student
+=== RUN   TestSubmissionContract/body_size_limit
+=== RUN   TestSubmissionContract/media_type
+=== RUN   TestSubmissionContract/in-flight_key
+=== RUN   TestSubmissionContract/job_insert_rollback
+=== RUN   TestSubmissionContract/retry_after_rollback
+=== RUN   TestSubmissionContract/unexpected_database_error
+=== RUN   TestSubmissionContract/origin
+=== RUN   TestSubmissionContract/missing_key
+=== RUN   TestSubmissionContract/contract_error_matrix
+=== RUN   TestSubmissionContract/contract_error_matrix/unauthenticated
+=== RUN   TestSubmissionContract/contract_error_matrix/non-student_admin
+=== RUN   TestSubmissionContract/contract_error_matrix/unenrolled
+=== RUN   TestSubmissionContract/contract_error_matrix/missing_lab
+=== RUN   TestSubmissionContract/contract_error_matrix/invalid_lab_id
+=== RUN   TestSubmissionContract/contract_error_matrix/missing_origin
+=== RUN   TestSubmissionContract/contract_error_matrix/wrong_origin
+=== RUN   TestSubmissionContract/contract_error_matrix/missing_key
+=== RUN   TestSubmissionContract/contract_error_matrix/invalid_key
+=== RUN   TestSubmissionContract/contract_error_matrix/overlong_key
+=== RUN   TestSubmissionContract/contract_error_matrix/oversized_body
+=== RUN   TestSubmissionContract/contract_error_matrix/malformed_json
+=== RUN   TestSubmissionContract/contract_error_matrix/duplicate_key
+=== RUN   TestSubmissionContract/contract_error_matrix/multiple_values
+=== RUN   TestSubmissionContract/contract_error_matrix/invalid_UTF-8
+=== RUN   TestSubmissionContract/contract_error_matrix/non-object
+=== RUN   TestSubmissionContract/contract_error_matrix/missing_source
+=== RUN   TestSubmissionContract/contract_error_matrix/null_source
+=== RUN   TestSubmissionContract/contract_error_matrix/non-string_source
+=== RUN   TestSubmissionContract/contract_error_matrix/empty_source
+=== RUN   TestSubmissionContract/contract_error_matrix/unknown_field
+=== RUN   TestSubmissionContract/contract_error_matrix/oversized_source
+=== RUN   TestSubmissionContract/check_order_stops_at_the_first_failure
+=== RUN   TestSubmissionContract/malformed_JSON
+=== RUN   TestSubmissionContract/invalid_field
+=== RUN   TestSubmissionContract/creation_and_replay
+=== RUN   TestSubmissionContract/key_reuse
+=== RUN   TestSubmissionContract/key_retained_after_23_hours
+=== RUN   TestSubmissionContract/same_key_in_another_lab
+=== RUN   TestSubmissionContract/source_bytes_preserved
+=== RUN   TestSubmissionContract/whitespace_source_and_128_KiB_boundary
+=== RUN   TestSubmissionContract/admin_enrolls_student
+=== RUN   TestSubmissionContract/invalid_and_expired_sessions
+=== RUN   TestSubmissionContract/TA_review_is_class_scoped_and_cannot_leak_into_student_marks
+=== RUN   TestSubmissionContract/logout
+--- PASS: TestSubmissionContract (2.59s)
+    --- PASS: TestSubmissionContract/class_setup_and_status_ownership (0.08s)
+    --- PASS: TestSubmissionContract/lab_creation_access_and_persistence (0.01s)
+    --- PASS: TestSubmissionContract/unauthenticated (0.00s)
+    --- PASS: TestSubmissionContract/enrollment (0.00s)
+    --- PASS: TestSubmissionContract/non-student (0.00s)
+    --- PASS: TestSubmissionContract/body_size_limit (0.00s)
+    --- PASS: TestSubmissionContract/media_type (0.00s)
+    --- PASS: TestSubmissionContract/in-flight_key (0.12s)
+    --- PASS: TestSubmissionContract/job_insert_rollback (0.01s)
+    --- PASS: TestSubmissionContract/retry_after_rollback (0.01s)
+    --- PASS: TestSubmissionContract/unexpected_database_error (0.00s)
+    --- PASS: TestSubmissionContract/origin (0.00s)
+    --- PASS: TestSubmissionContract/missing_key (0.00s)
+    --- PASS: TestSubmissionContract/contract_error_matrix (0.04s)
+        --- PASS: TestSubmissionContract/contract_error_matrix/unauthenticated (0.00s)
+        --- PASS: TestSubmissionContract/contract_error_matrix/non-student_admin (0.00s)
+        --- PASS: TestSubmissionContract/contract_error_matrix/unenrolled (0.00s)
+        --- PASS: TestSubmissionContract/contract_error_matrix/missing_lab (0.00s)
+        --- PASS: TestSubmissionContract/contract_error_matrix/invalid_lab_id (0.00s)
+        --- PASS: TestSubmissionContract/contract_error_matrix/missing_origin (0.00s)
+        --- PASS: TestSubmissionContract/contract_error_matrix/wrong_origin (0.00s)
+        --- PASS: TestSubmissionContract/contract_error_matrix/missing_key (0.00s)
+        --- PASS: TestSubmissionContract/contract_error_matrix/invalid_key (0.00s)
+        --- PASS: TestSubmissionContract/contract_error_matrix/overlong_key (0.01s)
+        --- PASS: TestSubmissionContract/contract_error_matrix/oversized_body (0.00s)
+        --- PASS: TestSubmissionContract/contract_error_matrix/malformed_json (0.00s)
+        --- PASS: TestSubmissionContract/contract_error_matrix/duplicate_key (0.00s)
+        --- PASS: TestSubmissionContract/contract_error_matrix/multiple_values (0.00s)
+        --- PASS: TestSubmissionContract/contract_error_matrix/invalid_UTF-8 (0.00s)
+        --- PASS: TestSubmissionContract/contract_error_matrix/non-object (0.00s)
+        --- PASS: TestSubmissionContract/contract_error_matrix/missing_source (0.00s)
+        --- PASS: TestSubmissionContract/contract_error_matrix/null_source (0.00s)
+        --- PASS: TestSubmissionContract/contract_error_matrix/non-string_source (0.00s)
+        --- PASS: TestSubmissionContract/contract_error_matrix/empty_source (0.00s)
+        --- PASS: TestSubmissionContract/contract_error_matrix/unknown_field (0.00s)
+        --- PASS: TestSubmissionContract/contract_error_matrix/oversized_source (0.00s)
+    --- PASS: TestSubmissionContract/check_order_stops_at_the_first_failure (0.01s)
+    --- PASS: TestSubmissionContract/malformed_JSON (0.00s)
+    --- PASS: TestSubmissionContract/invalid_field (0.00s)
+    --- PASS: TestSubmissionContract/creation_and_replay (0.01s)
+    --- PASS: TestSubmissionContract/key_reuse (0.00s)
+    --- PASS: TestSubmissionContract/key_retained_after_23_hours (0.01s)
+    --- PASS: TestSubmissionContract/same_key_in_another_lab (0.00s)
+    --- PASS: TestSubmissionContract/source_bytes_preserved (0.00s)
+    --- PASS: TestSubmissionContract/whitespace_source_and_128_KiB_boundary (0.02s)
+    --- PASS: TestSubmissionContract/admin_enrolls_student (0.01s)
+    --- PASS: TestSubmissionContract/invalid_and_expired_sessions (0.20s)
+    --- PASS: TestSubmissionContract/TA_review_is_class_scoped_and_cannot_leak_into_student_marks (0.41s)
+    --- PASS: TestSubmissionContract/logout (0.00s)
+=== RUN   TestCreateLabDeadline
+=== RUN   TestCreateLabDeadline/offset_instant
+=== RUN   TestCreateLabDeadline/fractional_UTC
+=== RUN   TestCreateLabDeadline/omitted_compatible
+=== RUN   TestCreateLabDeadline/null
+=== RUN   TestCreateLabDeadline/empty
+=== RUN   TestCreateLabDeadline/invalid_date
+=== RUN   TestCreateLabDeadline/missing_offset
+=== RUN   TestCreateLabDeadline/zero
+=== RUN   TestCreateLabDeadline/number
+=== RUN   TestCreateLabDeadline/object
+--- PASS: TestCreateLabDeadline (0.88s)
+    --- PASS: TestCreateLabDeadline/offset_instant (0.02s)
+    --- PASS: TestCreateLabDeadline/fractional_UTC (0.01s)
+    --- PASS: TestCreateLabDeadline/omitted_compatible (0.00s)
+    --- PASS: TestCreateLabDeadline/null (0.00s)
+    --- PASS: TestCreateLabDeadline/empty (0.00s)
+    --- PASS: TestCreateLabDeadline/invalid_date (0.01s)
+    --- PASS: TestCreateLabDeadline/missing_offset (0.00s)
+    --- PASS: TestCreateLabDeadline/zero (0.00s)
+    --- PASS: TestCreateLabDeadline/number (0.00s)
+    --- PASS: TestCreateLabDeadline/object (0.00s)
+=== RUN   TestDeadlineMigrationPreservesLegacyNull
+--- PASS: TestDeadlineMigrationPreservesLegacyNull (0.74s)
+=== RUN   TestPublishRequiresDeadline
+--- PASS: TestPublishRequiresDeadline (0.74s)
+=== RUN   TestPassSample
+=== RUN   TestPassSample/0
+=== RUN   TestPassSample/1
+=== RUN   TestPassSample/9
+=== RUN   TestPassSample/10
+=== RUN   TestPassSample/11
+=== RUN   TestPassSample/21
+=== RUN   TestPassSample/100
+--- PASS: TestPassSample (0.00s)
+    --- PASS: TestPassSample/0 (0.00s)
+    --- PASS: TestPassSample/1 (0.00s)
+    --- PASS: TestPassSample/9 (0.00s)
+    --- PASS: TestPassSample/10 (0.00s)
+    --- PASS: TestPassSample/11 (0.00s)
+    --- PASS: TestPassSample/21 (0.00s)
+    --- PASS: TestPassSample/100 (0.00s)
+=== RUN   TestPublicationGate
+--- PASS: TestPublicationGate (1.40s)
+PASS
+ok  	leetkob/backend/internal/api	7.931s

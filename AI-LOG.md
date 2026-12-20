@@ -219,3 +219,43 @@ Kept: The draft claims 92 / 100. Checks behind it: 39/39 logged prompts carry pr
 Changed: none
 Rejected: none
 By hand: recorded and uploaded the video, took the screenshot
+
+## 2026-12-20 — PA5 FAQ-12 local deadline transition
+
+- **Tool:** OpenCode (GPT-6.1 Sol), native Git worktree, Windows Go/PostgreSQL,
+  Composio read-only Classroom/GitHub sources. No delegated/paid model calls.
+- **Asked for:** The coordinator conveyed Khoa's choice: nullable legacy
+  deadlines, optional validated explicit deadline on lab creation during
+  transition, and Publish refusal for missing/future deadlines while retaining
+  the review gate. Separate failing-test commits before fixes; no release action.
+- **Kept:** Exact upstream main `0ac368eff00e2fb3d974d1b22446e249277891f6` as
+  development start only; existing role/Origin/revision/review guards. Dirty main,
+  MEMBER3-HANDOFF.md and provisional checkout stayed untouched. No Docker command
+  or live rehearsal-stack access was needed for this implementation.
+- **Changed:** Migration 00009, strict optional creation input/persistence,
+  lab-locked missing/future deadline guards, injectable server clock, real
+  PostgreSQL-backed tests, endpoint transition contract and release blockers.
+  Existing test fixtures gained the new migration/explicit elapsed deadline;
+  assertions were not loosened. Every focused guard's test commit preceded its
+  fix; [verification and commits](docs/PA5/FAQ12-DEADLINE-VERIFICATION.md).
+- **Rejected / caught by checks:** Mandatory deadline immediately would break
+  current callers; fabricated legacy dates would invent policy. The assistant
+  initially relied on Go time.Parse for RFC3339 strictness: added negative cases
+  showed five malformed/out-of-range forms returning 201. A separate RED test
+  commit preceded strict shape/range validation. The first full suite also caught
+  the old submission-contract fixture missing migration 00009 (two HTTP 500s);
+  corrected its schema setup, not the expectations. A new pending-review fixture
+  initially omitted required created_at; corrected that test setup before
+  committing the substantive RED boundary test.
+- **Verified:** Private native PostgreSQL 18 cluster, separate from all projects,
+  no real data or model calls. Full Go suite: 164 passing test/subtest events,
+  0 failures, 3 Docker-dependent tests skipped; PostgreSQL API/worker tests ran.
+  Vet/format passed; all five new top-level deadline tests passed three repeated
+  runs. Deterministic missing/before/at/after and pending-review outcomes recorded.
+- **Human decisions/review:** The coordinator supplied the compatibility and
+  release-blocker decisions. No human code review, teammate acceptance, final
+  release-base decision or manual implementation by Khoa is claimed.
+- **Limits:** Author self-review only, no independent reviewer/model called.
+  TA legacy configuration API/UI and required new-lab input are immediate
+  release blockers. Late admission, browser wiring, appeals, Docker attack tests,
+  frontend checks, public deployment and full C2 remain outside this slice.

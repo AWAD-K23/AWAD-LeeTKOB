@@ -1,0 +1,14 @@
+=== RUN   TestPublishDeadlineBoundary
+=== RUN   TestPublishDeadlineBoundary/before
+    deadline_test.go:220: want HTTP 409, got 200: {"reviewRevision":1,"required":0,"reviewed":0,"pending":0,"incompleteSubmissions":0,"published":true}
+=== RUN   TestPublishDeadlineBoundary/at
+=== RUN   TestPublishDeadlineBoundary/after
+--- FAIL: TestPublishDeadlineBoundary (2.55s)
+    --- FAIL: TestPublishDeadlineBoundary/before (0.95s)
+    --- PASS: TestPublishDeadlineBoundary/at (0.87s)
+    --- PASS: TestPublishDeadlineBoundary/after (0.74s)
+=== RUN   TestPublishElapsedDeadlineRetainsReviewGate
+--- PASS: TestPublishElapsedDeadlineRetainsReviewGate (0.84s)
+FAIL
+FAIL	leetkob/backend/internal/api	3.710s
+FAIL

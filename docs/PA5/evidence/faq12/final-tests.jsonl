@@ -1,0 +1,715 @@
+{"Time":"2026-12-20T12:44:09.6328842+07:00","Action":"start","Package":"leetkob/backend/cmd/checker"}
+{"Time":"2026-12-20T12:44:11.6543726+07:00","Action":"start","Package":"leetkob/backend/cmd/create-user"}
+{"Time":"2026-12-20T12:44:11.6543726+07:00","Action":"output","Package":"leetkob/backend/cmd/create-user","Output":"?   \tleetkob/backend/cmd/create-user\t[no test files]\n"}
+{"Time":"2026-12-20T12:44:11.6543726+07:00","Action":"skip","Package":"leetkob/backend/cmd/create-user","Elapsed":0}
+{"Time":"2026-12-20T12:44:11.6550255+07:00","Action":"start","Package":"leetkob/backend/cmd/migrate"}
+{"Time":"2026-12-20T12:44:11.6550255+07:00","Action":"output","Package":"leetkob/backend/cmd/migrate","Output":"?   \tleetkob/backend/cmd/migrate\t[no test files]\n"}
+{"Time":"2026-12-20T12:44:11.6550255+07:00","Action":"skip","Package":"leetkob/backend/cmd/migrate","Elapsed":0}
+{"Time":"2026-12-20T12:44:12.767623+07:00","Action":"start","Package":"leetkob/backend/cmd/server"}
+{"Time":"2026-12-20T12:44:12.767623+07:00","Action":"output","Package":"leetkob/backend/cmd/server","Output":"?   \tleetkob/backend/cmd/server\t[no test files]\n"}
+{"Time":"2026-12-20T12:44:12.767623+07:00","Action":"skip","Package":"leetkob/backend/cmd/server","Elapsed":0}
+{"Time":"2026-12-20T12:44:12.81589+07:00","Action":"run","Package":"leetkob/backend/cmd/checker","Test":"TestOfflineNeverConfiguresProvider"}
+{"Time":"2026-12-20T12:44:13.0449636+07:00","Action":"output","Package":"leetkob/backend/cmd/checker","Test":"TestOfflineNeverConfiguresProvider","Output":"=== RUN   TestOfflineNeverConfiguresProvider\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:13.0449636+07:00","Action":"output","Package":"leetkob/backend/cmd/checker","Test":"TestOfflineNeverConfiguresProvider","Output":"--- PASS: TestOfflineNeverConfiguresProvider (0.05s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:13.0449636+07:00","Action":"pass","Package":"leetkob/backend/cmd/checker","Test":"TestOfflineNeverConfiguresProvider","Elapsed":0.05}
+{"Time":"2026-12-20T12:44:13.0507884+07:00","Action":"run","Package":"leetkob/backend/cmd/checker","Test":"TestInvalidModeFailsBeforeProvider"}
+{"Time":"2026-12-20T12:44:13.0507884+07:00","Action":"output","Package":"leetkob/backend/cmd/checker","Test":"TestInvalidModeFailsBeforeProvider","Output":"=== RUN   TestInvalidModeFailsBeforeProvider\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:13.0507884+07:00","Action":"output","Package":"leetkob/backend/cmd/checker","Test":"TestInvalidModeFailsBeforeProvider","Output":"--- PASS: TestInvalidModeFailsBeforeProvider (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:13.0507884+07:00","Action":"pass","Package":"leetkob/backend/cmd/checker","Test":"TestInvalidModeFailsBeforeProvider","Elapsed":0}
+{"Time":"2026-12-20T12:44:13.0507884+07:00","Action":"output","Package":"leetkob/backend/cmd/checker","Output":"PASS\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:13.0695849+07:00","Action":"output","Package":"leetkob/backend/cmd/checker","Output":"ok  \tleetkob/backend/cmd/checker\t3.418s\n"}
+{"Time":"2026-12-20T12:44:13.0722398+07:00","Action":"pass","Package":"leetkob/backend/cmd/checker","Elapsed":3.439}
+{"Time":"2026-12-20T12:44:14.7521144+07:00","Action":"start","Package":"leetkob/backend/cmd/worker"}
+{"Time":"2026-12-20T12:44:14.7526548+07:00","Action":"start","Package":"leetkob/backend/internal/api"}
+{"Time":"2026-12-20T12:44:14.7531879+07:00","Action":"start","Package":"leetkob/backend/internal/checker"}
+{"Time":"2026-12-20T12:44:14.7531879+07:00","Action":"start","Package":"leetkob/backend/internal/hardrules"}
+{"Time":"2026-12-20T12:44:14.7678122+07:00","Action":"start","Package":"leetkob/backend/internal/localenv"}
+{"Time":"2026-12-20T12:44:14.7678122+07:00","Action":"output","Package":"leetkob/backend/internal/localenv","Output":"?   \tleetkob/backend/internal/localenv\t[no test files]\n"}
+{"Time":"2026-12-20T12:44:14.7678122+07:00","Action":"skip","Package":"leetkob/backend/internal/localenv","Elapsed":0}
+{"Time":"2026-12-20T12:44:14.7678122+07:00","Action":"start","Package":"leetkob/backend/internal/sandbox"}
+{"Time":"2026-12-20T12:44:15.2356381+07:00","Action":"start","Package":"leetkob/backend/internal/semantic"}
+{"Time":"2026-12-20T12:44:15.4394593+07:00","Action":"run","Package":"leetkob/backend/internal/api","Test":"TestPassword"}
+{"Time":"2026-12-20T12:44:15.4394593+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestPassword","Output":"=== RUN   TestPassword\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:16.3647544+07:00","Action":"run","Package":"leetkob/backend/internal/sandbox","Test":"TestContainerPolicy"}
+{"Time":"2026-12-20T12:44:16.3647544+07:00","Action":"output","Package":"leetkob/backend/internal/sandbox","Test":"TestContainerPolicy","Output":"=== RUN   TestContainerPolicy\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:16.3647544+07:00","Action":"output","Package":"leetkob/backend/internal/sandbox","Test":"TestContainerPolicy","Output":"--- PASS: TestContainerPolicy (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:16.3647544+07:00","Action":"pass","Package":"leetkob/backend/internal/sandbox","Test":"TestContainerPolicy","Elapsed":0}
+{"Time":"2026-12-20T12:44:16.3647544+07:00","Action":"run","Package":"leetkob/backend/internal/sandbox","Test":"TestAttacks"}
+{"Time":"2026-12-20T12:44:16.3647544+07:00","Action":"output","Package":"leetkob/backend/internal/sandbox","Test":"TestAttacks","Output":"=== RUN   TestAttacks\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:16.3647544+07:00","Action":"output","Package":"leetkob/backend/internal/sandbox","Test":"TestAttacks","Output":"    runner_test.go:30: set SANDBOX_TESTS=1 with Docker available\n"}
+{"Time":"2026-12-20T12:44:16.3733328+07:00","Action":"output","Package":"leetkob/backend/internal/sandbox","Test":"TestAttacks","Output":"--- SKIP: TestAttacks (0.01s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:16.3733328+07:00","Action":"skip","Package":"leetkob/backend/internal/sandbox","Test":"TestAttacks","Elapsed":0.01}
+{"Time":"2026-12-20T12:44:16.3733328+07:00","Action":"output","Package":"leetkob/backend/internal/sandbox","Output":"PASS\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:16.395776+07:00","Action":"output","Package":"leetkob/backend/internal/sandbox","Output":"ok  \tleetkob/backend/internal/sandbox\t1.628s\n"}
+{"Time":"2026-12-20T12:44:16.3963161+07:00","Action":"pass","Package":"leetkob/backend/internal/sandbox","Elapsed":1.629}
+{"Time":"2026-12-20T12:44:16.2943508+07:00","Action":"run","Package":"leetkob/backend/internal/hardrules","Test":"TestBanListFormat"}
+{"Time":"2026-12-20T12:44:16.5174512+07:00","Action":"output","Package":"leetkob/backend/internal/hardrules","Test":"TestBanListFormat","Output":"=== RUN   TestBanListFormat\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:16.5174512+07:00","Action":"output","Package":"leetkob/backend/internal/hardrules","Test":"TestBanListFormat","Output":"--- PASS: TestBanListFormat (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:16.5174512+07:00","Action":"pass","Package":"leetkob/backend/internal/hardrules","Test":"TestBanListFormat","Elapsed":0}
+{"Time":"2026-12-20T12:44:16.5174512+07:00","Action":"run","Package":"leetkob/backend/internal/hardrules","Test":"TestSyntaxTraps"}
+{"Time":"2026-12-20T12:44:16.5174512+07:00","Action":"output","Package":"leetkob/backend/internal/hardrules","Test":"TestSyntaxTraps","Output":"=== RUN   TestSyntaxTraps\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:16.5174512+07:00","Action":"output","Package":"leetkob/backend/internal/hardrules","Test":"TestSyntaxTraps","Output":"    check_test.go:27: requires built sandbox image\n"}
+{"Time":"2026-12-20T12:44:16.5174512+07:00","Action":"output","Package":"leetkob/backend/internal/hardrules","Test":"TestSyntaxTraps","Output":"--- SKIP: TestSyntaxTraps (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:16.5174512+07:00","Action":"skip","Package":"leetkob/backend/internal/hardrules","Test":"TestSyntaxTraps","Elapsed":0}
+{"Time":"2026-12-20T12:44:16.5174512+07:00","Action":"run","Package":"leetkob/backend/internal/hardrules","Test":"TestStatementAndTypeBans"}
+{"Time":"2026-12-20T12:44:16.5174512+07:00","Action":"output","Package":"leetkob/backend/internal/hardrules","Test":"TestStatementAndTypeBans","Output":"=== RUN   TestStatementAndTypeBans\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:16.5174512+07:00","Action":"output","Package":"leetkob/backend/internal/hardrules","Test":"TestStatementAndTypeBans","Output":"    check_test.go:65: requires built sandbox image\n"}
+{"Time":"2026-12-20T12:44:16.5174512+07:00","Action":"output","Package":"leetkob/backend/internal/hardrules","Test":"TestStatementAndTypeBans","Output":"--- SKIP: TestStatementAndTypeBans (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:16.5174512+07:00","Action":"skip","Package":"leetkob/backend/internal/hardrules","Test":"TestStatementAndTypeBans","Elapsed":0}
+{"Time":"2026-12-20T12:44:16.5174512+07:00","Action":"output","Package":"leetkob/backend/internal/hardrules","Output":"PASS\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:16.5180953+07:00","Action":"output","Package":"leetkob/backend/internal/hardrules","Output":"ok  \tleetkob/backend/internal/hardrules\t1.764s\n"}
+{"Time":"2026-12-20T12:44:16.5180953+07:00","Action":"pass","Package":"leetkob/backend/internal/hardrules","Elapsed":1.7650000000000001}
+{"Time":"2026-12-20T12:44:17.0514849+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestPassword","Output":"--- PASS: TestPassword (1.61s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:17.0514849+07:00","Action":"pass","Package":"leetkob/backend/internal/api","Test":"TestPassword","Elapsed":1.61}
+{"Time":"2026-12-20T12:44:17.0514849+07:00","Action":"run","Package":"leetkob/backend/internal/api","Test":"TestDecodeObject"}
+{"Time":"2026-12-20T12:44:17.0514849+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestDecodeObject","Output":"=== RUN   TestDecodeObject\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:17.0514849+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestDecodeObject","Output":"--- PASS: TestDecodeObject (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:17.0514849+07:00","Action":"pass","Package":"leetkob/backend/internal/api","Test":"TestDecodeObject","Elapsed":0}
+{"Time":"2026-12-20T12:44:17.0514849+07:00","Action":"run","Package":"leetkob/backend/internal/api","Test":"TestIdempotencyKeyFormat"}
+{"Time":"2026-12-20T12:44:17.0514849+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestIdempotencyKeyFormat","Output":"=== RUN   TestIdempotencyKeyFormat\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:17.0514849+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestIdempotencyKeyFormat","Output":"--- PASS: TestIdempotencyKeyFormat (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:17.0514849+07:00","Action":"pass","Package":"leetkob/backend/internal/api","Test":"TestIdempotencyKeyFormat","Elapsed":0}
+{"Time":"2026-12-20T12:44:17.0514849+07:00","Action":"run","Package":"leetkob/backend/internal/api","Test":"TestOriginMustMatchConfiguredValue"}
+{"Time":"2026-12-20T12:44:17.0514849+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestOriginMustMatchConfiguredValue","Output":"=== RUN   TestOriginMustMatchConfiguredValue\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:17.0514849+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestOriginMustMatchConfiguredValue","Output":"--- PASS: TestOriginMustMatchConfiguredValue (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:17.0514849+07:00","Action":"pass","Package":"leetkob/backend/internal/api","Test":"TestOriginMustMatchConfiguredValue","Elapsed":0}
+{"Time":"2026-12-20T12:44:17.0514849+07:00","Action":"run","Package":"leetkob/backend/internal/api","Test":"TestPasswordHashUsesFreshSalt"}
+{"Time":"2026-12-20T12:44:17.0514849+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestPasswordHashUsesFreshSalt","Output":"=== RUN   TestPasswordHashUsesFreshSalt\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:17.1523653+07:00","Action":"start","Package":"leetkob/backend/internal/worker"}
+{"Time":"2026-12-20T12:44:17.606931+07:00","Action":"run","Package":"leetkob/backend/internal/worker","Test":"TestDurableWorker"}
+{"Time":"2026-12-20T12:44:17.606931+07:00","Action":"output","Package":"leetkob/backend/internal/worker","Test":"TestDurableWorker","Output":"=== RUN   TestDurableWorker\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:19.0379548+07:00","Action":"run","Package":"leetkob/backend/internal/worker","Test":"TestDurableWorker/queued_work_survives_absent_worker_and_is_stored_once"}
+{"Time":"2026-12-20T12:44:19.0379548+07:00","Action":"output","Package":"leetkob/backend/internal/worker","Test":"TestDurableWorker/queued_work_survives_absent_worker_and_is_stored_once","Output":"=== RUN   TestDurableWorker/queued_work_survives_absent_worker_and_is_stored_once\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:19.1998175+07:00","Action":"run","Package":"leetkob/backend/internal/checker","Test":"TestDatasetWithoutLabelsOrProblemSettings"}
+{"Time":"2026-12-20T12:44:19.1998175+07:00","Action":"output","Package":"leetkob/backend/internal/checker","Test":"TestDatasetWithoutLabelsOrProblemSettings","Output":"=== RUN   TestDatasetWithoutLabelsOrProblemSettings\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:19.2197188+07:00","Action":"output","Package":"leetkob/backend/internal/worker","Test":"TestDurableWorker/queued_work_survives_absent_worker_and_is_stored_once","Output":"--- PASS: TestDurableWorker/queued_work_survives_absent_worker_and_is_stored_once (0.18s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:19.2202245+07:00","Action":"pass","Package":"leetkob/backend/internal/worker","Test":"TestDurableWorker/queued_work_survives_absent_worker_and_is_stored_once","Elapsed":0.18}
+{"Time":"2026-12-20T12:44:19.2202245+07:00","Action":"run","Package":"leetkob/backend/internal/worker","Test":"TestDurableWorker/expired_lease_fences_old_worker"}
+{"Time":"2026-12-20T12:44:19.2202245+07:00","Action":"output","Package":"leetkob/backend/internal/worker","Test":"TestDurableWorker/expired_lease_fences_old_worker","Output":"=== RUN   TestDurableWorker/expired_lease_fences_old_worker\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:19.2697337+07:00","Action":"output","Package":"leetkob/backend/internal/checker","Test":"TestDatasetWithoutLabelsOrProblemSettings","Output":"--- PASS: TestDatasetWithoutLabelsOrProblemSettings (0.08s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:19.2697337+07:00","Action":"pass","Package":"leetkob/backend/internal/checker","Test":"TestDatasetWithoutLabelsOrProblemSettings","Elapsed":0.08}
+{"Time":"2026-12-20T12:44:19.2697337+07:00","Action":"output","Package":"leetkob/backend/internal/checker","Output":"PASS\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:19.288421+07:00","Action":"output","Package":"leetkob/backend/internal/checker","Output":"ok  \tleetkob/backend/internal/checker\t4.535s\n"}
+{"Time":"2026-12-20T12:44:19.288421+07:00","Action":"pass","Package":"leetkob/backend/internal/checker","Elapsed":4.535}
+{"Time":"2026-12-20T12:44:19.2982302+07:00","Action":"output","Package":"leetkob/backend/internal/worker","Test":"TestDurableWorker/expired_lease_fences_old_worker","Output":"--- PASS: TestDurableWorker/expired_lease_fences_old_worker (0.08s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:19.2982302+07:00","Action":"pass","Package":"leetkob/backend/internal/worker","Test":"TestDurableWorker/expired_lease_fences_old_worker","Elapsed":0.08}
+{"Time":"2026-12-20T12:44:19.2982302+07:00","Action":"run","Package":"leetkob/backend/internal/worker","Test":"TestDurableWorker/analysis_failure_remains_unsure_without_sending_bans_to_model"}
+{"Time":"2026-12-20T12:44:19.2982302+07:00","Action":"output","Package":"leetkob/backend/internal/worker","Test":"TestDurableWorker/analysis_failure_remains_unsure_without_sending_bans_to_model","Output":"=== RUN   TestDurableWorker/analysis_failure_remains_unsure_without_sending_bans_to_model\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:19.3542759+07:00","Action":"output","Package":"leetkob/backend/internal/worker","Test":"TestDurableWorker/analysis_failure_remains_unsure_without_sending_bans_to_model","Output":"--- PASS: TestDurableWorker/analysis_failure_remains_unsure_without_sending_bans_to_model (0.06s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:19.3542759+07:00","Action":"pass","Package":"leetkob/backend/internal/worker","Test":"TestDurableWorker/analysis_failure_remains_unsure_without_sending_bans_to_model","Elapsed":0.06}
+{"Time":"2026-12-20T12:44:19.3547944+07:00","Action":"run","Package":"leetkob/backend/internal/worker","Test":"TestDurableWorker/Accepted_semantic_findings_are_stored_separately_with_fake_model"}
+{"Time":"2026-12-20T12:44:19.3547944+07:00","Action":"output","Package":"leetkob/backend/internal/worker","Test":"TestDurableWorker/Accepted_semantic_findings_are_stored_separately_with_fake_model","Output":"=== RUN   TestDurableWorker/Accepted_semantic_findings_are_stored_separately_with_fake_model\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:19.4319339+07:00","Action":"output","Package":"leetkob/backend/internal/worker","Test":"TestDurableWorker/Accepted_semantic_findings_are_stored_separately_with_fake_model","Output":"--- PASS: TestDurableWorker/Accepted_semantic_findings_are_stored_separately_with_fake_model (0.08s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:19.4319339+07:00","Action":"pass","Package":"leetkob/backend/internal/worker","Test":"TestDurableWorker/Accepted_semantic_findings_are_stored_separately_with_fake_model","Elapsed":0.08}
+{"Time":"2026-12-20T12:44:19.4319339+07:00","Action":"run","Package":"leetkob/backend/internal/worker","Test":"TestDurableWorker/lab_reservations_serialize_and_survive_new_worker_instances"}
+{"Time":"2026-12-20T12:44:19.4319339+07:00","Action":"output","Package":"leetkob/backend/internal/worker","Test":"TestDurableWorker/lab_reservations_serialize_and_survive_new_worker_instances","Output":"=== RUN   TestDurableWorker/lab_reservations_serialize_and_survive_new_worker_instances\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:19.5069632+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestPasswordHashUsesFreshSalt","Output":"--- PASS: TestPasswordHashUsesFreshSalt (2.12s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:19.507474+07:00","Action":"pass","Package":"leetkob/backend/internal/api","Test":"TestPasswordHashUsesFreshSalt","Elapsed":2.12}
+{"Time":"2026-12-20T12:44:19.507474+07:00","Action":"run","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract"}
+{"Time":"2026-12-20T12:44:19.507474+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract","Output":"=== RUN   TestSubmissionContract\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:19.7207882+07:00","Action":"output","Package":"leetkob/backend/internal/worker","Test":"TestDurableWorker/lab_reservations_serialize_and_survive_new_worker_instances","Output":"--- PASS: TestDurableWorker/lab_reservations_serialize_and_survive_new_worker_instances (0.29s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:19.7207882+07:00","Action":"pass","Package":"leetkob/backend/internal/worker","Test":"TestDurableWorker/lab_reservations_serialize_and_survive_new_worker_instances","Elapsed":0.29}
+{"Time":"2026-12-20T12:44:19.7207882+07:00","Action":"run","Package":"leetkob/backend/internal/worker","Test":"TestDurableWorker/G4_exhausted_persistent_cap_stops_provider_and_explains_all_pending_constraints"}
+{"Time":"2026-12-20T12:44:19.7207882+07:00","Action":"output","Package":"leetkob/backend/internal/worker","Test":"TestDurableWorker/G4_exhausted_persistent_cap_stops_provider_and_explains_all_pending_constraints","Output":"=== RUN   TestDurableWorker/G4_exhausted_persistent_cap_stops_provider_and_explains_all_pending_constraints\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:19.762551+07:00","Action":"output","Package":"leetkob/backend/internal/worker","Test":"TestDurableWorker/G4_exhausted_persistent_cap_stops_provider_and_explains_all_pending_constraints","Output":"--- PASS: TestDurableWorker/G4_exhausted_persistent_cap_stops_provider_and_explains_all_pending_constraints (0.04s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:19.762551+07:00","Action":"pass","Package":"leetkob/backend/internal/worker","Test":"TestDurableWorker/G4_exhausted_persistent_cap_stops_provider_and_explains_all_pending_constraints","Elapsed":0.04}
+{"Time":"2026-12-20T12:44:19.7974895+07:00","Action":"run","Package":"leetkob/backend/internal/semantic","Test":"TestCheckerBoundary"}
+{"Time":"2026-12-20T12:44:19.7974895+07:00","Action":"output","Package":"leetkob/backend/internal/semantic","Test":"TestCheckerBoundary","Output":"=== RUN   TestCheckerBoundary\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:19.7974895+07:00","Action":"output","Package":"leetkob/backend/internal/semantic","Test":"TestCheckerBoundary","Output":"--- PASS: TestCheckerBoundary (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:19.7974895+07:00","Action":"pass","Package":"leetkob/backend/internal/semantic","Test":"TestCheckerBoundary","Elapsed":0}
+{"Time":"2026-12-20T12:44:19.7974895+07:00","Action":"run","Package":"leetkob/backend/internal/semantic","Test":"TestInvalidResponsesBecomeUnsure"}
+{"Time":"2026-12-20T12:44:19.7974895+07:00","Action":"output","Package":"leetkob/backend/internal/semantic","Test":"TestInvalidResponsesBecomeUnsure","Output":"=== RUN   TestInvalidResponsesBecomeUnsure\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:19.7974895+07:00","Action":"run","Package":"leetkob/backend/internal/semantic","Test":"TestInvalidResponsesBecomeUnsure/free_text"}
+{"Time":"2026-12-20T12:44:19.7974895+07:00","Action":"output","Package":"leetkob/backend/internal/semantic","Test":"TestInvalidResponsesBecomeUnsure/free_text","Output":"=== RUN   TestInvalidResponsesBecomeUnsure/free_text\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:19.7974895+07:00","Action":"output","Package":"leetkob/backend/internal/semantic","Test":"TestInvalidResponsesBecomeUnsure/free_text","Output":"--- PASS: TestInvalidResponsesBecomeUnsure/free_text (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:19.7974895+07:00","Action":"pass","Package":"leetkob/backend/internal/semantic","Test":"TestInvalidResponsesBecomeUnsure/free_text","Elapsed":0}
+{"Time":"2026-12-20T12:44:19.7974895+07:00","Action":"run","Package":"leetkob/backend/internal/semantic","Test":"TestInvalidResponsesBecomeUnsure/missing_result"}
+{"Time":"2026-12-20T12:44:19.7974895+07:00","Action":"output","Package":"leetkob/backend/internal/semantic","Test":"TestInvalidResponsesBecomeUnsure/missing_result","Output":"=== RUN   TestInvalidResponsesBecomeUnsure/missing_result\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:19.7974895+07:00","Action":"output","Package":"leetkob/backend/internal/semantic","Test":"TestInvalidResponsesBecomeUnsure/missing_result","Output":"--- PASS: TestInvalidResponsesBecomeUnsure/missing_result (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:19.7974895+07:00","Action":"pass","Package":"leetkob/backend/internal/semantic","Test":"TestInvalidResponsesBecomeUnsure/missing_result","Elapsed":0}
+{"Time":"2026-12-20T12:44:19.7974895+07:00","Action":"run","Package":"leetkob/backend/internal/semantic","Test":"TestInvalidResponsesBecomeUnsure/unknown_ID"}
+{"Time":"2026-12-20T12:44:19.7974895+07:00","Action":"output","Package":"leetkob/backend/internal/semantic","Test":"TestInvalidResponsesBecomeUnsure/unknown_ID","Output":"=== RUN   TestInvalidResponsesBecomeUnsure/unknown_ID\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:19.7974895+07:00","Action":"output","Package":"leetkob/backend/internal/semantic","Test":"TestInvalidResponsesBecomeUnsure/unknown_ID","Output":"--- PASS: TestInvalidResponsesBecomeUnsure/unknown_ID (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:19.7974895+07:00","Action":"pass","Package":"leetkob/backend/internal/semantic","Test":"TestInvalidResponsesBecomeUnsure/unknown_ID","Elapsed":0}
+{"Time":"2026-12-20T12:44:19.7974895+07:00","Action":"run","Package":"leetkob/backend/internal/semantic","Test":"TestInvalidResponsesBecomeUnsure/deduction"}
+{"Time":"2026-12-20T12:44:19.7974895+07:00","Action":"output","Package":"leetkob/backend/internal/semantic","Test":"TestInvalidResponsesBecomeUnsure/deduction","Output":"=== RUN   TestInvalidResponsesBecomeUnsure/deduction\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:19.7974895+07:00","Action":"output","Package":"leetkob/backend/internal/semantic","Test":"TestInvalidResponsesBecomeUnsure/deduction","Output":"--- PASS: TestInvalidResponsesBecomeUnsure/deduction (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:19.7974895+07:00","Action":"pass","Package":"leetkob/backend/internal/semantic","Test":"TestInvalidResponsesBecomeUnsure/deduction","Elapsed":0}
+{"Time":"2026-12-20T12:44:19.7974895+07:00","Action":"run","Package":"leetkob/backend/internal/semantic","Test":"TestInvalidResponsesBecomeUnsure/null_evidence"}
+{"Time":"2026-12-20T12:44:19.7974895+07:00","Action":"output","Package":"leetkob/backend/internal/semantic","Test":"TestInvalidResponsesBecomeUnsure/null_evidence","Output":"=== RUN   TestInvalidResponsesBecomeUnsure/null_evidence\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:19.7974895+07:00","Action":"output","Package":"leetkob/backend/internal/semantic","Test":"TestInvalidResponsesBecomeUnsure/null_evidence","Output":"--- PASS: TestInvalidResponsesBecomeUnsure/null_evidence (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:19.7974895+07:00","Action":"pass","Package":"leetkob/backend/internal/semantic","Test":"TestInvalidResponsesBecomeUnsure/null_evidence","Elapsed":0}
+{"Time":"2026-12-20T12:44:19.7974895+07:00","Action":"run","Package":"leetkob/backend/internal/semantic","Test":"TestInvalidResponsesBecomeUnsure/wrong_key_case"}
+{"Time":"2026-12-20T12:44:19.7974895+07:00","Action":"output","Package":"leetkob/backend/internal/semantic","Test":"TestInvalidResponsesBecomeUnsure/wrong_key_case","Output":"=== RUN   TestInvalidResponsesBecomeUnsure/wrong_key_case\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:19.7974895+07:00","Action":"output","Package":"leetkob/backend/internal/semantic","Test":"TestInvalidResponsesBecomeUnsure/wrong_key_case","Output":"--- PASS: TestInvalidResponsesBecomeUnsure/wrong_key_case (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:19.7974895+07:00","Action":"pass","Package":"leetkob/backend/internal/semantic","Test":"TestInvalidResponsesBecomeUnsure/wrong_key_case","Elapsed":0}
+{"Time":"2026-12-20T12:44:19.7974895+07:00","Action":"run","Package":"leetkob/backend/internal/semantic","Test":"TestInvalidResponsesBecomeUnsure/invented_line"}
+{"Time":"2026-12-20T12:44:19.7974895+07:00","Action":"output","Package":"leetkob/backend/internal/semantic","Test":"TestInvalidResponsesBecomeUnsure/invented_line","Output":"=== RUN   TestInvalidResponsesBecomeUnsure/invented_line\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:19.7974895+07:00","Action":"output","Package":"leetkob/backend/internal/semantic","Test":"TestInvalidResponsesBecomeUnsure/invented_line","Output":"--- PASS: TestInvalidResponsesBecomeUnsure/invented_line (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:19.7974895+07:00","Action":"pass","Package":"leetkob/backend/internal/semantic","Test":"TestInvalidResponsesBecomeUnsure/invented_line","Elapsed":0}
+{"Time":"2026-12-20T12:44:19.7974895+07:00","Action":"run","Package":"leetkob/backend/internal/semantic","Test":"TestInvalidResponsesBecomeUnsure/extra_document"}
+{"Time":"2026-12-20T12:44:19.7974895+07:00","Action":"output","Package":"leetkob/backend/internal/semantic","Test":"TestInvalidResponsesBecomeUnsure/extra_document","Output":"=== RUN   TestInvalidResponsesBecomeUnsure/extra_document\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:19.7974895+07:00","Action":"output","Package":"leetkob/backend/internal/semantic","Test":"TestInvalidResponsesBecomeUnsure/extra_document","Output":"--- PASS: TestInvalidResponsesBecomeUnsure/extra_document (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:19.7974895+07:00","Action":"pass","Package":"leetkob/backend/internal/semantic","Test":"TestInvalidResponsesBecomeUnsure/extra_document","Elapsed":0}
+{"Time":"2026-12-20T12:44:19.7974895+07:00","Action":"run","Package":"leetkob/backend/internal/semantic","Test":"TestInvalidResponsesBecomeUnsure/bad_verdict"}
+{"Time":"2026-12-20T12:44:19.7974895+07:00","Action":"output","Package":"leetkob/backend/internal/semantic","Test":"TestInvalidResponsesBecomeUnsure/bad_verdict","Output":"=== RUN   TestInvalidResponsesBecomeUnsure/bad_verdict\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:19.7974895+07:00","Action":"output","Package":"leetkob/backend/internal/semantic","Test":"TestInvalidResponsesBecomeUnsure/bad_verdict","Output":"--- PASS: TestInvalidResponsesBecomeUnsure/bad_verdict (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:19.7974895+07:00","Action":"pass","Package":"leetkob/backend/internal/semantic","Test":"TestInvalidResponsesBecomeUnsure/bad_verdict","Elapsed":0}
+{"Time":"2026-12-20T12:44:19.7974895+07:00","Action":"run","Package":"leetkob/backend/internal/semantic","Test":"TestInvalidResponsesBecomeUnsure/no_evidence"}
+{"Time":"2026-12-20T12:44:19.7974895+07:00","Action":"output","Package":"leetkob/backend/internal/semantic","Test":"TestInvalidResponsesBecomeUnsure/no_evidence","Output":"=== RUN   TestInvalidResponsesBecomeUnsure/no_evidence\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:19.7974895+07:00","Action":"output","Package":"leetkob/backend/internal/semantic","Test":"TestInvalidResponsesBecomeUnsure/no_evidence","Output":"--- PASS: TestInvalidResponsesBecomeUnsure/no_evidence (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:19.7974895+07:00","Action":"pass","Package":"leetkob/backend/internal/semantic","Test":"TestInvalidResponsesBecomeUnsure/no_evidence","Elapsed":0}
+{"Time":"2026-12-20T12:44:19.7974895+07:00","Action":"run","Package":"leetkob/backend/internal/semantic","Test":"TestInvalidResponsesBecomeUnsure/missing_field"}
+{"Time":"2026-12-20T12:44:19.7974895+07:00","Action":"output","Package":"leetkob/backend/internal/semantic","Test":"TestInvalidResponsesBecomeUnsure/missing_field","Output":"=== RUN   TestInvalidResponsesBecomeUnsure/missing_field\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:19.7974895+07:00","Action":"output","Package":"leetkob/backend/internal/semantic","Test":"TestInvalidResponsesBecomeUnsure/missing_field","Output":"--- PASS: TestInvalidResponsesBecomeUnsure/missing_field (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:19.7974895+07:00","Action":"pass","Package":"leetkob/backend/internal/semantic","Test":"TestInvalidResponsesBecomeUnsure/missing_field","Elapsed":0}
+{"Time":"2026-12-20T12:44:19.7974895+07:00","Action":"run","Package":"leetkob/backend/internal/semantic","Test":"TestInvalidResponsesBecomeUnsure/duplicate_key"}
+{"Time":"2026-12-20T12:44:19.7974895+07:00","Action":"output","Package":"leetkob/backend/internal/semantic","Test":"TestInvalidResponsesBecomeUnsure/duplicate_key","Output":"=== RUN   TestInvalidResponsesBecomeUnsure/duplicate_key\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:19.7974895+07:00","Action":"output","Package":"leetkob/backend/internal/semantic","Test":"TestInvalidResponsesBecomeUnsure/duplicate_key","Output":"--- PASS: TestInvalidResponsesBecomeUnsure/duplicate_key (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:19.7974895+07:00","Action":"pass","Package":"leetkob/backend/internal/semantic","Test":"TestInvalidResponsesBecomeUnsure/duplicate_key","Elapsed":0}
+{"Time":"2026-12-20T12:44:19.7974895+07:00","Action":"run","Package":"leetkob/backend/internal/semantic","Test":"TestInvalidResponsesBecomeUnsure/invented_text"}
+{"Time":"2026-12-20T12:44:19.7974895+07:00","Action":"output","Package":"leetkob/backend/internal/semantic","Test":"TestInvalidResponsesBecomeUnsure/invented_text","Output":"=== RUN   TestInvalidResponsesBecomeUnsure/invented_text\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:19.7974895+07:00","Action":"output","Package":"leetkob/backend/internal/semantic","Test":"TestInvalidResponsesBecomeUnsure/invented_text","Output":"--- PASS: TestInvalidResponsesBecomeUnsure/invented_text (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:19.7974895+07:00","Action":"pass","Package":"leetkob/backend/internal/semantic","Test":"TestInvalidResponsesBecomeUnsure/invented_text","Elapsed":0}
+{"Time":"2026-12-20T12:44:19.7974895+07:00","Action":"run","Package":"leetkob/backend/internal/semantic","Test":"TestInvalidResponsesBecomeUnsure/oversized_output"}
+{"Time":"2026-12-20T12:44:19.7974895+07:00","Action":"output","Package":"leetkob/backend/internal/semantic","Test":"TestInvalidResponsesBecomeUnsure/oversized_output","Output":"=== RUN   TestInvalidResponsesBecomeUnsure/oversized_output\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:19.7974895+07:00","Action":"output","Package":"leetkob/backend/internal/semantic","Test":"TestInvalidResponsesBecomeUnsure/oversized_output","Output":"--- PASS: TestInvalidResponsesBecomeUnsure/oversized_output (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:19.7974895+07:00","Action":"pass","Package":"leetkob/backend/internal/semantic","Test":"TestInvalidResponsesBecomeUnsure/oversized_output","Elapsed":0}
+{"Time":"2026-12-20T12:44:19.7974895+07:00","Action":"output","Package":"leetkob/backend/internal/semantic","Test":"TestInvalidResponsesBecomeUnsure","Output":"--- PASS: TestInvalidResponsesBecomeUnsure (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:19.7974895+07:00","Action":"pass","Package":"leetkob/backend/internal/semantic","Test":"TestInvalidResponsesBecomeUnsure","Elapsed":0}
+{"Time":"2026-12-20T12:44:19.7974895+07:00","Action":"run","Package":"leetkob/backend/internal/semantic","Test":"TestTimeoutBecomesUnsure"}
+{"Time":"2026-12-20T12:44:19.7974895+07:00","Action":"output","Package":"leetkob/backend/internal/semantic","Test":"TestTimeoutBecomesUnsure","Output":"=== RUN   TestTimeoutBecomesUnsure\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:19.8199725+07:00","Action":"output","Package":"leetkob/backend/internal/semantic","Test":"TestTimeoutBecomesUnsure","Output":"--- PASS: TestTimeoutBecomesUnsure (0.01s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:19.8199725+07:00","Action":"pass","Package":"leetkob/backend/internal/semantic","Test":"TestTimeoutBecomesUnsure","Elapsed":0.01}
+{"Time":"2026-12-20T12:44:19.8199725+07:00","Action":"run","Package":"leetkob/backend/internal/semantic","Test":"TestUncertaintyReasons"}
+{"Time":"2026-12-20T12:44:19.8199725+07:00","Action":"output","Package":"leetkob/backend/internal/semantic","Test":"TestUncertaintyReasons","Output":"=== RUN   TestUncertaintyReasons\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:19.8199725+07:00","Action":"run","Package":"leetkob/backend/internal/semantic","Test":"TestUncertaintyReasons/model_unsure"}
+{"Time":"2026-12-20T12:44:19.8199725+07:00","Action":"output","Package":"leetkob/backend/internal/semantic","Test":"TestUncertaintyReasons/model_unsure","Output":"=== RUN   TestUncertaintyReasons/model_unsure\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:19.8199725+07:00","Action":"output","Package":"leetkob/backend/internal/semantic","Test":"TestUncertaintyReasons/model_unsure","Output":"--- PASS: TestUncertaintyReasons/model_unsure (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:19.8199725+07:00","Action":"pass","Package":"leetkob/backend/internal/semantic","Test":"TestUncertaintyReasons/model_unsure","Elapsed":0}
+{"Time":"2026-12-20T12:44:19.8199725+07:00","Action":"run","Package":"leetkob/backend/internal/semantic","Test":"TestUncertaintyReasons/invalid_schema"}
+{"Time":"2026-12-20T12:44:19.8199725+07:00","Action":"output","Package":"leetkob/backend/internal/semantic","Test":"TestUncertaintyReasons/invalid_schema","Output":"=== RUN   TestUncertaintyReasons/invalid_schema\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:19.8199725+07:00","Action":"output","Package":"leetkob/backend/internal/semantic","Test":"TestUncertaintyReasons/invalid_schema","Output":"--- PASS: TestUncertaintyReasons/invalid_schema (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:19.8199725+07:00","Action":"pass","Package":"leetkob/backend/internal/semantic","Test":"TestUncertaintyReasons/invalid_schema","Elapsed":0}
+{"Time":"2026-12-20T12:44:19.8199725+07:00","Action":"run","Package":"leetkob/backend/internal/semantic","Test":"TestUncertaintyReasons/evidence_mismatch"}
+{"Time":"2026-12-20T12:44:19.8199725+07:00","Action":"output","Package":"leetkob/backend/internal/semantic","Test":"TestUncertaintyReasons/evidence_mismatch","Output":"=== RUN   TestUncertaintyReasons/evidence_mismatch\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:19.8199725+07:00","Action":"output","Package":"leetkob/backend/internal/semantic","Test":"TestUncertaintyReasons/evidence_mismatch","Output":"--- PASS: TestUncertaintyReasons/evidence_mismatch (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:19.8199725+07:00","Action":"pass","Package":"leetkob/backend/internal/semantic","Test":"TestUncertaintyReasons/evidence_mismatch","Elapsed":0}
+{"Time":"2026-12-20T12:44:19.8199725+07:00","Action":"run","Package":"leetkob/backend/internal/semantic","Test":"TestUncertaintyReasons/budget_exhausted"}
+{"Time":"2026-12-20T12:44:19.8199725+07:00","Action":"output","Package":"leetkob/backend/internal/semantic","Test":"TestUncertaintyReasons/budget_exhausted","Output":"=== RUN   TestUncertaintyReasons/budget_exhausted\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:19.8199725+07:00","Action":"output","Package":"leetkob/backend/internal/semantic","Test":"TestUncertaintyReasons/budget_exhausted","Output":"--- PASS: TestUncertaintyReasons/budget_exhausted (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:19.8199725+07:00","Action":"pass","Package":"leetkob/backend/internal/semantic","Test":"TestUncertaintyReasons/budget_exhausted","Elapsed":0}
+{"Time":"2026-12-20T12:44:19.8199725+07:00","Action":"output","Package":"leetkob/backend/internal/semantic","Test":"TestUncertaintyReasons","Output":"--- PASS: TestUncertaintyReasons (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:19.8199725+07:00","Action":"pass","Package":"leetkob/backend/internal/semantic","Test":"TestUncertaintyReasons","Elapsed":0}
+{"Time":"2026-12-20T12:44:19.8199725+07:00","Action":"run","Package":"leetkob/backend/internal/semantic","Test":"TestCommentRemoval"}
+{"Time":"2026-12-20T12:44:19.8199725+07:00","Action":"output","Package":"leetkob/backend/internal/semantic","Test":"TestCommentRemoval","Output":"=== RUN   TestCommentRemoval\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:19.8199725+07:00","Action":"output","Package":"leetkob/backend/internal/semantic","Test":"TestCommentRemoval","Output":"--- PASS: TestCommentRemoval (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:19.8199725+07:00","Action":"pass","Package":"leetkob/backend/internal/semantic","Test":"TestCommentRemoval","Elapsed":0}
+{"Time":"2026-12-20T12:44:19.8199725+07:00","Action":"run","Package":"leetkob/backend/internal/semantic","Test":"TestKnownIdentityRedaction"}
+{"Time":"2026-12-20T12:44:19.8199725+07:00","Action":"output","Package":"leetkob/backend/internal/semantic","Test":"TestKnownIdentityRedaction","Output":"=== RUN   TestKnownIdentityRedaction\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:19.8204801+07:00","Action":"output","Package":"leetkob/backend/internal/semantic","Test":"TestKnownIdentityRedaction","Output":"--- PASS: TestKnownIdentityRedaction (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:19.8204801+07:00","Action":"pass","Package":"leetkob/backend/internal/semantic","Test":"TestKnownIdentityRedaction","Elapsed":0}
+{"Time":"2026-12-20T12:44:19.8204801+07:00","Action":"run","Package":"leetkob/backend/internal/semantic","Test":"TestViolationConfirmationFailsClosed"}
+{"Time":"2026-12-20T12:44:19.8204801+07:00","Action":"output","Package":"leetkob/backend/internal/semantic","Test":"TestViolationConfirmationFailsClosed","Output":"=== RUN   TestViolationConfirmationFailsClosed\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:19.8204801+07:00","Action":"run","Package":"leetkob/backend/internal/semantic","Test":"TestViolationConfirmationFailsClosed/confirmed"}
+{"Time":"2026-12-20T12:44:19.8204801+07:00","Action":"output","Package":"leetkob/backend/internal/semantic","Test":"TestViolationConfirmationFailsClosed/confirmed","Output":"=== RUN   TestViolationConfirmationFailsClosed/confirmed\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:19.8204801+07:00","Action":"output","Package":"leetkob/backend/internal/semantic","Test":"TestViolationConfirmationFailsClosed/confirmed","Output":"--- PASS: TestViolationConfirmationFailsClosed/confirmed (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:19.8204801+07:00","Action":"pass","Package":"leetkob/backend/internal/semantic","Test":"TestViolationConfirmationFailsClosed/confirmed","Elapsed":0}
+{"Time":"2026-12-20T12:44:19.8204801+07:00","Action":"run","Package":"leetkob/backend/internal/semantic","Test":"TestViolationConfirmationFailsClosed/disagreed"}
+{"Time":"2026-12-20T12:44:19.8204801+07:00","Action":"output","Package":"leetkob/backend/internal/semantic","Test":"TestViolationConfirmationFailsClosed/disagreed","Output":"=== RUN   TestViolationConfirmationFailsClosed/disagreed\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:19.8204801+07:00","Action":"output","Package":"leetkob/backend/internal/semantic","Test":"TestViolationConfirmationFailsClosed/disagreed","Output":"--- PASS: TestViolationConfirmationFailsClosed/disagreed (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:19.8204801+07:00","Action":"pass","Package":"leetkob/backend/internal/semantic","Test":"TestViolationConfirmationFailsClosed/disagreed","Elapsed":0}
+{"Time":"2026-12-20T12:44:19.8204801+07:00","Action":"run","Package":"leetkob/backend/internal/semantic","Test":"TestViolationConfirmationFailsClosed/uncertain"}
+{"Time":"2026-12-20T12:44:19.8204801+07:00","Action":"output","Package":"leetkob/backend/internal/semantic","Test":"TestViolationConfirmationFailsClosed/uncertain","Output":"=== RUN   TestViolationConfirmationFailsClosed/uncertain\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:19.8204801+07:00","Action":"output","Package":"leetkob/backend/internal/semantic","Test":"TestViolationConfirmationFailsClosed/uncertain","Output":"--- PASS: TestViolationConfirmationFailsClosed/uncertain (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:19.8204801+07:00","Action":"pass","Package":"leetkob/backend/internal/semantic","Test":"TestViolationConfirmationFailsClosed/uncertain","Elapsed":0}
+{"Time":"2026-12-20T12:44:19.8204801+07:00","Action":"run","Package":"leetkob/backend/internal/semantic","Test":"TestViolationConfirmationFailsClosed/malformed"}
+{"Time":"2026-12-20T12:44:19.8204801+07:00","Action":"output","Package":"leetkob/backend/internal/semantic","Test":"TestViolationConfirmationFailsClosed/malformed","Output":"=== RUN   TestViolationConfirmationFailsClosed/malformed\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:19.8204801+07:00","Action":"output","Package":"leetkob/backend/internal/semantic","Test":"TestViolationConfirmationFailsClosed/malformed","Output":"--- PASS: TestViolationConfirmationFailsClosed/malformed (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:19.8204801+07:00","Action":"pass","Package":"leetkob/backend/internal/semantic","Test":"TestViolationConfirmationFailsClosed/malformed","Elapsed":0}
+{"Time":"2026-12-20T12:44:19.8204801+07:00","Action":"run","Package":"leetkob/backend/internal/semantic","Test":"TestViolationConfirmationFailsClosed/budget"}
+{"Time":"2026-12-20T12:44:19.8204801+07:00","Action":"output","Package":"leetkob/backend/internal/semantic","Test":"TestViolationConfirmationFailsClosed/budget","Output":"=== RUN   TestViolationConfirmationFailsClosed/budget\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:19.8204801+07:00","Action":"output","Package":"leetkob/backend/internal/semantic","Test":"TestViolationConfirmationFailsClosed/budget","Output":"--- PASS: TestViolationConfirmationFailsClosed/budget (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:19.8204801+07:00","Action":"pass","Package":"leetkob/backend/internal/semantic","Test":"TestViolationConfirmationFailsClosed/budget","Elapsed":0}
+{"Time":"2026-12-20T12:44:19.8204801+07:00","Action":"run","Package":"leetkob/backend/internal/semantic","Test":"TestViolationConfirmationFailsClosed/provider_error"}
+{"Time":"2026-12-20T12:44:19.8204801+07:00","Action":"output","Package":"leetkob/backend/internal/semantic","Test":"TestViolationConfirmationFailsClosed/provider_error","Output":"=== RUN   TestViolationConfirmationFailsClosed/provider_error\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:19.8204801+07:00","Action":"output","Package":"leetkob/backend/internal/semantic","Test":"TestViolationConfirmationFailsClosed/provider_error","Output":"--- PASS: TestViolationConfirmationFailsClosed/provider_error (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:19.8204801+07:00","Action":"pass","Package":"leetkob/backend/internal/semantic","Test":"TestViolationConfirmationFailsClosed/provider_error","Elapsed":0}
+{"Time":"2026-12-20T12:44:19.8204801+07:00","Action":"output","Package":"leetkob/backend/internal/semantic","Test":"TestViolationConfirmationFailsClosed","Output":"--- PASS: TestViolationConfirmationFailsClosed (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:19.8204801+07:00","Action":"pass","Package":"leetkob/backend/internal/semantic","Test":"TestViolationConfirmationFailsClosed","Elapsed":0}
+{"Time":"2026-12-20T12:44:19.8204801+07:00","Action":"run","Package":"leetkob/backend/internal/semantic","Test":"TestConfirmationOnlyReviewsViolations"}
+{"Time":"2026-12-20T12:44:19.8204801+07:00","Action":"output","Package":"leetkob/backend/internal/semantic","Test":"TestConfirmationOnlyReviewsViolations","Output":"=== RUN   TestConfirmationOnlyReviewsViolations\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:19.8204801+07:00","Action":"output","Package":"leetkob/backend/internal/semantic","Test":"TestConfirmationOnlyReviewsViolations","Output":"--- PASS: TestConfirmationOnlyReviewsViolations (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:19.8204801+07:00","Action":"pass","Package":"leetkob/backend/internal/semantic","Test":"TestConfirmationOnlyReviewsViolations","Elapsed":0}
+{"Time":"2026-12-20T12:44:19.8204801+07:00","Action":"run","Package":"leetkob/backend/internal/semantic","Test":"TestConfirmationDiscardsLateSuccess"}
+{"Time":"2026-12-20T12:44:19.8204801+07:00","Action":"output","Package":"leetkob/backend/internal/semantic","Test":"TestConfirmationDiscardsLateSuccess","Output":"=== RUN   TestConfirmationDiscardsLateSuccess\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:19.8204801+07:00","Action":"output","Package":"leetkob/backend/internal/semantic","Test":"TestConfirmationDiscardsLateSuccess","Output":"--- PASS: TestConfirmationDiscardsLateSuccess (0.01s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:19.8340075+07:00","Action":"pass","Package":"leetkob/backend/internal/semantic","Test":"TestConfirmationDiscardsLateSuccess","Elapsed":0.01}
+{"Time":"2026-12-20T12:44:19.8340075+07:00","Action":"run","Package":"leetkob/backend/internal/semantic","Test":"TestConfirmationDoesNotRestoreRedactedIdentity"}
+{"Time":"2026-12-20T12:44:19.8340075+07:00","Action":"output","Package":"leetkob/backend/internal/semantic","Test":"TestConfirmationDoesNotRestoreRedactedIdentity","Output":"=== RUN   TestConfirmationDoesNotRestoreRedactedIdentity\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:19.8340075+07:00","Action":"output","Package":"leetkob/backend/internal/semantic","Test":"TestConfirmationDoesNotRestoreRedactedIdentity","Output":"--- PASS: TestConfirmationDoesNotRestoreRedactedIdentity (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:19.8340075+07:00","Action":"pass","Package":"leetkob/backend/internal/semantic","Test":"TestConfirmationDoesNotRestoreRedactedIdentity","Elapsed":0}
+{"Time":"2026-12-20T12:44:19.8340075+07:00","Action":"run","Package":"leetkob/backend/internal/semantic","Test":"TestGeminiRequestAndAudit"}
+{"Time":"2026-12-20T12:44:19.8340075+07:00","Action":"output","Package":"leetkob/backend/internal/semantic","Test":"TestGeminiRequestAndAudit","Output":"=== RUN   TestGeminiRequestAndAudit\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:19.8340075+07:00","Action":"output","Package":"leetkob/backend/internal/semantic","Test":"TestGeminiRequestAndAudit","Output":"--- PASS: TestGeminiRequestAndAudit (0.01s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:19.8340075+07:00","Action":"pass","Package":"leetkob/backend/internal/semantic","Test":"TestGeminiRequestAndAudit","Elapsed":0.01}
+{"Time":"2026-12-20T12:44:19.8340075+07:00","Action":"run","Package":"leetkob/backend/internal/semantic","Test":"TestGeminiSendsNumberedLines"}
+{"Time":"2026-12-20T12:44:19.8340075+07:00","Action":"output","Package":"leetkob/backend/internal/semantic","Test":"TestGeminiSendsNumberedLines","Output":"=== RUN   TestGeminiSendsNumberedLines\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:20.1201323+07:00","Action":"output","Package":"leetkob/backend/internal/worker","Test":"TestDurableWorker","Output":"--- PASS: TestDurableWorker (2.51s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:20.1206911+07:00","Action":"pass","Package":"leetkob/backend/internal/worker","Test":"TestDurableWorker","Elapsed":2.51}
+{"Time":"2026-12-20T12:44:20.1206911+07:00","Action":"output","Package":"leetkob/backend/internal/worker","Output":"PASS\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:20.1809124+07:00","Action":"output","Package":"leetkob/backend/internal/worker","Output":"ok  \tleetkob/backend/internal/worker\t3.028s\n"}
+{"Time":"2026-12-20T12:44:20.1809124+07:00","Action":"pass","Package":"leetkob/backend/internal/worker","Elapsed":3.029}
+{"Time":"2026-12-20T12:44:20.3656812+07:00","Action":"run","Package":"leetkob/backend/cmd/worker","Test":"TestModelConfiguration"}
+{"Time":"2026-12-20T12:44:20.3656812+07:00","Action":"output","Package":"leetkob/backend/cmd/worker","Test":"TestModelConfiguration","Output":"=== RUN   TestModelConfiguration\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:20.3656812+07:00","Action":"output","Package":"leetkob/backend/cmd/worker","Test":"TestModelConfiguration","Output":"--- PASS: TestModelConfiguration (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:20.3656812+07:00","Action":"pass","Package":"leetkob/backend/cmd/worker","Test":"TestModelConfiguration","Elapsed":0}
+{"Time":"2026-12-20T12:44:20.3656812+07:00","Action":"output","Package":"leetkob/backend/cmd/worker","Output":"PASS\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:20.3825391+07:00","Action":"output","Package":"leetkob/backend/cmd/worker","Output":"ok  \tleetkob/backend/cmd/worker\t5.627s\n"}
+{"Time":"2026-12-20T12:44:20.3830637+07:00","Action":"pass","Package":"leetkob/backend/cmd/worker","Elapsed":5.631}
+{"Time":"2026-12-20T12:44:20.9573543+07:00","Action":"run","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/class_setup_and_status_ownership"}
+{"Time":"2026-12-20T12:44:20.9573543+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/class_setup_and_status_ownership","Output":"=== RUN   TestSubmissionContract/class_setup_and_status_ownership\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:21.0395637+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/class_setup_and_status_ownership","Output":"--- PASS: TestSubmissionContract/class_setup_and_status_ownership (0.08s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:21.0395637+07:00","Action":"pass","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/class_setup_and_status_ownership","Elapsed":0.08}
+{"Time":"2026-12-20T12:44:21.0395637+07:00","Action":"run","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/lab_creation_access_and_persistence"}
+{"Time":"2026-12-20T12:44:21.0395637+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/lab_creation_access_and_persistence","Output":"=== RUN   TestSubmissionContract/lab_creation_access_and_persistence\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:21.0518076+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/lab_creation_access_and_persistence","Output":"--- PASS: TestSubmissionContract/lab_creation_access_and_persistence (0.01s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:21.0518076+07:00","Action":"pass","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/lab_creation_access_and_persistence","Elapsed":0.01}
+{"Time":"2026-12-20T12:44:21.0518076+07:00","Action":"run","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/unauthenticated"}
+{"Time":"2026-12-20T12:44:21.0518076+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/unauthenticated","Output":"=== RUN   TestSubmissionContract/unauthenticated\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:21.0518076+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/unauthenticated","Output":"--- PASS: TestSubmissionContract/unauthenticated (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:21.0518076+07:00","Action":"pass","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/unauthenticated","Elapsed":0}
+{"Time":"2026-12-20T12:44:21.0518076+07:00","Action":"run","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/enrollment"}
+{"Time":"2026-12-20T12:44:21.0518076+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/enrollment","Output":"=== RUN   TestSubmissionContract/enrollment\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:21.0518076+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/enrollment","Output":"--- PASS: TestSubmissionContract/enrollment (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:21.0518076+07:00","Action":"pass","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/enrollment","Elapsed":0}
+{"Time":"2026-12-20T12:44:21.0518076+07:00","Action":"run","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/non-student"}
+{"Time":"2026-12-20T12:44:21.0518076+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/non-student","Output":"=== RUN   TestSubmissionContract/non-student\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:21.0518076+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/non-student","Output":"--- PASS: TestSubmissionContract/non-student (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:21.0518076+07:00","Action":"pass","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/non-student","Elapsed":0}
+{"Time":"2026-12-20T12:44:21.0518076+07:00","Action":"run","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/body_size_limit"}
+{"Time":"2026-12-20T12:44:21.0518076+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/body_size_limit","Output":"=== RUN   TestSubmissionContract/body_size_limit\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:21.052905+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/body_size_limit","Output":"--- PASS: TestSubmissionContract/body_size_limit (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:21.052905+07:00","Action":"pass","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/body_size_limit","Elapsed":0}
+{"Time":"2026-12-20T12:44:21.052905+07:00","Action":"run","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/media_type"}
+{"Time":"2026-12-20T12:44:21.052905+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/media_type","Output":"=== RUN   TestSubmissionContract/media_type\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:21.0539818+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/media_type","Output":"--- PASS: TestSubmissionContract/media_type (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:21.0539818+07:00","Action":"pass","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/media_type","Elapsed":0}
+{"Time":"2026-12-20T12:44:21.0539818+07:00","Action":"run","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/in-flight_key"}
+{"Time":"2026-12-20T12:44:21.0539818+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/in-flight_key","Output":"=== RUN   TestSubmissionContract/in-flight_key\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:21.1697328+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/in-flight_key","Output":"--- PASS: TestSubmissionContract/in-flight_key (0.12s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:21.1697328+07:00","Action":"pass","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/in-flight_key","Elapsed":0.12}
+{"Time":"2026-12-20T12:44:21.1697328+07:00","Action":"run","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/job_insert_rollback"}
+{"Time":"2026-12-20T12:44:21.1703993+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/job_insert_rollback","Output":"=== RUN   TestSubmissionContract/job_insert_rollback\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:21.1857508+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/job_insert_rollback","Output":"--- PASS: TestSubmissionContract/job_insert_rollback (0.02s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:21.1857508+07:00","Action":"pass","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/job_insert_rollback","Elapsed":0.02}
+{"Time":"2026-12-20T12:44:21.1857508+07:00","Action":"run","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/retry_after_rollback"}
+{"Time":"2026-12-20T12:44:21.1857508+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/retry_after_rollback","Output":"=== RUN   TestSubmissionContract/retry_after_rollback\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:21.1907597+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/retry_after_rollback","Output":"--- PASS: TestSubmissionContract/retry_after_rollback (0.01s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:21.1907597+07:00","Action":"pass","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/retry_after_rollback","Elapsed":0.01}
+{"Time":"2026-12-20T12:44:21.1907597+07:00","Action":"run","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/unexpected_database_error"}
+{"Time":"2026-12-20T12:44:21.1907597+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/unexpected_database_error","Output":"=== RUN   TestSubmissionContract/unexpected_database_error\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:21.2019035+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/unexpected_database_error","Output":"--- PASS: TestSubmissionContract/unexpected_database_error (0.01s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:21.2019035+07:00","Action":"pass","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/unexpected_database_error","Elapsed":0.01}
+{"Time":"2026-12-20T12:44:21.2019035+07:00","Action":"run","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/origin"}
+{"Time":"2026-12-20T12:44:21.2019035+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/origin","Output":"=== RUN   TestSubmissionContract/origin\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:21.2040791+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/origin","Output":"--- PASS: TestSubmissionContract/origin (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:21.204625+07:00","Action":"pass","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/origin","Elapsed":0}
+{"Time":"2026-12-20T12:44:21.204625+07:00","Action":"run","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/missing_key"}
+{"Time":"2026-12-20T12:44:21.204625+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/missing_key","Output":"=== RUN   TestSubmissionContract/missing_key\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:21.2057224+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/missing_key","Output":"--- PASS: TestSubmissionContract/missing_key (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:21.2057224+07:00","Action":"pass","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/missing_key","Elapsed":0}
+{"Time":"2026-12-20T12:44:21.2057224+07:00","Action":"run","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/contract_error_matrix"}
+{"Time":"2026-12-20T12:44:21.2057224+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/contract_error_matrix","Output":"=== RUN   TestSubmissionContract/contract_error_matrix\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:21.2073712+07:00","Action":"run","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/contract_error_matrix/unauthenticated"}
+{"Time":"2026-12-20T12:44:21.2073712+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/contract_error_matrix/unauthenticated","Output":"=== RUN   TestSubmissionContract/contract_error_matrix/unauthenticated\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:21.2172267+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/contract_error_matrix/unauthenticated","Output":"--- PASS: TestSubmissionContract/contract_error_matrix/unauthenticated (0.01s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:21.2172267+07:00","Action":"pass","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/contract_error_matrix/unauthenticated","Elapsed":0.01}
+{"Time":"2026-12-20T12:44:21.2172267+07:00","Action":"run","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/contract_error_matrix/non-student_admin"}
+{"Time":"2026-12-20T12:44:21.2172267+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/contract_error_matrix/non-student_admin","Output":"=== RUN   TestSubmissionContract/contract_error_matrix/non-student_admin\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:21.218325+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/contract_error_matrix/non-student_admin","Output":"--- PASS: TestSubmissionContract/contract_error_matrix/non-student_admin (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:21.218325+07:00","Action":"pass","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/contract_error_matrix/non-student_admin","Elapsed":0}
+{"Time":"2026-12-20T12:44:21.218325+07:00","Action":"run","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/contract_error_matrix/unenrolled"}
+{"Time":"2026-12-20T12:44:21.218325+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/contract_error_matrix/unenrolled","Output":"=== RUN   TestSubmissionContract/contract_error_matrix/unenrolled\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:21.2194326+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/contract_error_matrix/unenrolled","Output":"--- PASS: TestSubmissionContract/contract_error_matrix/unenrolled (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:21.2200763+07:00","Action":"pass","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/contract_error_matrix/unenrolled","Elapsed":0}
+{"Time":"2026-12-20T12:44:21.2200763+07:00","Action":"run","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/contract_error_matrix/missing_lab"}
+{"Time":"2026-12-20T12:44:21.2200763+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/contract_error_matrix/missing_lab","Output":"=== RUN   TestSubmissionContract/contract_error_matrix/missing_lab\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:21.2211479+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/contract_error_matrix/missing_lab","Output":"--- PASS: TestSubmissionContract/contract_error_matrix/missing_lab (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:21.2211479+07:00","Action":"pass","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/contract_error_matrix/missing_lab","Elapsed":0}
+{"Time":"2026-12-20T12:44:21.2211479+07:00","Action":"run","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/contract_error_matrix/invalid_lab_id"}
+{"Time":"2026-12-20T12:44:21.2211479+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/contract_error_matrix/invalid_lab_id","Output":"=== RUN   TestSubmissionContract/contract_error_matrix/invalid_lab_id\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:21.2222275+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/contract_error_matrix/invalid_lab_id","Output":"--- PASS: TestSubmissionContract/contract_error_matrix/invalid_lab_id (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:21.2222275+07:00","Action":"pass","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/contract_error_matrix/invalid_lab_id","Elapsed":0}
+{"Time":"2026-12-20T12:44:21.2222275+07:00","Action":"run","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/contract_error_matrix/missing_origin"}
+{"Time":"2026-12-20T12:44:21.2222275+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/contract_error_matrix/missing_origin","Output":"=== RUN   TestSubmissionContract/contract_error_matrix/missing_origin\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:21.2233072+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/contract_error_matrix/missing_origin","Output":"--- PASS: TestSubmissionContract/contract_error_matrix/missing_origin (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:21.2233072+07:00","Action":"pass","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/contract_error_matrix/missing_origin","Elapsed":0}
+{"Time":"2026-12-20T12:44:21.2233072+07:00","Action":"run","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/contract_error_matrix/wrong_origin"}
+{"Time":"2026-12-20T12:44:21.2233072+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/contract_error_matrix/wrong_origin","Output":"=== RUN   TestSubmissionContract/contract_error_matrix/wrong_origin\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:21.2243854+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/contract_error_matrix/wrong_origin","Output":"--- PASS: TestSubmissionContract/contract_error_matrix/wrong_origin (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:21.2243854+07:00","Action":"pass","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/contract_error_matrix/wrong_origin","Elapsed":0}
+{"Time":"2026-12-20T12:44:21.2243854+07:00","Action":"run","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/contract_error_matrix/missing_key"}
+{"Time":"2026-12-20T12:44:21.2243854+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/contract_error_matrix/missing_key","Output":"=== RUN   TestSubmissionContract/contract_error_matrix/missing_key\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:21.2331011+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/contract_error_matrix/missing_key","Output":"--- PASS: TestSubmissionContract/contract_error_matrix/missing_key (0.01s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:21.2331011+07:00","Action":"pass","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/contract_error_matrix/missing_key","Elapsed":0.01}
+{"Time":"2026-12-20T12:44:21.2331011+07:00","Action":"run","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/contract_error_matrix/invalid_key"}
+{"Time":"2026-12-20T12:44:21.2331011+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/contract_error_matrix/invalid_key","Output":"=== RUN   TestSubmissionContract/contract_error_matrix/invalid_key\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:21.2331011+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/contract_error_matrix/invalid_key","Output":"--- PASS: TestSubmissionContract/contract_error_matrix/invalid_key (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:21.2331011+07:00","Action":"pass","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/contract_error_matrix/invalid_key","Elapsed":0}
+{"Time":"2026-12-20T12:44:21.2331011+07:00","Action":"run","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/contract_error_matrix/overlong_key"}
+{"Time":"2026-12-20T12:44:21.2331011+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/contract_error_matrix/overlong_key","Output":"=== RUN   TestSubmissionContract/contract_error_matrix/overlong_key\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:21.2331011+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/contract_error_matrix/overlong_key","Output":"--- PASS: TestSubmissionContract/contract_error_matrix/overlong_key (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:21.2331011+07:00","Action":"pass","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/contract_error_matrix/overlong_key","Elapsed":0}
+{"Time":"2026-12-20T12:44:21.2331011+07:00","Action":"run","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/contract_error_matrix/oversized_body"}
+{"Time":"2026-12-20T12:44:21.2331011+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/contract_error_matrix/oversized_body","Output":"=== RUN   TestSubmissionContract/contract_error_matrix/oversized_body\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:21.2341673+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/contract_error_matrix/oversized_body","Output":"--- PASS: TestSubmissionContract/contract_error_matrix/oversized_body (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:21.2346867+07:00","Action":"pass","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/contract_error_matrix/oversized_body","Elapsed":0}
+{"Time":"2026-12-20T12:44:21.2346867+07:00","Action":"run","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/contract_error_matrix/malformed_json"}
+{"Time":"2026-12-20T12:44:21.2346867+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/contract_error_matrix/malformed_json","Output":"=== RUN   TestSubmissionContract/contract_error_matrix/malformed_json\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:21.235799+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/contract_error_matrix/malformed_json","Output":"--- PASS: TestSubmissionContract/contract_error_matrix/malformed_json (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:21.235799+07:00","Action":"pass","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/contract_error_matrix/malformed_json","Elapsed":0}
+{"Time":"2026-12-20T12:44:21.235799+07:00","Action":"run","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/contract_error_matrix/duplicate_key"}
+{"Time":"2026-12-20T12:44:21.235799+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/contract_error_matrix/duplicate_key","Output":"=== RUN   TestSubmissionContract/contract_error_matrix/duplicate_key\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:21.2369063+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/contract_error_matrix/duplicate_key","Output":"--- PASS: TestSubmissionContract/contract_error_matrix/duplicate_key (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:21.2369063+07:00","Action":"pass","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/contract_error_matrix/duplicate_key","Elapsed":0}
+{"Time":"2026-12-20T12:44:21.2369063+07:00","Action":"run","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/contract_error_matrix/multiple_values"}
+{"Time":"2026-12-20T12:44:21.2369063+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/contract_error_matrix/multiple_values","Output":"=== RUN   TestSubmissionContract/contract_error_matrix/multiple_values\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:21.2379996+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/contract_error_matrix/multiple_values","Output":"--- PASS: TestSubmissionContract/contract_error_matrix/multiple_values (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:21.2379996+07:00","Action":"pass","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/contract_error_matrix/multiple_values","Elapsed":0}
+{"Time":"2026-12-20T12:44:21.2379996+07:00","Action":"run","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/contract_error_matrix/invalid_UTF-8"}
+{"Time":"2026-12-20T12:44:21.2379996+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/contract_error_matrix/invalid_UTF-8","Output":"=== RUN   TestSubmissionContract/contract_error_matrix/invalid_UTF-8\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:21.2390567+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/contract_error_matrix/invalid_UTF-8","Output":"--- PASS: TestSubmissionContract/contract_error_matrix/invalid_UTF-8 (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:21.2390567+07:00","Action":"pass","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/contract_error_matrix/invalid_UTF-8","Elapsed":0}
+{"Time":"2026-12-20T12:44:21.2395799+07:00","Action":"run","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/contract_error_matrix/non-object"}
+{"Time":"2026-12-20T12:44:21.2395799+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/contract_error_matrix/non-object","Output":"=== RUN   TestSubmissionContract/contract_error_matrix/non-object\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:21.241227+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/contract_error_matrix/non-object","Output":"--- PASS: TestSubmissionContract/contract_error_matrix/non-object (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:21.241227+07:00","Action":"pass","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/contract_error_matrix/non-object","Elapsed":0}
+{"Time":"2026-12-20T12:44:21.241227+07:00","Action":"run","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/contract_error_matrix/missing_source"}
+{"Time":"2026-12-20T12:44:21.241227+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/contract_error_matrix/missing_source","Output":"=== RUN   TestSubmissionContract/contract_error_matrix/missing_source\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:21.2476513+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/contract_error_matrix/missing_source","Output":"--- PASS: TestSubmissionContract/contract_error_matrix/missing_source (0.01s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:21.2476513+07:00","Action":"pass","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/contract_error_matrix/missing_source","Elapsed":0.01}
+{"Time":"2026-12-20T12:44:21.2476513+07:00","Action":"run","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/contract_error_matrix/null_source"}
+{"Time":"2026-12-20T12:44:21.2476513+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/contract_error_matrix/null_source","Output":"=== RUN   TestSubmissionContract/contract_error_matrix/null_source\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:21.249225+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/contract_error_matrix/null_source","Output":"--- PASS: TestSubmissionContract/contract_error_matrix/null_source (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:21.249225+07:00","Action":"pass","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/contract_error_matrix/null_source","Elapsed":0}
+{"Time":"2026-12-20T12:44:21.249225+07:00","Action":"run","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/contract_error_matrix/non-string_source"}
+{"Time":"2026-12-20T12:44:21.249225+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/contract_error_matrix/non-string_source","Output":"=== RUN   TestSubmissionContract/contract_error_matrix/non-string_source\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:21.2508066+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/contract_error_matrix/non-string_source","Output":"--- PASS: TestSubmissionContract/contract_error_matrix/non-string_source (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:21.2513805+07:00","Action":"pass","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/contract_error_matrix/non-string_source","Elapsed":0}
+{"Time":"2026-12-20T12:44:21.2513805+07:00","Action":"run","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/contract_error_matrix/empty_source"}
+{"Time":"2026-12-20T12:44:21.2513805+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/contract_error_matrix/empty_source","Output":"=== RUN   TestSubmissionContract/contract_error_matrix/empty_source\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:21.2530039+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/contract_error_matrix/empty_source","Output":"--- PASS: TestSubmissionContract/contract_error_matrix/empty_source (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:21.2530039+07:00","Action":"pass","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/contract_error_matrix/empty_source","Elapsed":0}
+{"Time":"2026-12-20T12:44:21.2530039+07:00","Action":"run","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/contract_error_matrix/unknown_field"}
+{"Time":"2026-12-20T12:44:21.2530039+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/contract_error_matrix/unknown_field","Output":"=== RUN   TestSubmissionContract/contract_error_matrix/unknown_field\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:21.2545988+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/contract_error_matrix/unknown_field","Output":"--- PASS: TestSubmissionContract/contract_error_matrix/unknown_field (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:21.2551319+07:00","Action":"pass","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/contract_error_matrix/unknown_field","Elapsed":0}
+{"Time":"2026-12-20T12:44:21.2551319+07:00","Action":"run","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/contract_error_matrix/oversized_source"}
+{"Time":"2026-12-20T12:44:21.2551319+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/contract_error_matrix/oversized_source","Output":"=== RUN   TestSubmissionContract/contract_error_matrix/oversized_source\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:21.2659304+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/contract_error_matrix/oversized_source","Output":"--- PASS: TestSubmissionContract/contract_error_matrix/oversized_source (0.01s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:21.2659304+07:00","Action":"pass","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/contract_error_matrix/oversized_source","Elapsed":0.01}
+{"Time":"2026-12-20T12:44:21.2659304+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/contract_error_matrix","Output":"--- PASS: TestSubmissionContract/contract_error_matrix (0.06s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:21.2659304+07:00","Action":"pass","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/contract_error_matrix","Elapsed":0.06}
+{"Time":"2026-12-20T12:44:21.2659304+07:00","Action":"run","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/check_order_stops_at_the_first_failure"}
+{"Time":"2026-12-20T12:44:21.2659304+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/check_order_stops_at_the_first_failure","Output":"=== RUN   TestSubmissionContract/check_order_stops_at_the_first_failure\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:21.2684578+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/check_order_stops_at_the_first_failure","Output":"--- PASS: TestSubmissionContract/check_order_stops_at_the_first_failure (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:21.2684578+07:00","Action":"pass","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/check_order_stops_at_the_first_failure","Elapsed":0}
+{"Time":"2026-12-20T12:44:21.2684578+07:00","Action":"run","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/malformed_JSON"}
+{"Time":"2026-12-20T12:44:21.2684578+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/malformed_JSON","Output":"=== RUN   TestSubmissionContract/malformed_JSON\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:21.2691249+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/malformed_JSON","Output":"--- PASS: TestSubmissionContract/malformed_JSON (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:21.2691249+07:00","Action":"pass","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/malformed_JSON","Elapsed":0}
+{"Time":"2026-12-20T12:44:21.2691249+07:00","Action":"run","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/invalid_field"}
+{"Time":"2026-12-20T12:44:21.2691249+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/invalid_field","Output":"=== RUN   TestSubmissionContract/invalid_field\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:21.2707506+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/invalid_field","Output":"--- PASS: TestSubmissionContract/invalid_field (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:21.2707506+07:00","Action":"pass","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/invalid_field","Elapsed":0}
+{"Time":"2026-12-20T12:44:21.2707506+07:00","Action":"run","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/creation_and_replay"}
+{"Time":"2026-12-20T12:44:21.2707506+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/creation_and_replay","Output":"=== RUN   TestSubmissionContract/creation_and_replay\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:21.2847319+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/creation_and_replay","Output":"--- PASS: TestSubmissionContract/creation_and_replay (0.01s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:21.2857406+07:00","Action":"pass","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/creation_and_replay","Elapsed":0.01}
+{"Time":"2026-12-20T12:44:21.2857406+07:00","Action":"run","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/key_reuse"}
+{"Time":"2026-12-20T12:44:21.2857406+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/key_reuse","Output":"=== RUN   TestSubmissionContract/key_reuse\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:21.2873551+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/key_reuse","Output":"--- PASS: TestSubmissionContract/key_reuse (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:21.2873551+07:00","Action":"pass","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/key_reuse","Elapsed":0}
+{"Time":"2026-12-20T12:44:21.2873551+07:00","Action":"run","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/key_retained_after_23_hours"}
+{"Time":"2026-12-20T12:44:21.2873551+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/key_retained_after_23_hours","Output":"=== RUN   TestSubmissionContract/key_retained_after_23_hours\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:21.2900713+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/key_retained_after_23_hours","Output":"--- PASS: TestSubmissionContract/key_retained_after_23_hours (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:21.2906264+07:00","Action":"pass","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/key_retained_after_23_hours","Elapsed":0}
+{"Time":"2026-12-20T12:44:21.2906264+07:00","Action":"run","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/same_key_in_another_lab"}
+{"Time":"2026-12-20T12:44:21.2906264+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/same_key_in_another_lab","Output":"=== RUN   TestSubmissionContract/same_key_in_another_lab\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:21.2994406+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/same_key_in_another_lab","Output":"--- PASS: TestSubmissionContract/same_key_in_another_lab (0.01s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:21.2994406+07:00","Action":"pass","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/same_key_in_another_lab","Elapsed":0.01}
+{"Time":"2026-12-20T12:44:21.2994406+07:00","Action":"run","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/source_bytes_preserved"}
+{"Time":"2026-12-20T12:44:21.2994406+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/source_bytes_preserved","Output":"=== RUN   TestSubmissionContract/source_bytes_preserved\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:21.3028403+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/source_bytes_preserved","Output":"--- PASS: TestSubmissionContract/source_bytes_preserved (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:21.3028403+07:00","Action":"pass","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/source_bytes_preserved","Elapsed":0}
+{"Time":"2026-12-20T12:44:21.3028403+07:00","Action":"run","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/whitespace_source_and_128_KiB_boundary"}
+{"Time":"2026-12-20T12:44:21.3028403+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/whitespace_source_and_128_KiB_boundary","Output":"=== RUN   TestSubmissionContract/whitespace_source_and_128_KiB_boundary\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:21.3183811+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/whitespace_source_and_128_KiB_boundary","Output":"--- PASS: TestSubmissionContract/whitespace_source_and_128_KiB_boundary (0.01s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:21.3198505+07:00","Action":"pass","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/whitespace_source_and_128_KiB_boundary","Elapsed":0.01}
+{"Time":"2026-12-20T12:44:21.3198505+07:00","Action":"run","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/admin_enrolls_student"}
+{"Time":"2026-12-20T12:44:21.3198505+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/admin_enrolls_student","Output":"=== RUN   TestSubmissionContract/admin_enrolls_student\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:21.3287433+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/admin_enrolls_student","Output":"--- PASS: TestSubmissionContract/admin_enrolls_student (0.01s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:21.3287433+07:00","Action":"pass","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/admin_enrolls_student","Elapsed":0.01}
+{"Time":"2026-12-20T12:44:21.3298062+07:00","Action":"run","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/invalid_and_expired_sessions"}
+{"Time":"2026-12-20T12:44:21.3303477+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/invalid_and_expired_sessions","Output":"=== RUN   TestSubmissionContract/invalid_and_expired_sessions\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:21.5309589+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/invalid_and_expired_sessions","Output":"--- PASS: TestSubmissionContract/invalid_and_expired_sessions (0.20s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:21.5315248+07:00","Action":"pass","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/invalid_and_expired_sessions","Elapsed":0.2}
+{"Time":"2026-12-20T12:44:21.5315248+07:00","Action":"run","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/TA_review_is_class_scoped_and_cannot_leak_into_student_marks"}
+{"Time":"2026-12-20T12:44:21.5315248+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/TA_review_is_class_scoped_and_cannot_leak_into_student_marks","Output":"=== RUN   TestSubmissionContract/TA_review_is_class_scoped_and_cannot_leak_into_student_marks\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:21.8385117+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/TA_review_is_class_scoped_and_cannot_leak_into_student_marks","Output":"--- PASS: TestSubmissionContract/TA_review_is_class_scoped_and_cannot_leak_into_student_marks (0.31s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:21.8385117+07:00","Action":"pass","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/TA_review_is_class_scoped_and_cannot_leak_into_student_marks","Elapsed":0.31}
+{"Time":"2026-12-20T12:44:21.8385117+07:00","Action":"run","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/logout"}
+{"Time":"2026-12-20T12:44:21.8385117+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/logout","Output":"=== RUN   TestSubmissionContract/logout\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:21.8465679+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/logout","Output":"--- PASS: TestSubmissionContract/logout (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:21.8471106+07:00","Action":"pass","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract/logout","Elapsed":0}
+{"Time":"2026-12-20T12:44:22.0479899+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract","Output":"--- PASS: TestSubmissionContract (2.87s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:22.0479899+07:00","Action":"pass","Package":"leetkob/backend/internal/api","Test":"TestSubmissionContract","Elapsed":2.87}
+{"Time":"2026-12-20T12:44:22.0479899+07:00","Action":"run","Package":"leetkob/backend/internal/api","Test":"TestCreateLabDeadline"}
+{"Time":"2026-12-20T12:44:22.0479899+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestCreateLabDeadline","Output":"=== RUN   TestCreateLabDeadline\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:22.5988231+07:00","Action":"run","Package":"leetkob/backend/internal/api","Test":"TestCreateLabDeadline/offset_instant"}
+{"Time":"2026-12-20T12:44:22.5988231+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestCreateLabDeadline/offset_instant","Output":"=== RUN   TestCreateLabDeadline/offset_instant\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:22.6195247+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestCreateLabDeadline/offset_instant","Output":"--- PASS: TestCreateLabDeadline/offset_instant (0.02s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:22.6200734+07:00","Action":"pass","Package":"leetkob/backend/internal/api","Test":"TestCreateLabDeadline/offset_instant","Elapsed":0.02}
+{"Time":"2026-12-20T12:44:22.6200734+07:00","Action":"run","Package":"leetkob/backend/internal/api","Test":"TestCreateLabDeadline/fractional_UTC"}
+{"Time":"2026-12-20T12:44:22.6200734+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestCreateLabDeadline/fractional_UTC","Output":"=== RUN   TestCreateLabDeadline/fractional_UTC\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:22.6300175+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestCreateLabDeadline/fractional_UTC","Output":"--- PASS: TestCreateLabDeadline/fractional_UTC (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:22.631094+07:00","Action":"pass","Package":"leetkob/backend/internal/api","Test":"TestCreateLabDeadline/fractional_UTC","Elapsed":0}
+{"Time":"2026-12-20T12:44:22.631094+07:00","Action":"run","Package":"leetkob/backend/internal/api","Test":"TestCreateLabDeadline/omitted_compatible"}
+{"Time":"2026-12-20T12:44:22.631094+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestCreateLabDeadline/omitted_compatible","Output":"=== RUN   TestCreateLabDeadline/omitted_compatible\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:22.6358024+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestCreateLabDeadline/omitted_compatible","Output":"--- PASS: TestCreateLabDeadline/omitted_compatible (0.01s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:22.6358024+07:00","Action":"pass","Package":"leetkob/backend/internal/api","Test":"TestCreateLabDeadline/omitted_compatible","Elapsed":0.01}
+{"Time":"2026-12-20T12:44:22.6358024+07:00","Action":"run","Package":"leetkob/backend/internal/api","Test":"TestCreateLabDeadline/null"}
+{"Time":"2026-12-20T12:44:22.6358024+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestCreateLabDeadline/null","Output":"=== RUN   TestCreateLabDeadline/null\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:22.6374834+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestCreateLabDeadline/null","Output":"--- PASS: TestCreateLabDeadline/null (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:22.6374834+07:00","Action":"pass","Package":"leetkob/backend/internal/api","Test":"TestCreateLabDeadline/null","Elapsed":0}
+{"Time":"2026-12-20T12:44:22.6374834+07:00","Action":"run","Package":"leetkob/backend/internal/api","Test":"TestCreateLabDeadline/empty"}
+{"Time":"2026-12-20T12:44:22.6374834+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestCreateLabDeadline/empty","Output":"=== RUN   TestCreateLabDeadline/empty\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:22.6390676+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestCreateLabDeadline/empty","Output":"--- PASS: TestCreateLabDeadline/empty (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:22.6390676+07:00","Action":"pass","Package":"leetkob/backend/internal/api","Test":"TestCreateLabDeadline/empty","Elapsed":0}
+{"Time":"2026-12-20T12:44:22.6390676+07:00","Action":"run","Package":"leetkob/backend/internal/api","Test":"TestCreateLabDeadline/invalid_date"}
+{"Time":"2026-12-20T12:44:22.6390676+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestCreateLabDeadline/invalid_date","Output":"=== RUN   TestCreateLabDeadline/invalid_date\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:22.6409614+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestCreateLabDeadline/invalid_date","Output":"--- PASS: TestCreateLabDeadline/invalid_date (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:22.6409614+07:00","Action":"pass","Package":"leetkob/backend/internal/api","Test":"TestCreateLabDeadline/invalid_date","Elapsed":0}
+{"Time":"2026-12-20T12:44:22.6409614+07:00","Action":"run","Package":"leetkob/backend/internal/api","Test":"TestCreateLabDeadline/missing_offset"}
+{"Time":"2026-12-20T12:44:22.6409614+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestCreateLabDeadline/missing_offset","Output":"=== RUN   TestCreateLabDeadline/missing_offset\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:22.6475802+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestCreateLabDeadline/missing_offset","Output":"--- PASS: TestCreateLabDeadline/missing_offset (0.01s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:22.6475802+07:00","Action":"pass","Package":"leetkob/backend/internal/api","Test":"TestCreateLabDeadline/missing_offset","Elapsed":0.01}
+{"Time":"2026-12-20T12:44:22.6475802+07:00","Action":"run","Package":"leetkob/backend/internal/api","Test":"TestCreateLabDeadline/one_digit_hour"}
+{"Time":"2026-12-20T12:44:22.6475802+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestCreateLabDeadline/one_digit_hour","Output":"=== RUN   TestCreateLabDeadline/one_digit_hour\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:22.6496348+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestCreateLabDeadline/one_digit_hour","Output":"--- PASS: TestCreateLabDeadline/one_digit_hour (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:22.6496348+07:00","Action":"pass","Package":"leetkob/backend/internal/api","Test":"TestCreateLabDeadline/one_digit_hour","Elapsed":0}
+{"Time":"2026-12-20T12:44:22.6496348+07:00","Action":"run","Package":"leetkob/backend/internal/api","Test":"TestCreateLabDeadline/comma_fraction"}
+{"Time":"2026-12-20T12:44:22.6496348+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestCreateLabDeadline/comma_fraction","Output":"=== RUN   TestCreateLabDeadline/comma_fraction\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:22.651246+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestCreateLabDeadline/comma_fraction","Output":"--- PASS: TestCreateLabDeadline/comma_fraction (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:22.651246+07:00","Action":"pass","Package":"leetkob/backend/internal/api","Test":"TestCreateLabDeadline/comma_fraction","Elapsed":0}
+{"Time":"2026-12-20T12:44:22.651246+07:00","Action":"run","Package":"leetkob/backend/internal/api","Test":"TestCreateLabDeadline/invalid_offset_hour"}
+{"Time":"2026-12-20T12:44:22.651246+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestCreateLabDeadline/invalid_offset_hour","Output":"=== RUN   TestCreateLabDeadline/invalid_offset_hour\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:22.6523495+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestCreateLabDeadline/invalid_offset_hour","Output":"--- PASS: TestCreateLabDeadline/invalid_offset_hour (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:22.6523495+07:00","Action":"pass","Package":"leetkob/backend/internal/api","Test":"TestCreateLabDeadline/invalid_offset_hour","Elapsed":0}
+{"Time":"2026-12-20T12:44:22.6523495+07:00","Action":"run","Package":"leetkob/backend/internal/api","Test":"TestCreateLabDeadline/invalid_offset_minute"}
+{"Time":"2026-12-20T12:44:22.6523495+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestCreateLabDeadline/invalid_offset_minute","Output":"=== RUN   TestCreateLabDeadline/invalid_offset_minute\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:22.6534894+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestCreateLabDeadline/invalid_offset_minute","Output":"--- PASS: TestCreateLabDeadline/invalid_offset_minute (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:22.6534894+07:00","Action":"pass","Package":"leetkob/backend/internal/api","Test":"TestCreateLabDeadline/invalid_offset_minute","Elapsed":0}
+{"Time":"2026-12-20T12:44:22.6534894+07:00","Action":"run","Package":"leetkob/backend/internal/api","Test":"TestCreateLabDeadline/zero"}
+{"Time":"2026-12-20T12:44:22.6534894+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestCreateLabDeadline/zero","Output":"=== RUN   TestCreateLabDeadline/zero\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:22.6556651+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestCreateLabDeadline/zero","Output":"--- PASS: TestCreateLabDeadline/zero (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:22.6556651+07:00","Action":"pass","Package":"leetkob/backend/internal/api","Test":"TestCreateLabDeadline/zero","Elapsed":0}
+{"Time":"2026-12-20T12:44:22.6556651+07:00","Action":"run","Package":"leetkob/backend/internal/api","Test":"TestCreateLabDeadline/year_zero"}
+{"Time":"2026-12-20T12:44:22.6556651+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestCreateLabDeadline/year_zero","Output":"=== RUN   TestCreateLabDeadline/year_zero\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:22.6567441+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestCreateLabDeadline/year_zero","Output":"--- PASS: TestCreateLabDeadline/year_zero (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:22.6567441+07:00","Action":"pass","Package":"leetkob/backend/internal/api","Test":"TestCreateLabDeadline/year_zero","Elapsed":0}
+{"Time":"2026-12-20T12:44:22.6567441+07:00","Action":"run","Package":"leetkob/backend/internal/api","Test":"TestCreateLabDeadline/number"}
+{"Time":"2026-12-20T12:44:22.6567441+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestCreateLabDeadline/number","Output":"=== RUN   TestCreateLabDeadline/number\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:22.6578001+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestCreateLabDeadline/number","Output":"--- PASS: TestCreateLabDeadline/number (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:22.6578001+07:00","Action":"pass","Package":"leetkob/backend/internal/api","Test":"TestCreateLabDeadline/number","Elapsed":0}
+{"Time":"2026-12-20T12:44:22.6578001+07:00","Action":"run","Package":"leetkob/backend/internal/api","Test":"TestCreateLabDeadline/object"}
+{"Time":"2026-12-20T12:44:22.6578001+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestCreateLabDeadline/object","Output":"=== RUN   TestCreateLabDeadline/object\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:22.6620417+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestCreateLabDeadline/object","Output":"--- PASS: TestCreateLabDeadline/object (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:22.6620417+07:00","Action":"pass","Package":"leetkob/backend/internal/api","Test":"TestCreateLabDeadline/object","Elapsed":0}
+{"Time":"2026-12-20T12:44:22.8518993+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestCreateLabDeadline","Output":"--- PASS: TestCreateLabDeadline (0.80s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:22.8518993+07:00","Action":"pass","Package":"leetkob/backend/internal/api","Test":"TestCreateLabDeadline","Elapsed":0.8}
+{"Time":"2026-12-20T12:44:22.8518993+07:00","Action":"run","Package":"leetkob/backend/internal/api","Test":"TestDeadlineMigrationPreservesLegacyNull"}
+{"Time":"2026-12-20T12:44:22.8518993+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestDeadlineMigrationPreservesLegacyNull","Output":"=== RUN   TestDeadlineMigrationPreservesLegacyNull\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:23.5697255+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestDeadlineMigrationPreservesLegacyNull","Output":"--- PASS: TestDeadlineMigrationPreservesLegacyNull (0.72s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:23.5697255+07:00","Action":"pass","Package":"leetkob/backend/internal/api","Test":"TestDeadlineMigrationPreservesLegacyNull","Elapsed":0.72}
+{"Time":"2026-12-20T12:44:23.5697255+07:00","Action":"run","Package":"leetkob/backend/internal/api","Test":"TestPublishRequiresDeadline"}
+{"Time":"2026-12-20T12:44:23.5697255+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestPublishRequiresDeadline","Output":"=== RUN   TestPublishRequiresDeadline\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:24.3881685+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestPublishRequiresDeadline","Output":"--- PASS: TestPublishRequiresDeadline (0.82s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:24.3891727+07:00","Action":"pass","Package":"leetkob/backend/internal/api","Test":"TestPublishRequiresDeadline","Elapsed":0.82}
+{"Time":"2026-12-20T12:44:24.3891727+07:00","Action":"run","Package":"leetkob/backend/internal/api","Test":"TestPublishDeadlineBoundary"}
+{"Time":"2026-12-20T12:44:24.3891727+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestPublishDeadlineBoundary","Output":"=== RUN   TestPublishDeadlineBoundary\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:24.3891727+07:00","Action":"run","Package":"leetkob/backend/internal/api","Test":"TestPublishDeadlineBoundary/before"}
+{"Time":"2026-12-20T12:44:24.3891727+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestPublishDeadlineBoundary/before","Output":"=== RUN   TestPublishDeadlineBoundary/before\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:24.8161833+07:00","Action":"output","Package":"leetkob/backend/internal/semantic","Test":"TestGeminiSendsNumberedLines","Output":"--- PASS: TestGeminiSendsNumberedLines (4.98s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:24.8161833+07:00","Action":"pass","Package":"leetkob/backend/internal/semantic","Test":"TestGeminiSendsNumberedLines","Elapsed":4.98}
+{"Time":"2026-12-20T12:44:24.8167098+07:00","Action":"run","Package":"leetkob/backend/internal/semantic","Test":"TestGeminiProviderFailures"}
+{"Time":"2026-12-20T12:44:24.8167098+07:00","Action":"output","Package":"leetkob/backend/internal/semantic","Test":"TestGeminiProviderFailures","Output":"=== RUN   TestGeminiProviderFailures\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:24.8167098+07:00","Action":"run","Package":"leetkob/backend/internal/semantic","Test":"TestGeminiProviderFailures/rate_limit"}
+{"Time":"2026-12-20T12:44:24.8167098+07:00","Action":"output","Package":"leetkob/backend/internal/semantic","Test":"TestGeminiProviderFailures/rate_limit","Output":"=== RUN   TestGeminiProviderFailures/rate_limit\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:25.212259+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestPublishDeadlineBoundary/before","Output":"--- PASS: TestPublishDeadlineBoundary/before (0.81s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:25.212259+07:00","Action":"pass","Package":"leetkob/backend/internal/api","Test":"TestPublishDeadlineBoundary/before","Elapsed":0.81}
+{"Time":"2026-12-20T12:44:25.2127881+07:00","Action":"run","Package":"leetkob/backend/internal/api","Test":"TestPublishDeadlineBoundary/at"}
+{"Time":"2026-12-20T12:44:25.2127881+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestPublishDeadlineBoundary/at","Output":"=== RUN   TestPublishDeadlineBoundary/at\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:25.9537129+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestPublishDeadlineBoundary/at","Output":"--- PASS: TestPublishDeadlineBoundary/at (0.75s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:25.9562327+07:00","Action":"pass","Package":"leetkob/backend/internal/api","Test":"TestPublishDeadlineBoundary/at","Elapsed":0.75}
+{"Time":"2026-12-20T12:44:25.9562327+07:00","Action":"run","Package":"leetkob/backend/internal/api","Test":"TestPublishDeadlineBoundary/after"}
+{"Time":"2026-12-20T12:44:25.9562327+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestPublishDeadlineBoundary/after","Output":"=== RUN   TestPublishDeadlineBoundary/after\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:26.7562194+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestPublishDeadlineBoundary/after","Output":"--- PASS: TestPublishDeadlineBoundary/after (0.80s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:26.7562194+07:00","Action":"pass","Package":"leetkob/backend/internal/api","Test":"TestPublishDeadlineBoundary/after","Elapsed":0.8}
+{"Time":"2026-12-20T12:44:26.7562194+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestPublishDeadlineBoundary","Output":"--- PASS: TestPublishDeadlineBoundary (2.36s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:26.7562194+07:00","Action":"pass","Package":"leetkob/backend/internal/api","Test":"TestPublishDeadlineBoundary","Elapsed":2.36}
+{"Time":"2026-12-20T12:44:26.7562194+07:00","Action":"run","Package":"leetkob/backend/internal/api","Test":"TestPublishElapsedDeadlineRetainsReviewGate"}
+{"Time":"2026-12-20T12:44:26.7562194+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestPublishElapsedDeadlineRetainsReviewGate","Output":"=== RUN   TestPublishElapsedDeadlineRetainsReviewGate\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:27.5863117+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestPublishElapsedDeadlineRetainsReviewGate","Output":"--- PASS: TestPublishElapsedDeadlineRetainsReviewGate (0.83s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:27.5875874+07:00","Action":"pass","Package":"leetkob/backend/internal/api","Test":"TestPublishElapsedDeadlineRetainsReviewGate","Elapsed":0.83}
+{"Time":"2026-12-20T12:44:27.5875874+07:00","Action":"run","Package":"leetkob/backend/internal/api","Test":"TestPassSample"}
+{"Time":"2026-12-20T12:44:27.5875874+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestPassSample","Output":"=== RUN   TestPassSample\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:27.5875874+07:00","Action":"run","Package":"leetkob/backend/internal/api","Test":"TestPassSample/0"}
+{"Time":"2026-12-20T12:44:27.5875874+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestPassSample/0","Output":"=== RUN   TestPassSample/0\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:27.5875874+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestPassSample/0","Output":"--- PASS: TestPassSample/0 (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:27.5875874+07:00","Action":"pass","Package":"leetkob/backend/internal/api","Test":"TestPassSample/0","Elapsed":0}
+{"Time":"2026-12-20T12:44:27.5875874+07:00","Action":"run","Package":"leetkob/backend/internal/api","Test":"TestPassSample/1"}
+{"Time":"2026-12-20T12:44:27.5875874+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestPassSample/1","Output":"=== RUN   TestPassSample/1\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:27.5875874+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestPassSample/1","Output":"--- PASS: TestPassSample/1 (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:27.5875874+07:00","Action":"pass","Package":"leetkob/backend/internal/api","Test":"TestPassSample/1","Elapsed":0}
+{"Time":"2026-12-20T12:44:27.5875874+07:00","Action":"run","Package":"leetkob/backend/internal/api","Test":"TestPassSample/9"}
+{"Time":"2026-12-20T12:44:27.5875874+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestPassSample/9","Output":"=== RUN   TestPassSample/9\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:27.5875874+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestPassSample/9","Output":"--- PASS: TestPassSample/9 (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:27.5875874+07:00","Action":"pass","Package":"leetkob/backend/internal/api","Test":"TestPassSample/9","Elapsed":0}
+{"Time":"2026-12-20T12:44:27.5875874+07:00","Action":"run","Package":"leetkob/backend/internal/api","Test":"TestPassSample/10"}
+{"Time":"2026-12-20T12:44:27.5875874+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestPassSample/10","Output":"=== RUN   TestPassSample/10\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:27.5875874+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestPassSample/10","Output":"--- PASS: TestPassSample/10 (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:27.5875874+07:00","Action":"pass","Package":"leetkob/backend/internal/api","Test":"TestPassSample/10","Elapsed":0}
+{"Time":"2026-12-20T12:44:27.5875874+07:00","Action":"run","Package":"leetkob/backend/internal/api","Test":"TestPassSample/11"}
+{"Time":"2026-12-20T12:44:27.5875874+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestPassSample/11","Output":"=== RUN   TestPassSample/11\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:27.5875874+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestPassSample/11","Output":"--- PASS: TestPassSample/11 (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:27.5875874+07:00","Action":"pass","Package":"leetkob/backend/internal/api","Test":"TestPassSample/11","Elapsed":0}
+{"Time":"2026-12-20T12:44:27.5875874+07:00","Action":"run","Package":"leetkob/backend/internal/api","Test":"TestPassSample/21"}
+{"Time":"2026-12-20T12:44:27.5875874+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestPassSample/21","Output":"=== RUN   TestPassSample/21\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:27.5875874+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestPassSample/21","Output":"--- PASS: TestPassSample/21 (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:27.5875874+07:00","Action":"pass","Package":"leetkob/backend/internal/api","Test":"TestPassSample/21","Elapsed":0}
+{"Time":"2026-12-20T12:44:27.5875874+07:00","Action":"run","Package":"leetkob/backend/internal/api","Test":"TestPassSample/100"}
+{"Time":"2026-12-20T12:44:27.5875874+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestPassSample/100","Output":"=== RUN   TestPassSample/100\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:27.5875874+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestPassSample/100","Output":"--- PASS: TestPassSample/100 (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:27.5875874+07:00","Action":"pass","Package":"leetkob/backend/internal/api","Test":"TestPassSample/100","Elapsed":0}
+{"Time":"2026-12-20T12:44:27.5875874+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestPassSample","Output":"--- PASS: TestPassSample (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:27.5875874+07:00","Action":"pass","Package":"leetkob/backend/internal/api","Test":"TestPassSample","Elapsed":0}
+{"Time":"2026-12-20T12:44:27.5875874+07:00","Action":"run","Package":"leetkob/backend/internal/api","Test":"TestPublicationGate"}
+{"Time":"2026-12-20T12:44:27.5875874+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestPublicationGate","Output":"=== RUN   TestPublicationGate\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:29.1118297+07:00","Action":"output","Package":"leetkob/backend/internal/api","Test":"TestPublicationGate","Output":"--- PASS: TestPublicationGate (1.52s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:29.1155983+07:00","Action":"pass","Package":"leetkob/backend/internal/api","Test":"TestPublicationGate","Elapsed":1.52}
+{"Time":"2026-12-20T12:44:29.1155983+07:00","Action":"output","Package":"leetkob/backend/internal/api","Output":"PASS\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:29.1545966+07:00","Action":"output","Package":"leetkob/backend/internal/api","Output":"ok  \tleetkob/backend/internal/api\t14.402s\n"}
+{"Time":"2026-12-20T12:44:29.1545966+07:00","Action":"pass","Package":"leetkob/backend/internal/api","Elapsed":14.402}
+{"Time":"2026-12-20T12:44:29.8170751+07:00","Action":"output","Package":"leetkob/backend/internal/semantic","Test":"TestGeminiProviderFailures/rate_limit","Output":"--- PASS: TestGeminiProviderFailures/rate_limit (5.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:29.8170751+07:00","Action":"pass","Package":"leetkob/backend/internal/semantic","Test":"TestGeminiProviderFailures/rate_limit","Elapsed":5}
+{"Time":"2026-12-20T12:44:29.8170751+07:00","Action":"run","Package":"leetkob/backend/internal/semantic","Test":"TestGeminiProviderFailures/redirect"}
+{"Time":"2026-12-20T12:44:29.8170751+07:00","Action":"output","Package":"leetkob/backend/internal/semantic","Test":"TestGeminiProviderFailures/redirect","Output":"=== RUN   TestGeminiProviderFailures/redirect\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:34.8176878+07:00","Action":"output","Package":"leetkob/backend/internal/semantic","Test":"TestGeminiProviderFailures/redirect","Output":"--- PASS: TestGeminiProviderFailures/redirect (5.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:34.8181942+07:00","Action":"pass","Package":"leetkob/backend/internal/semantic","Test":"TestGeminiProviderFailures/redirect","Elapsed":5}
+{"Time":"2026-12-20T12:44:34.8181942+07:00","Action":"run","Package":"leetkob/backend/internal/semantic","Test":"TestGeminiProviderFailures/bad_envelope"}
+{"Time":"2026-12-20T12:44:34.8181942+07:00","Action":"output","Package":"leetkob/backend/internal/semantic","Test":"TestGeminiProviderFailures/bad_envelope","Output":"=== RUN   TestGeminiProviderFailures/bad_envelope\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:39.8178801+07:00","Action":"output","Package":"leetkob/backend/internal/semantic","Test":"TestGeminiProviderFailures/bad_envelope","Output":"--- PASS: TestGeminiProviderFailures/bad_envelope (5.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:39.8183928+07:00","Action":"pass","Package":"leetkob/backend/internal/semantic","Test":"TestGeminiProviderFailures/bad_envelope","Elapsed":5}
+{"Time":"2026-12-20T12:44:39.8183928+07:00","Action":"run","Package":"leetkob/backend/internal/semantic","Test":"TestGeminiProviderFailures/missing_usage"}
+{"Time":"2026-12-20T12:44:39.8183928+07:00","Action":"output","Package":"leetkob/backend/internal/semantic","Test":"TestGeminiProviderFailures/missing_usage","Output":"=== RUN   TestGeminiProviderFailures/missing_usage\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:44.8183387+07:00","Action":"output","Package":"leetkob/backend/internal/semantic","Test":"TestGeminiProviderFailures/missing_usage","Output":"--- PASS: TestGeminiProviderFailures/missing_usage (5.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:44.8183387+07:00","Action":"pass","Package":"leetkob/backend/internal/semantic","Test":"TestGeminiProviderFailures/missing_usage","Elapsed":5}
+{"Time":"2026-12-20T12:44:44.8183387+07:00","Action":"run","Package":"leetkob/backend/internal/semantic","Test":"TestGeminiProviderFailures/oversized"}
+{"Time":"2026-12-20T12:44:44.8183387+07:00","Action":"output","Package":"leetkob/backend/internal/semantic","Test":"TestGeminiProviderFailures/oversized","Output":"=== RUN   TestGeminiProviderFailures/oversized\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:49.8208951+07:00","Action":"output","Package":"leetkob/backend/internal/semantic","Test":"TestGeminiProviderFailures/oversized","Output":"--- PASS: TestGeminiProviderFailures/oversized (5.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:49.8208951+07:00","Action":"pass","Package":"leetkob/backend/internal/semantic","Test":"TestGeminiProviderFailures/oversized","Elapsed":5}
+{"Time":"2026-12-20T12:44:49.8208951+07:00","Action":"output","Package":"leetkob/backend/internal/semantic","Test":"TestGeminiProviderFailures","Output":"--- PASS: TestGeminiProviderFailures (25.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:49.8208951+07:00","Action":"pass","Package":"leetkob/backend/internal/semantic","Test":"TestGeminiProviderFailures","Elapsed":25}
+{"Time":"2026-12-20T12:44:49.8208951+07:00","Action":"run","Package":"leetkob/backend/internal/semantic","Test":"TestGeminiCancellationAndAuditFailure"}
+{"Time":"2026-12-20T12:44:49.8208951+07:00","Action":"output","Package":"leetkob/backend/internal/semantic","Test":"TestGeminiCancellationAndAuditFailure","Output":"=== RUN   TestGeminiCancellationAndAuditFailure\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:49.8208951+07:00","Action":"output","Package":"leetkob/backend/internal/semantic","Test":"TestGeminiCancellationAndAuditFailure","Output":"--- PASS: TestGeminiCancellationAndAuditFailure (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:49.8208951+07:00","Action":"pass","Package":"leetkob/backend/internal/semantic","Test":"TestGeminiCancellationAndAuditFailure","Elapsed":0}
+{"Time":"2026-12-20T12:44:49.8208951+07:00","Action":"run","Package":"leetkob/backend/internal/semantic","Test":"TestGeminiConfirmationDoesNotRevealPriorFinding"}
+{"Time":"2026-12-20T12:44:49.8208951+07:00","Action":"output","Package":"leetkob/backend/internal/semantic","Test":"TestGeminiConfirmationDoesNotRevealPriorFinding","Output":"=== RUN   TestGeminiConfirmationDoesNotRevealPriorFinding\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:49.8208951+07:00","Action":"output","Package":"leetkob/backend/internal/semantic","Test":"TestGeminiConfirmationDoesNotRevealPriorFinding","Output":"--- PASS: TestGeminiConfirmationDoesNotRevealPriorFinding (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:49.8208951+07:00","Action":"pass","Package":"leetkob/backend/internal/semantic","Test":"TestGeminiConfirmationDoesNotRevealPriorFinding","Elapsed":0}
+{"Time":"2026-12-20T12:44:49.8208951+07:00","Action":"run","Package":"leetkob/backend/internal/semantic","Test":"TestG5ModelCannotSupplyMarks"}
+{"Time":"2026-12-20T12:44:49.8208951+07:00","Action":"output","Package":"leetkob/backend/internal/semantic","Test":"TestG5ModelCannotSupplyMarks","Output":"=== RUN   TestG5ModelCannotSupplyMarks\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:49.8214127+07:00","Action":"output","Package":"leetkob/backend/internal/semantic","Test":"TestG5ModelCannotSupplyMarks","Output":"--- PASS: TestG5ModelCannotSupplyMarks (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:49.8214127+07:00","Action":"pass","Package":"leetkob/backend/internal/semantic","Test":"TestG5ModelCannotSupplyMarks","Elapsed":0}
+{"Time":"2026-12-20T12:44:49.8214127+07:00","Action":"run","Package":"leetkob/backend/internal/semantic","Test":"TestG2ExactEvidenceAndOriginalMapping"}
+{"Time":"2026-12-20T12:44:49.8214127+07:00","Action":"output","Package":"leetkob/backend/internal/semantic","Test":"TestG2ExactEvidenceAndOriginalMapping","Output":"=== RUN   TestG2ExactEvidenceAndOriginalMapping\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:49.8214127+07:00","Action":"run","Package":"leetkob/backend/internal/semantic","Test":"TestG2ExactEvidenceAndOriginalMapping/invented_line"}
+{"Time":"2026-12-20T12:44:49.8214127+07:00","Action":"output","Package":"leetkob/backend/internal/semantic","Test":"TestG2ExactEvidenceAndOriginalMapping/invented_line","Output":"=== RUN   TestG2ExactEvidenceAndOriginalMapping/invented_line\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:49.8214127+07:00","Action":"output","Package":"leetkob/backend/internal/semantic","Test":"TestG2ExactEvidenceAndOriginalMapping/invented_line","Output":"--- PASS: TestG2ExactEvidenceAndOriginalMapping/invented_line (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:49.8214127+07:00","Action":"pass","Package":"leetkob/backend/internal/semantic","Test":"TestG2ExactEvidenceAndOriginalMapping/invented_line","Elapsed":0}
+{"Time":"2026-12-20T12:44:49.8214127+07:00","Action":"run","Package":"leetkob/backend/internal/semantic","Test":"TestG2ExactEvidenceAndOriginalMapping/invented_text"}
+{"Time":"2026-12-20T12:44:49.8214127+07:00","Action":"output","Package":"leetkob/backend/internal/semantic","Test":"TestG2ExactEvidenceAndOriginalMapping/invented_text","Output":"=== RUN   TestG2ExactEvidenceAndOriginalMapping/invented_text\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:49.8214127+07:00","Action":"output","Package":"leetkob/backend/internal/semantic","Test":"TestG2ExactEvidenceAndOriginalMapping/invented_text","Output":"--- PASS: TestG2ExactEvidenceAndOriginalMapping/invented_text (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:49.8214127+07:00","Action":"pass","Package":"leetkob/backend/internal/semantic","Test":"TestG2ExactEvidenceAndOriginalMapping/invented_text","Elapsed":0}
+{"Time":"2026-12-20T12:44:49.8214127+07:00","Action":"run","Package":"leetkob/backend/internal/semantic","Test":"TestG2ExactEvidenceAndOriginalMapping/right_text_wrong_line"}
+{"Time":"2026-12-20T12:44:49.8214127+07:00","Action":"output","Package":"leetkob/backend/internal/semantic","Test":"TestG2ExactEvidenceAndOriginalMapping/right_text_wrong_line","Output":"=== RUN   TestG2ExactEvidenceAndOriginalMapping/right_text_wrong_line\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:49.8214127+07:00","Action":"output","Package":"leetkob/backend/internal/semantic","Test":"TestG2ExactEvidenceAndOriginalMapping/right_text_wrong_line","Output":"--- PASS: TestG2ExactEvidenceAndOriginalMapping/right_text_wrong_line (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:49.8214127+07:00","Action":"pass","Package":"leetkob/backend/internal/semantic","Test":"TestG2ExactEvidenceAndOriginalMapping/right_text_wrong_line","Elapsed":0}
+{"Time":"2026-12-20T12:44:49.8214127+07:00","Action":"run","Package":"leetkob/backend/internal/semantic","Test":"TestG2ExactEvidenceAndOriginalMapping/stripped_comment_only"}
+{"Time":"2026-12-20T12:44:49.8214127+07:00","Action":"output","Package":"leetkob/backend/internal/semantic","Test":"TestG2ExactEvidenceAndOriginalMapping/stripped_comment_only","Output":"=== RUN   TestG2ExactEvidenceAndOriginalMapping/stripped_comment_only\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:49.8214127+07:00","Action":"output","Package":"leetkob/backend/internal/semantic","Test":"TestG2ExactEvidenceAndOriginalMapping/stripped_comment_only","Output":"--- PASS: TestG2ExactEvidenceAndOriginalMapping/stripped_comment_only (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:49.8214127+07:00","Action":"pass","Package":"leetkob/backend/internal/semantic","Test":"TestG2ExactEvidenceAndOriginalMapping/stripped_comment_only","Elapsed":0}
+{"Time":"2026-12-20T12:44:49.8214127+07:00","Action":"run","Package":"leetkob/backend/internal/semantic","Test":"TestG2ExactEvidenceAndOriginalMapping/blank_stripped_line"}
+{"Time":"2026-12-20T12:44:49.8214127+07:00","Action":"output","Package":"leetkob/backend/internal/semantic","Test":"TestG2ExactEvidenceAndOriginalMapping/blank_stripped_line","Output":"=== RUN   TestG2ExactEvidenceAndOriginalMapping/blank_stripped_line\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:49.8214127+07:00","Action":"output","Package":"leetkob/backend/internal/semantic","Test":"TestG2ExactEvidenceAndOriginalMapping/blank_stripped_line","Output":"--- PASS: TestG2ExactEvidenceAndOriginalMapping/blank_stripped_line (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:49.8214127+07:00","Action":"pass","Package":"leetkob/backend/internal/semantic","Test":"TestG2ExactEvidenceAndOriginalMapping/blank_stripped_line","Elapsed":0}
+{"Time":"2026-12-20T12:44:49.8214127+07:00","Action":"output","Package":"leetkob/backend/internal/semantic","Test":"TestG2ExactEvidenceAndOriginalMapping","Output":"--- PASS: TestG2ExactEvidenceAndOriginalMapping (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:49.8214127+07:00","Action":"pass","Package":"leetkob/backend/internal/semantic","Test":"TestG2ExactEvidenceAndOriginalMapping","Elapsed":0}
+{"Time":"2026-12-20T12:44:49.8214127+07:00","Action":"run","Package":"leetkob/backend/internal/semantic","Test":"TestG1SchemaFailsClosed"}
+{"Time":"2026-12-20T12:44:49.8214127+07:00","Action":"output","Package":"leetkob/backend/internal/semantic","Test":"TestG1SchemaFailsClosed","Output":"=== RUN   TestG1SchemaFailsClosed\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:49.8214127+07:00","Action":"run","Package":"leetkob/backend/internal/semantic","Test":"TestG1SchemaFailsClosed/unknown_verdict"}
+{"Time":"2026-12-20T12:44:49.8214127+07:00","Action":"output","Package":"leetkob/backend/internal/semantic","Test":"TestG1SchemaFailsClosed/unknown_verdict","Output":"=== RUN   TestG1SchemaFailsClosed/unknown_verdict\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:49.8214127+07:00","Action":"output","Package":"leetkob/backend/internal/semantic","Test":"TestG1SchemaFailsClosed/unknown_verdict","Output":"--- PASS: TestG1SchemaFailsClosed/unknown_verdict (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:49.8214127+07:00","Action":"pass","Package":"leetkob/backend/internal/semantic","Test":"TestG1SchemaFailsClosed/unknown_verdict","Elapsed":0}
+{"Time":"2026-12-20T12:44:49.8214127+07:00","Action":"run","Package":"leetkob/backend/internal/semantic","Test":"TestG1SchemaFailsClosed/missing_constraint"}
+{"Time":"2026-12-20T12:44:49.8214127+07:00","Action":"output","Package":"leetkob/backend/internal/semantic","Test":"TestG1SchemaFailsClosed/missing_constraint","Output":"=== RUN   TestG1SchemaFailsClosed/missing_constraint\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:49.8214127+07:00","Action":"output","Package":"leetkob/backend/internal/semantic","Test":"TestG1SchemaFailsClosed/missing_constraint","Output":"--- PASS: TestG1SchemaFailsClosed/missing_constraint (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:49.8214127+07:00","Action":"pass","Package":"leetkob/backend/internal/semantic","Test":"TestG1SchemaFailsClosed/missing_constraint","Elapsed":0}
+{"Time":"2026-12-20T12:44:49.8214127+07:00","Action":"run","Package":"leetkob/backend/internal/semantic","Test":"TestG1SchemaFailsClosed/fenced_JSON"}
+{"Time":"2026-12-20T12:44:49.8214127+07:00","Action":"output","Package":"leetkob/backend/internal/semantic","Test":"TestG1SchemaFailsClosed/fenced_JSON","Output":"=== RUN   TestG1SchemaFailsClosed/fenced_JSON\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:49.8214127+07:00","Action":"output","Package":"leetkob/backend/internal/semantic","Test":"TestG1SchemaFailsClosed/fenced_JSON","Output":"--- PASS: TestG1SchemaFailsClosed/fenced_JSON (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:49.8214127+07:00","Action":"pass","Package":"leetkob/backend/internal/semantic","Test":"TestG1SchemaFailsClosed/fenced_JSON","Elapsed":0}
+{"Time":"2026-12-20T12:44:49.8214127+07:00","Action":"run","Package":"leetkob/backend/internal/semantic","Test":"TestG1SchemaFailsClosed/prose_prefix"}
+{"Time":"2026-12-20T12:44:49.8214127+07:00","Action":"output","Package":"leetkob/backend/internal/semantic","Test":"TestG1SchemaFailsClosed/prose_prefix","Output":"=== RUN   TestG1SchemaFailsClosed/prose_prefix\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:49.8214127+07:00","Action":"output","Package":"leetkob/backend/internal/semantic","Test":"TestG1SchemaFailsClosed/prose_prefix","Output":"--- PASS: TestG1SchemaFailsClosed/prose_prefix (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:49.8214127+07:00","Action":"pass","Package":"leetkob/backend/internal/semantic","Test":"TestG1SchemaFailsClosed/prose_prefix","Elapsed":0}
+{"Time":"2026-12-20T12:44:49.8214127+07:00","Action":"run","Package":"leetkob/backend/internal/semantic","Test":"TestG1SchemaFailsClosed/invalid_JSON"}
+{"Time":"2026-12-20T12:44:49.8214127+07:00","Action":"output","Package":"leetkob/backend/internal/semantic","Test":"TestG1SchemaFailsClosed/invalid_JSON","Output":"=== RUN   TestG1SchemaFailsClosed/invalid_JSON\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:49.8214127+07:00","Action":"output","Package":"leetkob/backend/internal/semantic","Test":"TestG1SchemaFailsClosed/invalid_JSON","Output":"--- PASS: TestG1SchemaFailsClosed/invalid_JSON (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:49.8214127+07:00","Action":"pass","Package":"leetkob/backend/internal/semantic","Test":"TestG1SchemaFailsClosed/invalid_JSON","Elapsed":0}
+{"Time":"2026-12-20T12:44:49.8214127+07:00","Action":"output","Package":"leetkob/backend/internal/semantic","Test":"TestG1SchemaFailsClosed","Output":"--- PASS: TestG1SchemaFailsClosed (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:49.8214127+07:00","Action":"pass","Package":"leetkob/backend/internal/semantic","Test":"TestG1SchemaFailsClosed","Elapsed":0}
+{"Time":"2026-12-20T12:44:49.8214127+07:00","Action":"run","Package":"leetkob/backend/internal/semantic","Test":"TestG3DeadlineDiscardsLateSuccess"}
+{"Time":"2026-12-20T12:44:49.8214127+07:00","Action":"output","Package":"leetkob/backend/internal/semantic","Test":"TestG3DeadlineDiscardsLateSuccess","Output":"=== RUN   TestG3DeadlineDiscardsLateSuccess\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:49.8316798+07:00","Action":"output","Package":"leetkob/backend/internal/semantic","Test":"TestG3DeadlineDiscardsLateSuccess","Output":"--- PASS: TestG3DeadlineDiscardsLateSuccess (0.01s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:49.8316798+07:00","Action":"pass","Package":"leetkob/backend/internal/semantic","Test":"TestG3DeadlineDiscardsLateSuccess","Elapsed":0.01}
+{"Time":"2026-12-20T12:44:49.8316798+07:00","Action":"run","Package":"leetkob/backend/internal/semantic","Test":"TestIndependentFindingEvidenceFailures"}
+{"Time":"2026-12-20T12:44:49.8316798+07:00","Action":"output","Package":"leetkob/backend/internal/semantic","Test":"TestIndependentFindingEvidenceFailures","Output":"=== RUN   TestIndependentFindingEvidenceFailures\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:49.8316798+07:00","Action":"run","Package":"leetkob/backend/internal/semantic","Test":"TestIndependentFindingEvidenceFailures/missing_decisive_evidence"}
+{"Time":"2026-12-20T12:44:49.8316798+07:00","Action":"output","Package":"leetkob/backend/internal/semantic","Test":"TestIndependentFindingEvidenceFailures/missing_decisive_evidence","Output":"=== RUN   TestIndependentFindingEvidenceFailures/missing_decisive_evidence\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:49.832238+07:00","Action":"output","Package":"leetkob/backend/internal/semantic","Test":"TestIndependentFindingEvidenceFailures/missing_decisive_evidence","Output":"--- PASS: TestIndependentFindingEvidenceFailures/missing_decisive_evidence (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:49.832238+07:00","Action":"pass","Package":"leetkob/backend/internal/semantic","Test":"TestIndependentFindingEvidenceFailures/missing_decisive_evidence","Elapsed":0}
+{"Time":"2026-12-20T12:44:49.832238+07:00","Action":"run","Package":"leetkob/backend/internal/semantic","Test":"TestIndependentFindingEvidenceFailures/invented_evidence"}
+{"Time":"2026-12-20T12:44:49.832238+07:00","Action":"output","Package":"leetkob/backend/internal/semantic","Test":"TestIndependentFindingEvidenceFailures/invented_evidence","Output":"=== RUN   TestIndependentFindingEvidenceFailures/invented_evidence\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:49.832238+07:00","Action":"output","Package":"leetkob/backend/internal/semantic","Test":"TestIndependentFindingEvidenceFailures/invented_evidence","Output":"--- PASS: TestIndependentFindingEvidenceFailures/invented_evidence (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:49.832238+07:00","Action":"pass","Package":"leetkob/backend/internal/semantic","Test":"TestIndependentFindingEvidenceFailures/invented_evidence","Elapsed":0}
+{"Time":"2026-12-20T12:44:49.832238+07:00","Action":"output","Package":"leetkob/backend/internal/semantic","Test":"TestIndependentFindingEvidenceFailures","Output":"--- PASS: TestIndependentFindingEvidenceFailures (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:49.832238+07:00","Action":"pass","Package":"leetkob/backend/internal/semantic","Test":"TestIndependentFindingEvidenceFailures","Elapsed":0}
+{"Time":"2026-12-20T12:44:49.832238+07:00","Action":"run","Package":"leetkob/backend/internal/semantic","Test":"TestProviderSchemaRequiresDecisiveEvidence"}
+{"Time":"2026-12-20T12:44:49.832238+07:00","Action":"output","Package":"leetkob/backend/internal/semantic","Test":"TestProviderSchemaRequiresDecisiveEvidence","Output":"=== RUN   TestProviderSchemaRequiresDecisiveEvidence\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:49.8333296+07:00","Action":"output","Package":"leetkob/backend/internal/semantic","Test":"TestProviderSchemaRequiresDecisiveEvidence","Output":"--- PASS: TestProviderSchemaRequiresDecisiveEvidence (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:49.8333296+07:00","Action":"pass","Package":"leetkob/backend/internal/semantic","Test":"TestProviderSchemaRequiresDecisiveEvidence","Elapsed":0}
+{"Time":"2026-12-20T12:44:49.8333296+07:00","Action":"run","Package":"leetkob/backend/internal/semantic","Test":"TestRateWaitCanBeCancelled"}
+{"Time":"2026-12-20T12:44:49.8333296+07:00","Action":"output","Package":"leetkob/backend/internal/semantic","Test":"TestRateWaitCanBeCancelled","Output":"=== RUN   TestRateWaitCanBeCancelled\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:49.8333296+07:00","Action":"output","Package":"leetkob/backend/internal/semantic","Test":"TestRateWaitCanBeCancelled","Output":"--- PASS: TestRateWaitCanBeCancelled (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:49.8333296+07:00","Action":"pass","Package":"leetkob/backend/internal/semantic","Test":"TestRateWaitCanBeCancelled","Elapsed":0}
+{"Time":"2026-12-20T12:44:49.8333296+07:00","Action":"run","Package":"leetkob/backend/internal/semantic","Test":"TestRateSpacing"}
+{"Time":"2026-12-20T12:44:49.8333296+07:00","Action":"output","Package":"leetkob/backend/internal/semantic","Test":"TestRateSpacing","Output":"=== RUN   TestRateSpacing\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:49.8391743+07:00","Action":"output","Package":"leetkob/backend/internal/semantic","Test":"TestRateSpacing","Output":"--- PASS: TestRateSpacing (0.01s)\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:49.8391743+07:00","Action":"pass","Package":"leetkob/backend/internal/semantic","Test":"TestRateSpacing","Elapsed":0.01}
+{"Time":"2026-12-20T12:44:49.8391743+07:00","Action":"output","Package":"leetkob/backend/internal/semantic","Output":"PASS\n","OutputType":"frame"}
+{"Time":"2026-12-20T12:44:49.8877342+07:00","Action":"output","Package":"leetkob/backend/internal/semantic","Output":"ok  \tleetkob/backend/internal/semantic\t34.650s\n"}
+{"Time":"2026-12-20T12:44:49.8877342+07:00","Action":"pass","Package":"leetkob/backend/internal/semantic","Elapsed":34.652}
