@@ -139,6 +139,11 @@ func decodeObject(b []byte) (map[string]json.RawMessage, error) {
 
 func (s *Server) submit(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
+	receivedAt := time.Now()
+	if s.Now != nil {
+		receivedAt = s.Now()
+	}
+	receivedAt = receivedAt.UTC().Truncate(time.Microsecond)
 	user := s.Sessions.GetString(ctx, "user_id")
 	if user == "" {
 		fail(w, 401, "unauthenticated", "Authentication required", "A valid session is required.")
@@ -285,6 +290,23 @@ func (s *Server) submit(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// New admission and Publish serialize on the lab row. Capture receipt time
+	// before parsing the body, but do not hold this lock for idempotent replays.
+	var deadline *time.Time
+	err = tx.QueryRow(ctx, "SELECT deadline FROM labs WHERE id=$1 FOR UPDATE", lab).Scan(&deadline)
+	if errors.Is(err, pgx.ErrNoRows) {
+		fail(w, 404, "not-found", "Lab not found", "The lab was not found.")
+		return
+	}
+	if err != nil {
+		internal(w)
+		return
+	}
+	if deadline != nil && !receivedAt.Before(*deadline) {
+		fail(w, 409, "deadline-passed", "Deadline passed", "New submissions are not accepted after the deadline.")
+		return
+	}
+
 	var source string
 	if len(obj) != 1 || obj["source"] == nil || json.Unmarshal(obj["source"], &source) != nil || source == "" || len([]byte(source)) > 128*1024 {
 		fail(w, 400, "invalid-request", "Invalid request", "Provide a nonempty source string within the size limit.")
@@ -292,10 +314,9 @@ func (s *Server) submit(w http.ResponseWriter, r *http.Request) {
 	}
 
 	id := uuid.NewString()
-	now := time.Now().UTC().Truncate(time.Microsecond)
-	out := submission{id, lab, "queued", now.Format(time.RFC3339Nano)}
+	out := submission{id, lab, "queued", receivedAt.Format(time.RFC3339Nano)}
 	response, _ := json.Marshal(out)
-	_, err = tx.Exec(ctx, "INSERT INTO submissions (id,lab_id,student_id,source,created_at) VALUES ($1,$2,$3,$4,$5)", id, lab, user, []byte(source), now)
+	_, err = tx.Exec(ctx, "INSERT INTO submissions (id,lab_id,student_id,source,created_at) VALUES ($1,$2,$3,$4,$5)", id, lab, user, []byte(source), receivedAt)
 	if err == nil {
 
 		// Record a pending job alongside the submission. This does not run the
