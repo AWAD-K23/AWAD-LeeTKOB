@@ -29,3 +29,5 @@ eval/runs/*
 !eval/runs/real-dev-numbered/
 !eval/runs/real-worker/
 .DS_Store
+# Marking credentials belong only in the final submission ZIP.
+ACCESS.md
