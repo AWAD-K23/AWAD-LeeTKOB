@@ -1,6 +1,7 @@
 .git
 .env
 .env.*
+ACCESS.md
 **/marking.env
 **/node_modules
 **/dist
