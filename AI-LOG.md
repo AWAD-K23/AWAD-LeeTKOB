@@ -1,5 +1,13 @@
 # AI log
 
+## 2026-12-20 - PA5 FAQ-12 deadline and legacy recovery
+
+- **Scope:** Continued only in isolated branch `pa5/faq12-deadline-20261220` from the approved development base. No push, merge, tag, deployment, paid model call, or rehearsal-stack/Docker change.
+- **Changed:** Added nullable deadline creation contract and Publish time guard, then one-time assigned-TA recovery for never-published NULL-deadline labs. Migration `00010_deadline_configuration.sql` stores actor/time/NULL→explicit audit; the lab lock serializes recovery with Publish. API exposes server-calculated deadline/review readiness. New-lab UI requires a local-time deadline and sends UTC; TA review UI offers one-time recovery and explains both early Publish and historical-publication refusal. PR #29 was inspected and left untouched/unmerged.
+- **Test-first checkpoints:** Deadline creation RED/GREEN `8d36c4d`/`3ccf75f`; missing-deadline Publish `5202d18`/`e0d8e8b`; clock boundary `4087f99`/`05cce1b`; strict timestamp `627e0c9`/`74560aa`. Companion config/audit `ad1f866`/`e335d3c`; publication/concurrency `e59507c`/`c0672b2`; readiness `05b7543`/`c405761`; UI `ce3d5e6`/`4189971`; history explanation `0500867`, `f8ea33f`/`cb56aab`.
+- **Verified:** Full Go/PostgreSQL suite, `go vet`, Go format and whitespace checks passed. All 14 Playwright tests passed. A separate signed-in browser smoke used the actual Go API and private PostgreSQL to configure a legacy lab; SQL confirmed the persisted deadline and one audit row. Frontend lint/typecheck/build passed; lint/build emitted existing warnings. `npm run format:check` remains blocked solely by unchanged `frontend/src/style.css`, which also fails when checked at Git HEAD. `npm ci` reported three dependency advisories (one high, two critical); no dependency upgrade was bundled.
+- **Limits:** The temporary native PostgreSQL cluster, API, smoke account and temporary browser test were stopped/removed. Late-submission admission/counting semantics and appeals are separate slices. This is not full C2, release approval, deployment, or independent review. See [verification](docs/PA5/FAQ12-DEADLINE-VERIFICATION.md) and [contract](docs/contract/publication.md).
+
 ## 2026-11-27 - Follow-up CI failure and independent confirmation
 
 - **Tool / task:** Codex; diagnose reported job 140631667610 without new paid calls. Existing run 46036066453 failed: official 1 wrongful, 36/37 recall, 2/102 unsure; own cases passed. All 77 calls have IDs/known usage, US$0.043797 estimated. Downloaded raw artifacts locally and retained a [compact audit](docs/PA4/evidence/confirmation-repeat-failure.json).

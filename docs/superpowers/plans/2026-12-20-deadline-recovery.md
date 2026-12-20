@@ -47,19 +47,23 @@ one-time legacy configuration policy. Late admission/counting remain separate.
 
 ## Tasks / ledger
 
-- [ ] API tests first: valid set/audit, invalid/missing/null/extra fields,
+- [x] API tests first: valid set/audit, invalid/missing/null/extra fields,
   assigned TA and wrong-role/class/origin checks, repeat refusal. Commit RED.
   Implement `deadline.go`, migration 00010 and POST route; commit GREEN.
-- [ ] Historical-published guard and real concurrent set/set and set/Publish
+- [x] Historical-published guard and real concurrent set/set and set/Publish
   tests. Commit failing published test before its guard; verify lock outcomes.
-- [ ] Publication readiness API tests with deterministic clock. Commit RED,
+- [x] Publication readiness API tests with deterministic clock. Commit RED,
   add fields/read server deadline/time under lab lock; commit GREEN.
-- [ ] Browser tests first for required new-lab deadline, recovery/readiness
+- [x] Browser tests first for required new-lab deadline, recovery/readiness
   panels and conflict states; commit RED before UI changes. Implement themed
   shared components, UTC conversion, server polling/invalidation.
-- [ ] Run backend changed-code/full PostgreSQL suite and frontend checks/E2E.
+- [x] Run backend changed-code/full PostgreSQL suite and frontend checks/E2E.
   Run a real signed-in browser workflow against private API/DB, not mocks.
   Capture exact results, commit evidence/AI log and stop only our processes.
+
+Verification notes and exact command results are recorded in
+`docs/PA5/FAQ12-DEADLINE-VERIFICATION.md`. The private real-browser PostgreSQL
+smoke used an isolated native PostgreSQL 18 cluster and was removed after use.
 
 Self-review only under no-paid-model constraint; independent human review still
 needed before integration. Appeals and late-submission enforcement remain next

@@ -34,14 +34,24 @@ problem-detail envelope and `https://leetkob.example/problems/` type prefix.
 Successful result/publication response shapes are unchanged. GET publication
 progress remains review progress, not a promise that the deadline gate is clear.
 
-**Release blocker:** this backend transition is not a standalone release. No
-deadline-update route exists in this base. The immediate companion slice must
-provide an assigned-TA-only configuration API and UI for existing labs, expose
-deadline/readiness to the UI, and require/input a deadline in new-lab creation.
-Do not strand legacy labs or bypass the gate with direct SQL as the product
-workflow. Deadline editing/audit rules need to be explicit before that API ships.
+Legacy recovery is a one-time `POST /labs/{labId}/deadline` operation. Only the
+assigned TA may set an explicit valid RFC3339 timestamp when the deadline is NULL
+and the lab has never had a publication (active or inactive). It uses the same
+lab-row lock as Publish. The deadline and a durable audit row recording TA,
+database timestamp, previous NULL and new value commit atomically. Repeats and
+historically published labs return 409; no edit route exists. Origin is required.
+
+`GET /labs/{labId}/publication` additionally returns nullable `deadline`,
+`deadlineReached`, `canSetDeadline`, `canPublish` and `previouslyPublished`.
+Readiness is calculated server-side; `canPublish` requires an elapsed deadline,
+no pending reviews or incomplete submissions, and no active publication. Publish
+remains authoritative and repeats every guard under its lab-row lock. New-lab
+UI requires a `datetime-local` value, interprets it in the browser timezone and
+sends an explicit UTC instant. The TA review UI provides one-time legacy
+recovery and displays server-authoritative publication readiness.
+
 Late-submission admission and counted-submission freeze remain separate work;
-this slice alone does not enforce FAQ-02/03. Appeals remain separate.
+this transition alone does not enforce FAQ-02/03. Appeals remain separate.
 
 ## Existing review and result semantics
 

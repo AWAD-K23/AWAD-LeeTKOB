@@ -79,6 +79,62 @@ for Git whitespace checks; failure messages, values and outcomes are unchanged.
 
 ## Review, rulings and companion slices
 
+## One-time legacy recovery companion — December 20, 2026
+
+Implemented on the same local-only branch after the original deadline slice.
+The companion API is assigned-TA/Origin guarded and serializes on the same lab
+row as Publish. Migration 00010 stores one audit record per lab; an update is
+permitted only from NULL on a never-published lab. Historical inactive
+publications are also refused. The API tests cover success/audit, invalid bodies,
+anonymous/student/unassigned-TA/bad-Origin denial, repeat refusal, active and
+inactive historic-publication refusal, concurrent set/set and a real set/Publish
+race. In the race, either Publish wins first and configuration sees the resulting
+historical publication, or configuration wins and Publish sees the configured
+deadline; no contradictory/partial state was observed.
+
+The API status response exposes deadline, `deadlineReached`, `canSetDeadline`,
+`canPublish` and `previouslyPublished` using server time and the review gate.
+The review panel explains when historical publication makes recovery unavailable.
+New-lab form requires a local date/time and sends UTC. The TA review page has
+one-time recovery, timezone explanation, pending/incomplete counts, and a
+server-gated Publish button. PR #29 was inspected as open/unmerged; the companion
+uses a separate component and minimal page insertion, and was not merged.
+
+Focused RED/GREEN checkpoints:
+
+| Focus | RED | GREEN / guard |
+| --- | --- | --- |
+| Assigned-TA one-time config/audit | `ad1f866` | `e335d3c` |
+| Historical publication + set/set and set/Publish concurrency | `e59507c` | `c0672b2` |
+| Readiness payload and deadline equality | `05b7543` | `c405761` |
+| Required create deadline and TA panel | `ce3d5e6` | `4189971`; fixture/format follow-up `848a0a0` |
+| Historical-publication readiness explanation | `0500867`, `f8ea33f` | `cb56aab` |
+
+Observed RED outcomes: no route returned 404, historical active/inactive
+publication was incorrectly accepted as 200, readiness fields were absent, and
+both UI controls were absent. Tests were committed before their guards/UI. The
+browser suite then caught an older create-lab fixture missing the now-required
+form input; that fixture was updated, not its assertions weakened.
+
+Verification:
+
+- Private PostgreSQL 18 at loopback port 55447; `go -C backend test ./... -count=1`
+  passed, including real PostgreSQL API tests. `go vet ./...`, Go format check and
+  `git diff --check` passed. Model calls were disabled.
+- `npm run e2e --prefix frontend`: 14 passed. Separately, a signed-in Playwright
+  browser drove the actual Go API and private PostgreSQL through one-time
+  recovery; afterward SQL showed the persisted UTC instant and one audit row.
+  The smoke account and temporary test were removed with the private cluster.
+- Frontend lint passed with two existing Fast Refresh warnings; typecheck and
+  production build passed (existing chunk-size warning). The full format check
+  remains red only on unchanged `frontend/src/style.css`; checking its Git HEAD
+  version also fails Prettier. Changed files are formatted. `npm ci` reported
+  three inherited dependency vulnerabilities (one high, two critical); no
+  dependency changes were made.
+
+No late-submission/counted-submission freeze or appeals were implemented. This
+is not a full C2/release approval. Independent human review remains required.
+
 Author self-review of production diff, tests, migration and contract; no fresh
 model/reviewer was called under the no-paid-model constraint. No unresolved
 in-scope critical finding identified by that self-review; independent human
