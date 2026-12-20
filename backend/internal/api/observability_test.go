@@ -110,3 +110,38 @@ func TestSubmissionTelemetryCrossesQueueWithoutPayload(t *testing.T) {
 		t.Fatalf("orphan spans %d %v", orphan, err)
 	}
 }
+
+func TestSLOAlertPersistsTransitionsNotEveryPoll(t *testing.T) {
+	f := newAppealFixture(t)
+	f.exec(`UPDATE submissions SET created_at=now()-interval '61 seconds' WHERE id=$1`, f.submission)
+	f.exec(`DELETE FROM judge_results WHERE submission_id=$1`, f.submission)
+	path := "/observability/labs/" + f.lab
+	for i := 0; i < 2; i++ {
+		out := f.request("GET", path, "", f.ta)
+		if out.Code != 200 || !strings.Contains(out.Body.String(), `"state":"FIRING"`) {
+			t.Fatalf("SLO did not fire: %d %s", out.Code, out.Body)
+		}
+	}
+	f.exec(`INSERT INTO judge_results(submission_id,verdict,detail,judged_at)
+	SELECT id,'Accepted','test fixture only',created_at+interval '60 seconds' FROM submissions WHERE id=$1`, f.submission)
+	out := f.request("GET", path, "", f.ta)
+	if out.Code != 200 {
+		t.Fatalf("SLO dashboard: %d %s", out.Code, out.Body)
+	}
+	var states []string
+	rows, err := f.db.Query(context.Background(), "SELECT state FROM telemetry_alerts WHERE lab_id=$1 ORDER BY id", f.lab)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var state string
+		if rows.Scan(&state) != nil {
+			t.Fatal("scan")
+		}
+		states = append(states, state)
+	}
+	if strings.Join(states, ",") != "FIRING,RESOLVED" {
+		t.Fatalf("alert transitions %v", states)
+	}
+}
