@@ -163,3 +163,38 @@ func TestDeadlineMigrationPreservesLegacyNull(t *testing.T) {
 		t.Fatalf("legacy row must keep null deadline: %v, %v", deadline, err)
 	}
 }
+
+func (f *deadlineFixture) publish(t *testing.T) *httptest.ResponseRecorder {
+	t.Helper()
+	out := f.request("GET", "/labs/"+f.lab+"/publication", "")
+	requireStatus(t, out, 200)
+	var p publicationProgress
+	if err := json.Unmarshal(out.Body.Bytes(), &p); err != nil {
+		t.Fatal(err)
+	}
+	return f.request("POST", "/labs/"+f.lab+"/publish", fmt.Sprintf(`{"reviewRevision":%d}`, p.Revision))
+}
+
+func (f *deadlineFixture) requireNoPublication(t *testing.T) {
+	t.Helper()
+	var publications, results int
+	if err := f.db.QueryRow(context.Background(), `SELECT
+ (SELECT count(*) FROM lab_publications WHERE lab_id=$1),
+ (SELECT count(*) FROM published_results WHERE lab_id=$1)`, f.lab).Scan(&publications, &results); err != nil {
+		t.Fatal(err)
+	}
+	if publications != 0 || results != 0 {
+		t.Fatalf("refusal must write no publication/results: %d/%d", publications, results)
+	}
+}
+
+// Catches legacy/omitted deadlines silently authorizing publication.
+func TestPublishRequiresDeadline(t *testing.T) {
+	f := newDeadlineFixture(t)
+	out := f.publish(t) // No findings/jobs: the review gate alone would allow it.
+	requireStatus(t, out, 409)
+	if !strings.Contains(out.Body.String(), "/deadline-required") {
+		t.Fatal(out.Body.String())
+	}
+	f.requireNoPublication(t)
+}
