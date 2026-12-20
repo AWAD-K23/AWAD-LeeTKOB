@@ -5,7 +5,6 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
-	"sync"
 	"sync/atomic"
 	"testing"
 	"time"
@@ -17,18 +16,18 @@ import (
 type blockingSessionStore struct {
 	scs.CtxStore
 	blocked atomic.Bool
-	once    sync.Once
+	calls   atomic.Int32
 	entered chan struct{}
 	release chan struct{}
 }
 
 func (s *blockingSessionStore) FindCtx(ctx context.Context, token string) ([]byte, bool, error) {
-	s.once.Do(func() {
+	if s.calls.Add(1) == 1 {
 		s.blocked.Store(true)
 		close(s.entered)
 		<-s.release
 		s.blocked.Store(false)
-	})
+	}
 	return s.CtxStore.FindCtx(ctx, token)
 }
 
