@@ -8,7 +8,8 @@
 - **Changed:** Added appeal and append-only mark-adjustment migration, owner/assigned-TA guarded endpoints, per-deduction statuses and mark history, plus student polling and TA decision/manual-correction UI. The current score composes accepted appeals and later manual corrections without mutating the baseline.
 - **Local rehearsal:** Private PostgreSQL 18 and temporary accounts/data only. Pre-publication request returned 409, cross-student request 404, accepted and rejected decisions 200, reopen attempt 409, manual correction 200. Student result returned current mark 8, original mark 5, both appeal outcomes/reasons, and appeal/manual histories (5→7, 7→8). TA browser button clicks failed with Chromium `DOM.getNodeForLocation`; decisions were sent by same-origin browser-page fetch, documented as API rehearsal rather than button-click evidence.
 - **Verification:** `go -C backend test ./... -count=1`, appeal-focused `go test -race`, `go vet`, Go formatting, `npm run check --prefix frontend`, and `git diff --check` passed. Frontend check emitted two existing Fast Refresh warnings and a chunk-size warning.
-- **Evidence:** [Appeal verification](docs/PA5/FAQ13-14-APPEALS-VERIFICATION.md); [publication contract](docs/contract/publication.md). Rehearsal server processes are temporary; cleanup is still pending.
+- **Commits:** Test RED `2c158ee`; API/migration `e4bb0464f3ab6f0740141f21ab98d21acd6312b2`; UI/docs `fb5716a6095457c2263bbb651b850f8081080d6e`.
+- **Cleanup / evidence:** Stopped the private API, frontend and PostgreSQL processes; retained only the stopped isolated temporary database files under the approved temp directory. See [appeal verification](docs/PA5/FAQ13-14-APPEALS-VERIFICATION.md) and [publication contract](docs/contract/publication.md). No remote Git operations.
 
 ## 2026-12-20 - PA5 FAQ-02/03 Publish admission readiness barrier
 

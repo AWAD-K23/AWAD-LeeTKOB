@@ -56,4 +56,12 @@ API rehearsal, not evidence that the TA decision buttons were clicked.
 ## Checks
 
 Final full-suite, vet, frontend and format outputs are recorded in the adjacent
-AI log entry. The worktree remained local; no external operation was performed.
+AI log entry. Local commits are:
+
+- `2c158ee` — PostgreSQL RED test contract.
+- `e4bb0464f3ab6f0740141f21ab98d21acd6312b2` — backend API and migration.
+- `fb5716a6095457c2263bbb651b850f8081080d6e` — student/TA UI and documentation.
+
+The private API, frontend and PostgreSQL processes were stopped after rehearsal.
+The isolated temporary database files were retained under the approved temp
+directory; they were not deleted. No external Git operation was performed.
