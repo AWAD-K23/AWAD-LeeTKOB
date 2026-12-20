@@ -1,0 +1,139 @@
+{
+  "sha": "a32286d38d579cd25ba97a83f06380f0116fe74f",
+  "startedAt": "2026-12-20T11:20:19.006Z",
+  "events": [
+    {
+      "at": "2026-12-20T11:20:26.949Z",
+      "name": "class/lab created through UI",
+      "classId": "61e2662a-57d3-403d-9b9c-d5bcc82e0279",
+      "labId": "33a558b7-ff6a-478e-83ad-c1ebbb888655",
+      "deadline": "2026-12-20T11:22:00.000Z"
+    },
+    {
+      "at": "2026-12-20T11:20:31.070Z",
+      "name": "submission queued",
+      "submissionId": "72c103d4-8313-44f4-ad4c-fd8f33e989ed",
+      "code": "#include <algorithm>\n#include <iostream>\nint main() {\n  int a[2]; std::cin >> a[0] >> a[1];\n  std::sort(a, a + 2);\n  std::cout << a[0] << ' ' << a[1] << '\\n';\n}\n"
+    },
+    {
+      "at": "2026-12-20T11:21:27.825Z",
+      "name": "real worker Accepted; no student navigation/reload",
+      "navigations": 0
+    },
+    {
+      "at": "2026-12-20T11:22:04.270Z",
+      "name": "Publish blocked with pending hard-rule review; student deductions hidden",
+      "hidden": {
+        "status": 404,
+        "body": {
+          "type": "https://leetkob.example/problems/not-found",
+          "title": "Result not found",
+          "status": 404,
+          "detail": "The published result was not found."
+        }
+      },
+      "early": {
+        "status": 409,
+        "body": {
+          "type": "https://leetkob.example/problems/appeal-not-available",
+          "title": "Appeal unavailable",
+          "status": 409,
+          "detail": "Only a currently published constraint deduction can be appealed."
+        }
+      },
+      "blocked": {
+        "status": 409,
+        "body": {
+          "type": "https://leetkob.example/problems/pending-reviews",
+          "title": "Reviews pending",
+          "status": 409,
+          "detail": "Complete judging and all required TA reviews before publishing."
+        }
+      },
+      "queue": [
+        {
+          "appliedDeduction": 0,
+          "constraint": "Do not call `std::sort`",
+          "constraintId": "e70c2e72-9c57-491d-a190-646b982073ec",
+          "createdAt": "2026-12-20 11:20:29.731096+00",
+          "decision": "",
+          "deduction": 3,
+          "evidence": [
+            {
+              "line": 5,
+              "text": "  std::sort(a, a + 2);"
+            }
+          ],
+          "judgeVerdict": "Accepted",
+          "reason": "",
+          "reviewEvidence": [],
+          "reviewReason": "violation",
+          "reviewRequired": true,
+          "reviewRevision": 8,
+          "sampledPass": false,
+          "source": "hard_rule",
+          "sourceCode": "#include <algorithm>\n#include <iostream>\nint main() {\n  int a[2]; std::cin >> a[0] >> a[1];\n  std::sort(a, a + 2);\n  std::cout << a[0] << ' ' << a[1] << '\\n';\n}\n",
+          "studentId": "839d7b12-aafd-4638-8cc8-e6b8f3c63483",
+          "submissionId": "72c103d4-8313-44f4-ad4c-fd8f33e989ed",
+          "verdict": "violation"
+        }
+      ]
+    },
+    {
+      "at": "2026-12-20T11:22:04.790Z",
+      "name": "TA confirms violation through UI"
+    },
+    {
+      "at": "2026-12-20T11:22:11.307Z",
+      "name": "UI Publish; current deduction/mark visible by polling"
+    },
+    {
+      "at": "2026-12-20T11:22:17.084Z",
+      "name": "appeal accepted by TA control; student mark/reason updated without reload",
+      "navigationsAfterOpeningResult": 0,
+      "result": {
+        "status": 200,
+        "body": {
+          "deduction": 3,
+          "deductions": [
+            {
+              "constraintId": "e70c2e72-9c57-491d-a190-646b982073ec",
+              "constraint": "Do not call `std::sort`",
+              "amount": 3,
+              "appealId": "5a63a2d6-6497-4424-be88-0cd642d31e03",
+              "appealStatus": "accepted",
+              "explanation": "Please reconsider this deduction after reviewing my explanation.",
+              "decisionReason": "Reconsidered the submitted explanation and removed the deduction for this rehearsal.",
+              "decidedBy": "e6d4b2c0-2770-447d-9bf3-36c747c0eebc",
+              "decidedAt": "2026-12-20 11:22:14.446809+00",
+              "canAppeal": false
+            }
+          ],
+          "mark": 10,
+          "markHistory": [
+            {
+              "actorId": "e6d4b2c0-2770-447d-9bf3-36c747c0eebc",
+              "appealId": "5a63a2d6-6497-4424-be88-0cd642d31e03",
+              "createdAt": "2026-12-20 11:22:14.446809+00",
+              "newMark": 10,
+              "previousMark": 7,
+              "reason": "Reconsidered the submitted explanation and removed the deduction for this rehearsal.",
+              "type": "appeal"
+            }
+          ],
+          "originalDeduction": 3,
+          "originalMark": 7,
+          "publishedAt": "2026-12-20T11:22:08.575552Z",
+          "publishedBy": "e6d4b2c0-2770-447d-9bf3-36c747c0eebc",
+          "reviewRevision": 8,
+          "submissionId": "72c103d4-8313-44f4-ad4c-fd8f33e989ed"
+        }
+      }
+    },
+    {
+      "at": "2026-12-20T11:22:17.491Z",
+      "name": "PASS real hard-rule flow; model off; no seeded outcome rows"
+    }
+  ],
+  "finishedAt": "2026-12-20T11:22:17.490Z"
+}

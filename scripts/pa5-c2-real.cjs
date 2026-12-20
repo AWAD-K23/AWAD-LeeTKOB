@@ -46,15 +46,17 @@ async function read(page, path, body) {
     const classId = admin.url().split("/").pop();
     await login(ta, "TA");
     await ta.goto(`${base}/classes/${classId}/labs/new`);
+    // Select the intended class explicitly; do not rely on async defaultValue.
+    await ta.getByRole("combobox", { name: "Class", exact: true }).selectOption(classId);
     await ta.getByRole("textbox", { name: "Title", exact: true }).fill("Real sandbox hard-rule rehearsal");
     // An actual future cutoff, never moved after receiving the submission.
     const deadline = new Date(Date.now() + 120000);
     deadline.setUTCSeconds(0, 0);
     await ta.getByLabel("Deadline", { exact: true }).fill(deadline.toISOString().slice(0, 16));
-    await ta.getByRole("textbox", { name: "Statement", exact: true }).fill("Read two integers and print them in ascending order. Do not call std::sort.");
+    await ta.getByRole("textbox", { name: "Statement", exact: true }).fill("Read two integers and print them in ascending order. Do not call `std::sort`.");
     await ta.getByRole("textbox", { name: "Input", exact: true }).fill("9 2\n");
     await ta.getByRole("textbox", { name: "Expected output", exact: true }).fill("2 9\n");
-    await ta.getByRole("textbox", { name: "Rule", exact: true }).fill("Do not call std::sort");
+    await ta.getByRole("textbox", { name: "Rule", exact: true }).fill("Do not call `std::sort`");
     await ta.getByRole("spinbutton", { name: "Deduction", exact: true }).fill("3");
     await ta.getByRole("button", { name: "Create lab", exact: true }).click();
     await expect(ta).toHaveURL(/\/labs\/[0-9a-f-]+$/, { timeout: 20000 });
@@ -98,7 +100,7 @@ async function read(page, path, body) {
     event("Publish blocked with pending hard-rule review; student deductions hidden", { hidden, early, blocked, queue: queue.body });
     await ta.screenshot({ path: `${out}/03-pending-publish-blocked.png`, fullPage: true });
     await student.screenshot({ path: `${out}/04-before-publish.png`, fullPage: true });
-    const finding = ta.locator("li.panel").filter({ hasText: "Do not call std::sort" });
+    const finding = ta.locator("li.panel").filter({ hasText: "Do not call `std::sort`" });
     await finding.getByRole("spinbutton", { name: "Evidence line for a violation" }).fill("5");
     await finding.getByRole("button", { name: "Confirm violation", exact: true }).click();
     await expect(finding).toContainText("TA decision: violation");
