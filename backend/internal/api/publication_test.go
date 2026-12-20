@@ -110,7 +110,7 @@ func TestPublicationGate(t *testing.T) {
 	// Existing review/race assertions exercise an explicitly elapsed deadline.
 	exec(`INSERT INTO labs(id,title,class_id,deadline) VALUES($1,'Publication',$2,'2000-01-01T00:00:00Z')`, lab, class)
 	exec(`INSERT INTO enrollments(lab_id,student_id) VALUES($1,$2)`, lab, student)
-	exec(`INSERT INTO submissions(id,lab_id,student_id,source,created_at) VALUES($1,$2,$3,$4,now())`, submission, lab, student, []byte("int main() {}"))
+	exec(`INSERT INTO submissions(id,lab_id,student_id,source,created_at) VALUES($1,$2,$3,$4,'1999-12-31T00:00:00Z')`, submission, lab, student, []byte("int main() {}"))
 	exec(`INSERT INTO jobs(id,submission_id,status) VALUES($1,$2,'completed')`, uuid.NewString(), submission)
 	exec(`INSERT INTO judge_results(submission_id,verdict,detail) VALUES($1,'Accepted','OK')`, submission)
 	for i := 0; i < 13; i++ {
@@ -325,7 +325,7 @@ func TestPublicationGate(t *testing.T) {
 	// Replacement attempt is counted immediately, even while pending; earlier
 	// decisions cannot authorize publication and the old attempt is read-only.
 	replacement := uuid.NewString()
-	exec(`INSERT INTO submissions(id,lab_id,student_id,source,created_at) VALUES($1,$2,$3,$4,now()+interval '1 second')`, replacement, lab, student, []byte("replacement"))
+	exec(`INSERT INTO submissions(id,lab_id,student_id,source,created_at) VALUES($1,$2,$3,$4,'1999-12-31T00:00:01Z')`, replacement, lab, student, []byte("replacement"))
 	exec(`INSERT INTO jobs(id,submission_id) VALUES($1,$2)`, uuid.NewString(), replacement)
 	p = getProgress()
 	if p.Incomplete != 1 || p.Required != 0 {

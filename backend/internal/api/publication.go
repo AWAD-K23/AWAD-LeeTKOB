@@ -15,8 +15,10 @@ import (
 	"github.com/jackc/pgx/v5"
 )
 
-const countedSubmissions = `SELECT DISTINCT ON (student_id) id FROM submissions
- WHERE lab_id=$1 ORDER BY student_id,created_at DESC,id DESC`
+const countedSubmissions = `SELECT DISTINCT ON (s.student_id) s.id FROM submissions s
+ JOIN labs l ON l.id=s.lab_id
+ WHERE s.lab_id=$1 AND (l.deadline IS NULL OR s.created_at < l.deadline)
+ ORDER BY s.student_id,s.created_at DESC,s.id DESC`
 
 // Partial Fisher-Yates: uniform sampling without replacement, with an injectable
 // source for reproducible tests. Production uses the OS random source.
