@@ -43,7 +43,7 @@ func (s *Server) Routes() http.Handler {
 	r.Post("/labs/{labId}/submissions", s.submit)
 
 	// Load the session before each request and save any changes afterwards.
-	return s.Sessions.LoadAndSave(r)
+	return s.submissionIngress(s.Sessions.LoadAndSave(r))
 }
 
 func (s *Server) validOrigin(r *http.Request) bool {

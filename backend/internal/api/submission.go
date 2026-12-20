@@ -20,6 +20,29 @@ import (
 
 var keyPattern = regexp.MustCompile(`^[A-Za-z0-9_-]{1,128}$`)
 
+type submissionReceiptContextKey struct{}
+
+func (s *Server) submissionIngress(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		parts := strings.Split(strings.Trim(r.URL.Path, "/"), "/")
+		if r.Method == http.MethodPost && len(parts) == 3 && parts[0] == "labs" && parts[2] == "submissions" {
+			labID, err := uuid.Parse(parts[1])
+			var leave func()
+			if err == nil {
+				leave = s.admissions.begin(labID.String())
+				defer leave()
+			}
+			receivedAt := time.Now()
+			if s.Now != nil {
+				receivedAt = s.Now()
+			}
+			receivedAt = receivedAt.UTC().Truncate(time.Microsecond)
+			r = r.WithContext(context.WithValue(r.Context(), submissionReceiptContextKey{}, receivedAt))
+		}
+		next.ServeHTTP(w, r)
+	})
+}
+
 type submission struct {
 	ID        string `json:"id"`
 	LabID     string `json:"labId"`
@@ -139,17 +162,14 @@ func decodeObject(b []byte) (map[string]json.RawMessage, error) {
 
 func (s *Server) submit(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
-	labID, labIDErr := uuid.Parse(chi.URLParam(r, "labId"))
-	if labIDErr == nil {
-		// Register before sampling receipt time so Publish cannot pass a request
-		// already executing this handler. Registration is not the receipt time.
-		defer s.admissions.begin(labID.String())()
+	receivedAt, ok := ctx.Value(submissionReceiptContextKey{}).(time.Time)
+	if !ok {
+		receivedAt = time.Now()
+		if s.Now != nil {
+			receivedAt = s.Now()
+		}
+		receivedAt = receivedAt.UTC().Truncate(time.Microsecond)
 	}
-	receivedAt := time.Now()
-	if s.Now != nil {
-		receivedAt = s.Now()
-	}
-	receivedAt = receivedAt.UTC().Truncate(time.Microsecond)
 	user := s.Sessions.GetString(ctx, "user_id")
 	if user == "" {
 		fail(w, 401, "unauthenticated", "Authentication required", "A valid session is required.")
@@ -180,7 +200,8 @@ func (s *Server) submit(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if labIDErr != nil {
+	labID, err := uuid.Parse(chi.URLParam(r, "labId"))
+	if err != nil {
 		fail(w, 404, "not-found", "Lab not found", "The lab was not found.")
 		return
 	}
