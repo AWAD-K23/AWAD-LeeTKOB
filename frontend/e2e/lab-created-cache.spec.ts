@@ -61,6 +61,7 @@ test("a TA who loaded the lab list never sees 'Lab not available' after creating
   await expect(page).toHaveURL(/\/labs\/new$/);
   await page.getByLabel("Class", { exact: true }).selectOption("class-a");
   await page.getByLabel("Title", { exact: true }).fill("Merge sort");
+  await page.getByLabel("Deadline", { exact: true }).fill("2030-06-01T19:00");
   await page
     .getByLabel("Statement", { exact: true })
     .fill("Sort ascending using merge sort.");

@@ -8,6 +8,18 @@ export type Lab = {
   classId?: string;
   requirements?: string[];
 };
+export type PublicationProgress = {
+  reviewRevision: number;
+  required: number;
+  reviewed: number;
+  pending: number;
+  incompleteSubmissions: number;
+  published: boolean;
+  deadline: string | null;
+  deadlineReached: boolean;
+  canSetDeadline: boolean;
+  canPublish: boolean;
+};
 export type Submission = {
   id: string;
   labId: string;
