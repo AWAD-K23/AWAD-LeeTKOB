@@ -35,7 +35,10 @@ export function PublicationPanel({ labId }: { labId: string }) {
 
   if (progress.isPending) {
     return (
-      <section className="panel form-section" aria-label="Deadline & publication">
+      <section
+        className="panel form-section"
+        aria-label="Deadline & publication"
+      >
         <h2>Deadline &amp; publication</h2>
         <p className="muted">Loading deadline and review readiness…</p>
       </section>
@@ -51,7 +54,8 @@ export function PublicationPanel({ labId }: { labId: string }) {
         <>
           {state.deadline ? (
             <p>
-              Deadline: <strong>{new Date(state.deadline).toLocaleString()}</strong>
+              Deadline:{" "}
+              <strong>{new Date(state.deadline).toLocaleString()}</strong>
               {state.deadlineReached ? " · elapsed" : " · not reached"}
             </p>
           ) : (

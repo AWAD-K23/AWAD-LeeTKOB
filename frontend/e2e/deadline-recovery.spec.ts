@@ -28,7 +28,9 @@ test("new lab requires an explicit deadline and sends an absolute instant", asyn
 
   const deadline = page.getByLabel("Deadline", { exact: true });
   await expect(deadline).toHaveAttribute("required", "");
-  await expect(page.getByRole("button", { name: "Create lab", exact: true })).toBeDisabled();
+  await expect(
+    page.getByRole("button", { name: "Create lab", exact: true }),
+  ).toBeDisabled();
   await deadline.fill("2030-06-01T19:00");
   await page.getByRole("button", { name: "Create lab", exact: true }).click();
   await expect(page).toHaveURL(/\/labs\/lab-a$/);
@@ -88,7 +90,9 @@ test("TA can recover a missing deadline and sees the server Publish gate", async
   );
 
   await page.goto("/labs/lab-a/review");
-  await expect(page.getByRole("heading", { name: "Deadline & publication" })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Deadline & publication" }),
+  ).toBeVisible();
   await expect(page.getByText("1 review pending")).toBeVisible();
   const deadline = page.getByLabel("Set deadline", { exact: true });
   await deadline.fill("2030-06-01T19:00");

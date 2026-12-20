@@ -32,6 +32,7 @@ test("TA creates a lab with tests and chosen deductions", async ({ page }) => {
   await page.getByRole("link", { name: "Create lab" }).click();
   await page.getByLabel("Class", { exact: true }).selectOption("class-a");
   await page.getByLabel("Title", { exact: true }).fill("Merge sort");
+  await page.getByLabel("Deadline", { exact: true }).fill("2030-06-01T19:00");
   // Declining navigation preserves an unfinished authoring form.
   page.once("dialog", (dialog) => dialog.dismiss());
   await page
