@@ -109,15 +109,19 @@ func (s *Server) ensureSample(ctx context.Context, tx pgx.Tx, lab uuid.UUID, rev
 }
 
 type publicationProgress struct {
-	Revision   int64 `json:"reviewRevision"`
-	Required   int   `json:"required"`
-	Reviewed   int   `json:"reviewed"`
-	Pending    int   `json:"pending"`
-	Incomplete int   `json:"incompleteSubmissions"`
-	Published  bool  `json:"published"`
+	Revision        int64      `json:"reviewRevision"`
+	Required        int        `json:"required"`
+	Reviewed        int        `json:"reviewed"`
+	Pending         int        `json:"pending"`
+	Incomplete      int        `json:"incompleteSubmissions"`
+	Published       bool       `json:"published"`
+	Deadline        *time.Time `json:"deadline"`
+	DeadlineReached bool       `json:"deadlineReached"`
+	CanSetDeadline  bool       `json:"canSetDeadline"`
+	CanPublish      bool       `json:"canPublish"`
 }
 
-func progress(ctx context.Context, tx pgx.Tx, lab uuid.UUID, revision int64) (publicationProgress, error) {
+func (s *Server) progress(ctx context.Context, tx pgx.Tx, lab uuid.UUID, revision int64) (publicationProgress, error) {
 	p := publicationProgress{Revision: revision}
 	err := tx.QueryRow(ctx, `SELECT count(*),count(r.submission_id)
  FROM constraint_verdicts v JOIN submissions s ON s.id=v.submission_id
@@ -141,7 +145,21 @@ func progress(ctx context.Context, tx pgx.Tx, lab uuid.UUID, revision int64) (pu
 		return p, err
 	}
 	err = tx.QueryRow(ctx, `SELECT EXISTS(SELECT 1 FROM lab_publications WHERE lab_id=$1 AND revision=$2 AND active)`, lab, revision).Scan(&p.Published)
-	return p, err
+	if err != nil {
+		return p, err
+	}
+	var everPublished bool
+	if err = tx.QueryRow(ctx, `SELECT deadline,EXISTS(SELECT 1 FROM lab_publications WHERE lab_id=$1) FROM labs WHERE id=$1`, lab).Scan(&p.Deadline, &everPublished); err != nil {
+		return p, err
+	}
+	now := time.Now
+	if s.Now != nil {
+		now = s.Now
+	}
+	p.DeadlineReached = p.Deadline != nil && !now().Before(*p.Deadline)
+	p.CanSetDeadline = p.Deadline == nil && !everPublished
+	p.CanPublish = p.DeadlineReached && p.Pending == 0 && p.Incomplete == 0 && !p.Published
+	return p, nil
 }
 
 func (s *Server) publicationStatus(w http.ResponseWriter, r *http.Request) {
@@ -155,7 +173,7 @@ func (s *Server) publicationStatus(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	defer tx.Rollback(r.Context())
-	p, err := progress(r.Context(), tx, lab, revision)
+	p, err := s.progress(r.Context(), tx, lab, revision)
 	if err != nil {
 		internal(w)
 		return
@@ -214,7 +232,7 @@ func (s *Server) publish(w http.ResponseWriter, r *http.Request) {
 		fail(w, 409, "deadline-not-reached", "Deadline not reached", "Wait until the lab deadline before publishing.")
 		return
 	}
-	p, err := progress(r.Context(), tx, lab, revision)
+	p, err := s.progress(r.Context(), tx, lab, revision)
 	if err != nil {
 		internal(w)
 		return

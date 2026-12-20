@@ -154,6 +154,13 @@ func TestSubmissionContract(t *testing.T) {
 	if _, err = db.Exec(ctx, strings.Split(string(deadlines), "-- +goose Down")[0]); err != nil {
 		t.Fatal(err)
 	}
+	audit, err := os.ReadFile(filepath.Join("..", "..", "migrations", "00010_deadline_configuration.sql"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err = db.Exec(ctx, strings.Split(string(audit), "-- +goose Down")[0]); err != nil {
+		t.Fatal(err)
+	}
 	student, other, ta, admin, lab := uuid.NewString(), uuid.NewString(), uuid.NewString(), uuid.NewString(), uuid.NewString()
 	password, err := HashPassword("test-password")
 	if err != nil {
