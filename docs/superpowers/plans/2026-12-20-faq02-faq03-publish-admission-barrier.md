@@ -1,0 +1,84 @@
+# FAQ-02/03 Publish Admission Barrier Implementation Plan
+
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+
+**Goal:** Ensure Publish cannot pass an on-time submission handler that is still in flight, without changing trusted receipt time or the existing review/judging gates.
+
+**Architecture:** Add a zero-value per-Server, per-lab in-memory condition barrier. Submit registers before capturing `Server.Now`, and unregisters after transaction cleanup on every path. Publish waits for registered requests to drain, then performs the existing locked readiness check; queued judging and required TA reviews continue to block it.
+
+**Tech Stack:** Go, Chi, pgx, PostgreSQL-backed API tests.
+
+**Spec:** `docs/superpowers/specs/2026-12-20-faq02-faq03-publish-admission-barrier-design.md`
+
+## Global Constraints
+
+- Preserve strict `received_at < deadline`; the captured server timestamp remains the receipt time.
+- Preserve replay/mismatch checks before late rejection and no-deadline compatibility.
+- Do not use a fixed sleep, redefine receipt as lock acquisition, loosen existing guards, or expose unstable published results.
+- Barrier scope assumes all submit/Publish traffic reaches the same live API process; document that it does not cover replicas or process loss.
+- PostgreSQL integration tests use only a private local cluster. No push, deploy, paid calls, or rehearsal-stack changes.
+
+## Review Focus
+
+1. A blocked on-time submission is visible to the barrier before Publish can finish.
+2. Submit registration is released only after transaction rollback/commit cleanup.
+3. Once the handler drains, an unjudged submission still blocks Publish.
+4. Once judging/review is complete, a subsequent Publish snapshots the counted on-time row.
+5. Matching replay, mismatch, malformed request, DB rollback, and late rejection cannot leak the barrier.
+
+---
+
+### Task 1: PostgreSQL regression for readiness
+
+**Files:**
+- Modify: `backend/internal/api/submission_publish_race_test.go`
+
+- [ ] Replace the previous expected-conflict characterization with a deterministic regression: block `Server.Now` after the submission handler registers, start Publish, and ensure Publish cannot return while the request remains in flight.
+- [ ] Release the request and assert its pre-cutoff row/job commit; the in-flight Publish must not publish that incomplete job.
+- [ ] Complete the job and any required TA review, retry Publish with the current revision, and assert the on-time submission is in `published_results`.
+- [ ] Run the focused PostgreSQL test against current code and confirm RED because Publish commits before the blocked request is admitted.
+- [ ] Commit only the failing regression test before production changes.
+
+### Task 2: Barrier and cleanup
+
+**Files:**
+- Create: `backend/internal/api/admission_barrier.go`
+- Modify: `backend/internal/api/server.go`
+- Modify: `backend/internal/api/submission.go`
+- Test: `backend/internal/api/submission_publish_race_test.go`, `backend/internal/api/submission_deadline_test.go`
+
+**Interfaces:**
+- `admissionBarrier.begin(lab string) func()` increments active requests and returns an idempotent release function.
+- `admissionBarrier.wait(ctx context.Context, lab string) error` waits for active requests to drain using a change channel, not polling/sleep.
+- `Server` owns a zero-value barrier. Submit begins immediately after parsing the lab UUID and before sampling `Server.Now`; its deferred release runs after transaction rollback/commit cleanup.
+- Publish waits before `reviewPopulation`; its existing transaction lock, revision, deadline, judging and TA-review checks remain authoritative.
+
+- [ ] Add barrier unit tests for concurrent begin/release, idempotent release, context cancellation and reuse after drain; commit those RED tests if behavior is not already implemented.
+- [ ] Implement the minimal condition-channel barrier.
+- [ ] Make submit register before clock capture and ensure rollback/commit defers run before barrier release.
+- [ ] Make Publish wait before taking the lab lock and preserve existing deadline and progress checks.
+- [ ] Run focused regression and barrier tests; confirm the in-flight Publish is blocked and then returns pending/stale rather than committing incomplete results.
+- [ ] Commit the barrier implementation.
+
+### Task 3: Retry and failure cleanup
+
+**Files:**
+- Modify: `backend/internal/api/submission_deadline_test.go`
+- Modify: `backend/internal/api/submission_publish_race_test.go`
+
+- [ ] Add PostgreSQL coverage that matching replay and mismatched-key requests after cutoff return their existing results and release the barrier.
+- [ ] Add malformed-request and forced job-insert failure cases; assert rollback and that Publish is not left waiting.
+- [ ] Retain the strict equality/after no-write and no-deadline tests.
+- [ ] Run focused tests and commit.
+
+### Task 4: Contracts, verification, checkpoint
+
+**Files:**
+- Modify: `docs/contract/publication.md`
+- Modify: `docs/PA5/FAQ02-03-SUBMISSION-FREEZE-VERIFICATION.md`
+- Modify: `AI-LOG.md`
+- Modify this plan with completed checkboxes.
+
+- [ ] Document FIFO/readiness behavior and the single-live-API-process assumption; note multi-replica/restart limits.
+- [ ] Run full backend PostgreSQL tests, `go vet`, Go formatting, and `git diff --check`.
+- [ ] Verify exact final SHA and clean worktree; stop only the private test database. No remote operations.
