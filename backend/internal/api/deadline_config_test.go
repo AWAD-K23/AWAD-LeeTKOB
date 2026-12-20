@@ -220,4 +220,21 @@ func TestPublicationDeadlineReadiness(t *testing.T) {
 	}
 }
 
+func TestPublicationDeadlineRecoveryExplainsHistoricalPublication(t *testing.T) {
+	f := newDeadlineFixture(t)
+	f.exec(t, `INSERT INTO lab_publications(lab_id,revision,published_by,active) VALUES($1,1,$2,false)`, f.lab, f.ta)
+	out := f.request("GET", "/labs/"+f.lab+"/publication", "")
+	requireStatus(t, out, 200)
+	var data map[string]any
+	if err := json.Unmarshal(out.Body.Bytes(), &data); err != nil {
+		t.Fatal(err)
+	}
+	if got, ok := data["previouslyPublished"].(bool); !ok || !got {
+		t.Fatalf("historical publication must explain recovery refusal: %v", data)
+	}
+	if got, ok := data["canSetDeadline"].(bool); !ok || got {
+		t.Fatalf("historical publication must not permit recovery: %v", data)
+	}
+}
+
 func timePointer(value time.Time) *time.Time { return &value }
