@@ -3,6 +3,7 @@ package api
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -100,4 +101,87 @@ func (f *deadlineFixture) readProgress(t *testing.T) publicationProgress {
 		t.Fatal(err)
 	}
 	return p
+}
+
+func TestConfigureDeadlineRefusesEverPublished(t *testing.T) {
+	for _, active := range []bool{true, false} {
+		t.Run(fmt.Sprintf("active=%t", active), func(t *testing.T) {
+			f := newDeadlineFixture(t)
+			f.exec(t, `INSERT INTO lab_publications(lab_id,revision,published_by,active) VALUES($1,1,$2,$3)`, f.lab, f.ta, active)
+			out := f.request("POST", "/labs/"+f.lab+"/deadline", `{"deadline":"2030-06-01T12:00:00Z"}`)
+			requireStatus(t, out, 409)
+			if !strings.Contains(out.Body.String(), "/lab-already-published") {
+				t.Fatal(out.Body.String())
+			}
+			var deadline *time.Time
+			var history int
+			var stillActive bool
+			if err := f.db.QueryRow(context.Background(), `SELECT deadline,
+ (SELECT count(*) FROM lab_deadline_history WHERE lab_id=$1),
+ (SELECT active FROM lab_publications WHERE lab_id=$1 AND revision=1) FROM labs WHERE id=$1`, f.lab).Scan(&deadline, &history, &stillActive); err != nil {
+				t.Fatal(err)
+			}
+			if deadline != nil || history != 0 || stillActive != active {
+				t.Fatal("configuration mutated a previously published lab")
+			}
+		})
+	}
+}
+
+func TestConfigureDeadlineConcurrent(t *testing.T) {
+	f := newDeadlineFixture(t)
+	start := make(chan struct{})
+	results := make(chan *httptest.ResponseRecorder, 2)
+	for _, body := range []string{`{"deadline":"2030-01-01T00:00:00Z"}`, `{"deadline":"2040-01-01T00:00:00Z"}`} {
+		go func() {
+			<-start
+			results <- f.request("POST", "/labs/"+f.lab+"/deadline", body)
+		}()
+	}
+	close(start)
+	codes := map[int]int{}
+	for range 2 {
+		codes[(<-results).Code]++
+	}
+	if codes[200] != 1 || codes[409] != 1 {
+		t.Fatalf("exactly one update must win: %v", codes)
+	}
+	var count int
+	var consistent bool
+	if err := f.db.QueryRow(context.Background(), `SELECT count(*),bool_and(h.new_deadline=l.deadline)
+ FROM lab_deadline_history h JOIN labs l ON l.id=h.lab_id WHERE l.id=$1`, f.lab).Scan(&count, &consistent); err != nil || count != 1 || !consistent {
+		t.Fatalf("audit and final deadline disagree: count=%d consistent=%t error=%v", count, consistent, err)
+	}
+}
+
+func TestConfigureDeadlineRacesPublish(t *testing.T) {
+	f := newDeadlineFixture(t)
+	f.server.Now = func() time.Time { return time.Date(2030, 1, 1, 0, 0, 0, 0, time.UTC) }
+	p := f.readProgress(t)
+	start := make(chan struct{})
+	configured := make(chan *httptest.ResponseRecorder, 1)
+	published := make(chan *httptest.ResponseRecorder, 1)
+	go func() {
+		<-start
+		configured <- f.request("POST", "/labs/"+f.lab+"/deadline", `{"deadline":"2029-01-01T00:00:00Z"}`)
+	}()
+	go func() {
+		<-start
+		published <- f.request("POST", "/labs/"+f.lab+"/publish", fmt.Sprintf(`{"reviewRevision":%d}`, p.Revision))
+	}()
+	close(start)
+	requireStatus(t, <-configured, 200)
+	result := <-published
+	if result.Code != 200 && (result.Code != 409 || !strings.Contains(result.Body.String(), "/deadline-required")) {
+		t.Fatalf("non-serializable Publish result: %d %s", result.Code, result.Body)
+	}
+	var audits, publications int
+	if err := f.db.QueryRow(context.Background(), `SELECT
+ (SELECT count(*) FROM lab_deadline_history WHERE lab_id=$1),
+ (SELECT count(*) FROM lab_publications WHERE lab_id=$1)`, f.lab).Scan(&audits, &publications); err != nil {
+		t.Fatal(err)
+	}
+	if audits != 1 || (result.Code == 200 && publications != 1) || (result.Code == 409 && publications != 0) {
+		t.Fatalf("partial/contradictory state: status=%d audits=%d publications=%d", result.Code, audits, publications)
+	}
 }
