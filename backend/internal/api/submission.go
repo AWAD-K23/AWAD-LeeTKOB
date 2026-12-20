@@ -139,6 +139,12 @@ func decodeObject(b []byte) (map[string]json.RawMessage, error) {
 
 func (s *Server) submit(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
+	labID, labIDErr := uuid.Parse(chi.URLParam(r, "labId"))
+	if labIDErr == nil {
+		// Register before sampling receipt time so Publish cannot pass a request
+		// already executing this handler. Registration is not the receipt time.
+		defer s.admissions.begin(labID.String())()
+	}
 	receivedAt := time.Now()
 	if s.Now != nil {
 		receivedAt = s.Now()
@@ -174,8 +180,7 @@ func (s *Server) submit(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	labID, err := uuid.Parse(chi.URLParam(r, "labId"))
-	if err != nil {
+	if labIDErr != nil {
 		fail(w, 404, "not-found", "Lab not found", "The lab was not found.")
 		return
 	}

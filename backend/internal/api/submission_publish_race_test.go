@@ -7,6 +7,8 @@ import (
 	"sync/atomic"
 	"testing"
 	"time"
+
+	"github.com/google/uuid"
 )
 
 func TestPublishWaitsForOnTimeAdmissionAndIncludesSubmission(t *testing.T) {
@@ -75,7 +77,11 @@ func TestPublishWaitsForOnTimeAdmissionAndIncludesSubmission(t *testing.T) {
 	}
 	submission := created.ID
 	f.exec(t, `UPDATE jobs SET status='completed' WHERE submission_id=$1`, submission)
-	f.exec(t, `INSERT INTO judge_results(submission_id,verdict,detail) VALUES($1,'Wrong Answer','test result')`, submission)
+	f.exec(t, `INSERT INTO judge_results(submission_id,verdict,detail) VALUES($1,'Accepted','test result')`, submission)
+	constraint := uuid.NewString()
+	f.exec(t, `INSERT INTO lab_constraints(id,lab_id,description,deduction) VALUES($1,$2,'Review after admission',2)`, constraint, f.lab)
+	f.exec(t, `INSERT INTO constraint_verdicts(submission_id,constraint_id,verdict,source,reason)
+VALUES($1,$2,'violation','model','test evidence')`, submission, constraint)
 
 	status := f.request(http.MethodGet, "/labs/"+f.lab+"/publication", "")
 	if status.Code != http.StatusOK {
@@ -85,8 +91,29 @@ func TestPublishWaitsForOnTimeAdmissionAndIncludesSubmission(t *testing.T) {
 	if err := json.Unmarshal(status.Body.Bytes(), &progress); err != nil {
 		t.Fatal(err)
 	}
+	if progress.Incomplete != 0 || progress.Pending != 1 {
+		t.Fatalf("completed Accepted attempt should wait for its required TA review: %+v", progress)
+	}
+	published = f.request(http.MethodPost, "/labs/"+f.lab+"/publish",
+		`{"reviewRevision":`+jsonNumber(progress.Revision)+`}`)
+	if published.Code != http.StatusConflict {
+		t.Fatalf("Publish passed with a required review pending: %d %s", published.Code, published.Body)
+	}
+	reviewPath := "/labs/" + f.lab + "/submissions/" + submission + "/constraints/" + constraint + "/review"
+	review := f.request(http.MethodPost, reviewPath,
+		`{"decision":"violation","evidence":[{"line":1,"text":"int main() {}"}]}`)
+	if review.Code != http.StatusOK {
+		t.Fatalf("TA review after admitted submission: %d %s", review.Code, review.Body)
+	}
+	status = f.request(http.MethodGet, "/labs/"+f.lab+"/publication", "")
+	if status.Code != http.StatusOK {
+		t.Fatalf("publication status after TA review: %d %s", status.Code, status.Body)
+	}
+	if err := json.Unmarshal(status.Body.Bytes(), &progress); err != nil {
+		t.Fatal(err)
+	}
 	if progress.Incomplete != 0 || progress.Pending != 0 {
-		t.Fatalf("completed Wrong Answer should be eligible without TA findings: %+v", progress)
+		t.Fatalf("completed judging/review should be publishable: %+v", progress)
 	}
 	published = f.request(http.MethodPost, "/labs/"+f.lab+"/publish",
 		`{"reviewRevision":`+jsonNumber(progress.Revision)+`}`)

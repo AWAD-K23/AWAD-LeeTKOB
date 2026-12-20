@@ -9,9 +9,10 @@ import (
 )
 
 type Server struct {
-	DB       *pgxpool.Pool
-	Sessions *scs.SessionManager
-	Origin   string
+	DB         *pgxpool.Pool
+	Sessions   *scs.SessionManager
+	Origin     string
+	admissions admissionBarrier
 	// ReviewRandom is injectable for sampling tests; nil uses crypto/rand.
 	ReviewRandom func(int) (int, error)
 	// Now supplies server time for publication; nil selects the real clock.

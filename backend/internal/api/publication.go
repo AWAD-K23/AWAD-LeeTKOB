@@ -207,6 +207,15 @@ func (s *Server) publish(w http.ResponseWriter, r *http.Request) {
 		fail(w, 400, "invalid-request", "Invalid request", "Provide the review revision.")
 		return
 	}
+	// Drain submission handlers already in flight in this API process before
+	// locking and checking the population. The database progress guards below
+	// still require all resulting judging and TA review work to be complete.
+	if err := s.admissions.wait(r.Context(), lab.String()); err != nil {
+		if r.Context().Err() == nil {
+			internal(w)
+		}
+		return
+	}
 	tx, revision, err := s.reviewPopulation(r.Context(), lab)
 	if err != nil {
 		internal(w)
