@@ -250,6 +250,14 @@ func (s *Server) publish(w http.ResponseWriter, r *http.Request) {
 		internal(w)
 		return
 	}
+	if p.Published {
+		if err = tx.Commit(r.Context()); err != nil {
+			internal(w)
+			return
+		}
+		jsonResponse(w, p)
+		return
+	}
 	if p.Pending > 0 || p.Incomplete > 0 {
 		fail(w, 409, "pending-reviews", "Reviews pending", "Complete judging and all required TA reviews before publishing.")
 		return
