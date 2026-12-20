@@ -1,5 +1,15 @@
 # AI log
 
+## 2026-12-20 - PA5 FAQ-02/03 Publish admission readiness barrier
+
+- **Scope:** Continued locally from `d06a5182443f2b600b226d347a3e0bc4f24e6776` on `pa5/faq12-deadline-20261220`. No push, deployment, paid call, or rehearsal-stack change.
+- **Contract check:** Official FAQ-02 says the latest pre-deadline submission counts irrespective of verdict and the queue is provisional until cutoff. FAQ-03 explicitly uses server receipt rather than judging completion. FAQ-12 requires elapsed deadline and completed TA review; repeat Publish is idempotent and does not alter prior publication. Existing contract also gates incomplete judging.
+- **Test-first:** PostgreSQL regression `0801c98` failed before the fix because Publish returned 200 with an empty snapshot while a pre-cutoff receipt handler was held. Barrier implementation `6f086d4` registers submit handlers before receipt clock sampling and makes Publish wait for registrations to drain before its existing locked guards. The receipt timestamp and `< deadline` decision are unchanged. `ede4ae6` covers concurrent drain, context cancellation, retry, malformed-body and job-insert rollback cleanup.
+- **Stable Publish:** FAQ-12 audit found repeat Publish upserted `published_at`. PostgreSQL regression `a8cc3fe` failed against that behavior; implementation now returns the existing publication unchanged for the same current revision.
+- **Current race coverage:** The in-flight Publish cannot commit while admission is outstanding; after admission it cannot pass an incomplete job or required TA review. After judging and TA review complete, a subsequent Publish includes the on-time submission. Matching post-cutoff retry replays the original 201; mismatch stays 422; a new late key is rejected without changing current published results.
+- **Topology assumption:** The readiness barrier is in-memory per `api.Server`. All submission and Publish traffic for a lab must route to the same live API process. It does not cover horizontal API replicas or process loss during an in-flight request; a shared durable ingress/admission protocol is needed for those topologies. This assumption and limit are in [publication contract](docs/contract/publication.md) and [verification](docs/PA5/FAQ02-03-SUBMISSION-FREEZE-VERIFICATION.md).
+- **Verification:** `go -C backend test ./... -count=1` passed with private PostgreSQL; the focused in-flight Publish regression passed three consecutive runs; `go -C backend vet ./...`, `node scripts/check-go-format.mjs`, and `git diff --check` passed. Appeals remain separate.
+
 ## 2026-12-20 - PA5 FAQ-02/03 submission admission and population
 
 - **Scope:** Local slice on `pa5/faq12-deadline-20261220`. No push, merge, tag, deployment, paid call, or rehearsal-stack change. Appeals remain separate.

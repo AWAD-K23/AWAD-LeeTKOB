@@ -127,4 +127,31 @@ VALUES($1,$2,'violation','model','test evidence')`, submission, constraint)
 	if publishedID != submission {
 		t.Fatalf("subsequent Publish included %s, want admitted on-time submission %s", publishedID, submission)
 	}
+	replay := f.submit("publish-race", `{"source":"int main() {}"}`)
+	if replay.Code != http.StatusCreated || replay.Header().Get("Idempotent-Replayed") != "true" ||
+		replay.Body.String() != submitted.Body.String() {
+		t.Fatalf("post-Publish matching retry changed the admitted result: %d %s", replay.Code, replay.Body)
+	}
+	mismatch := f.submit("publish-race", `{"source":"int main() { return 1; }"}`)
+	if mismatch.Code != http.StatusUnprocessableEntity {
+		t.Fatalf("post-Publish mismatched retry changed behavior: %d %s", mismatch.Code, mismatch.Body)
+	}
+	late := f.submit("new-late-key", `{"source":"int main() { return 2; }"}`)
+	if late.Code != http.StatusConflict {
+		t.Fatalf("new post-cutoff request was not rejected: %d %s", late.Code, late.Body)
+	}
+	var submissions, pendingJobs, currentPublications, results int
+	if err := f.db.QueryRow(t.Context(), `SELECT
+ (SELECT count(*) FROM submissions WHERE lab_id=$1),
+ (SELECT count(*) FROM jobs j JOIN submissions s ON s.id=j.submission_id WHERE s.lab_id=$1 AND j.status <> 'completed'),
+ (SELECT count(*) FROM lab_publications p JOIN labs l ON l.id=p.lab_id
+  WHERE p.lab_id=$1 AND p.active AND p.revision=l.review_revision),
+ (SELECT count(*) FROM published_results WHERE lab_id=$1)`, f.lab).
+		Scan(&submissions, &pendingJobs, &currentPublications, &results); err != nil {
+		t.Fatal(err)
+	}
+	if submissions != 1 || pendingJobs != 0 || currentPublications != 1 || results != 1 {
+		t.Fatalf("retry/late calls changed published state: submissions=%d pendingJobs=%d currentPublications=%d results=%d",
+			submissions, pendingJobs, currentPublications, results)
+	}
 }

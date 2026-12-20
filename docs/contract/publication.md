@@ -58,18 +58,25 @@ Publish snapshots and student result visibility use the latest eligible
 pre-deadline submission per student, ordered by `(created_at DESC, id DESC)`;
 verdict does not affect which eligible attempt counts. Appeals remain separate.
 
-**Known unresolved race:** a request may capture a pre-cutoff receipt and remain
-in flight before it records admission while Publish acquires the lab lock first.
-The deterministic PostgreSQL regression records this exact outcome: Publish
-commits an empty snapshot; the request then returns 201 with its pre-cutoff
-timestamp, inserts a submission/job, and advances `review_revision`. The active
-publication remains stored but is no longer the current visible revision. Thus
-strict receipt-time admission and preventing any post-Publish population
-mutation cannot both be guaranteed by the current lab-row lock alone. This
-slice does not silently reject the pre-cutoff request or mutate published marks
-to resolve that policy conflict. A genuinely post-cutoff new request is
-rejected without rows or revision changes. Product policy for the in-flight
-case remains required before claiming a fully frozen population.
+**Submission/Publish readiness barrier:** each submission handler registers in
+an in-process, per-lab barrier before capturing its trusted receipt timestamp
+and releases the registration only after its transaction commits or rolls back.
+Publish waits for all currently registered handlers to drain, then acquires the
+existing lab-row lock and repeats the revision, deadline, judging and TA-review
+guards. The timestamp sample remains the cutoff receipt instant; neither
+registration nor database lock acquisition defines receipt time. If an on-time
+submission commits while Publish waits, its queued/incomplete job or required
+TA review blocks that Publish. A later Publish after judging and review are
+complete snapshots the eligible row. Replays and failed requests also release
+their registrations; no fixed grace interval is used.
+
+This barrier assumes all submission and Publish requests for a lab are routed
+to the same live `api.Server` process. The current `cmd/server` starts one API
+process. Horizontal API replicas or process loss during a request are not
+covered by this in-memory barrier and require a shared durable ingress protocol;
+do not claim this implementation provides a cross-replica or crash-durable
+admission fence. A genuinely post-cutoff new request remains rejected without
+rows or revision changes.
 
 ## Existing review and result semantics
 

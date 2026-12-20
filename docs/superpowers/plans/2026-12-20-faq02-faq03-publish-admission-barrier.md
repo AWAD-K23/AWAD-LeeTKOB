@@ -33,11 +33,11 @@
 **Files:**
 - Modify: `backend/internal/api/submission_publish_race_test.go`
 
-- [ ] Replace the previous expected-conflict characterization with a deterministic regression: block `Server.Now` after the submission handler registers, start Publish, and ensure Publish cannot return while the request remains in flight.
-- [ ] Release the request and assert its pre-cutoff row/job commit; the in-flight Publish must not publish that incomplete job.
-- [ ] Complete the job and any required TA review, retry Publish with the current revision, and assert the on-time submission is in `published_results`.
-- [ ] Run the focused PostgreSQL test against current code and confirm RED because Publish commits before the blocked request is admitted.
-- [ ] Commit only the failing regression test before production changes.
+- [x] Replace the previous expected-conflict characterization with a deterministic regression: block `Server.Now` after the submission handler registers, start Publish, and ensure Publish cannot return while the request remains in flight.
+- [x] Release the request and assert its pre-cutoff row/job commit; the in-flight Publish must not publish that incomplete job.
+- [x] Complete the job and required TA review, retry Publish with the current revision, and assert the on-time submission is in `published_results`.
+- [x] Run the focused PostgreSQL test against current code and confirm RED because Publish commits before the blocked request is admitted.
+- [x] Commit only the failing regression test before production changes (`0801c98`).
 
 ### Task 2: Barrier and cleanup
 
@@ -53,12 +53,12 @@
 - `Server` owns a zero-value barrier. Submit begins immediately after parsing the lab UUID and before sampling `Server.Now`; its deferred release runs after transaction rollback/commit cleanup.
 - Publish waits before `reviewPopulation`; its existing transaction lock, revision, deadline, judging and TA-review checks remain authoritative.
 
-- [ ] Add barrier unit tests for concurrent begin/release, idempotent release, context cancellation and reuse after drain; commit those RED tests if behavior is not already implemented.
-- [ ] Implement the minimal condition-channel barrier.
-- [ ] Make submit register before clock capture and ensure rollback/commit defers run before barrier release.
-- [ ] Make Publish wait before taking the lab lock and preserve existing deadline and progress checks.
-- [ ] Run focused regression and barrier tests; confirm the in-flight Publish is blocked and then returns pending/stale rather than committing incomplete results.
-- [ ] Commit the barrier implementation.
+- [x] Add barrier unit tests for concurrent begin/release, idempotent release, context cancellation and reuse after drain. The integration regression supplied the pre-fix RED; unit tests characterize the new implementation.
+- [x] Implement the minimal condition-channel barrier.
+- [x] Make submit register before clock capture and ensure rollback/commit defers run before barrier release.
+- [x] Make Publish wait before taking the lab lock and preserve existing deadline and progress checks.
+- [x] Run focused regression and barrier tests; confirm the in-flight Publish is blocked and then returns stale/pending rather than committing incomplete results.
+- [x] Commit the barrier implementation (`6f086d4`).
 
 ### Task 3: Retry and failure cleanup
 
@@ -66,10 +66,10 @@
 - Modify: `backend/internal/api/submission_deadline_test.go`
 - Modify: `backend/internal/api/submission_publish_race_test.go`
 
-- [ ] Add PostgreSQL coverage that matching replay and mismatched-key requests after cutoff return their existing results and release the barrier.
-- [ ] Add malformed-request and forced job-insert failure cases; assert rollback and that Publish is not left waiting.
-- [ ] Retain the strict equality/after no-write and no-deadline tests.
-- [ ] Run focused tests and commit.
+- [x] Add PostgreSQL coverage that matching replay and mismatched-key requests after cutoff return their existing results and release the barrier.
+- [x] Add malformed-request and forced job-insert failure cases; assert rollback and that Publish is not left waiting.
+- [x] Retain the strict equality/after no-write and no-deadline tests.
+- [x] Run focused tests and commit (`ede4ae6`).
 
 ### Task 4: Contracts, verification, checkpoint
 
@@ -79,6 +79,7 @@
 - Modify: `AI-LOG.md`
 - Modify this plan with completed checkboxes.
 
-- [ ] Document FIFO/readiness behavior and the single-live-API-process assumption; note multi-replica/restart limits.
-- [ ] Run full backend PostgreSQL tests, `go vet`, Go formatting, and `git diff --check`.
+- [x] Document readiness behavior and the single-live-API-process assumption; note multi-replica/restart limits.
+- [x] Add same-revision Publish stability regression RED (`a8cc3fe`) and keep its publication timestamp/results unchanged on retry (`6f07535`).
+- [x] Run full backend PostgreSQL tests, `go vet`, Go formatting, and `git diff --check`.
 - [ ] Verify exact final SHA and clean worktree; stop only the private test database. No remote operations.

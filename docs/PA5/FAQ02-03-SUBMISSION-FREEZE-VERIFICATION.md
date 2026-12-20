@@ -2,16 +2,18 @@
 
 **Date:** 2026-12-20  
 **Branch:** `pa5/faq12-deadline-20261220`  
-**Base:** `018faf48975239d24d025b1259a837ea50684f88`
+**FAQ-02/03 base:** `018faf48975239d24d025b1259a837ea50684f88`
+**Barrier follow-up starts at:** `d06a5182443f2b600b226d347a3e0bc4f24e6776`
 
 ## Outcome
 
-Strict server-receipt admission and latest eligible population selection are
-implemented and locally verified with PostgreSQL. **The population freeze is
-not complete:** a deterministic in-flight race exposes a policy conflict
-between accepting every pre-cutoff receipt and preventing post-Publish
-population invalidation. The branch must not be described as fully frozen until
-the product owner chooses policy for this exact ordering.
+Strict server-receipt admission, latest eligible population selection and an
+in-process Publish readiness barrier are implemented and locally verified with
+PostgreSQL. The follow-up closes the previously observed live-process ordering:
+Publish waits for an on-time submission handler to commit/roll back, then the
+existing judging/review completeness guard prevents incomplete publication.
+The guarantee is scoped to one live API process per lab; it is not a
+cross-replica or crash-durable fence.
 
 ## Verified behavior
 
@@ -29,37 +31,42 @@ the product owner chooses policy for this exact ordering.
   result is visible.
 - Genuinely post-cutoff admission after Publish is rejected without changing
   submissions, jobs or the review revision.
+- Publish waits while a pre-cutoff submission handler is held in flight. After
+  admission commits, the first Publish cannot complete while its job is
+  incomplete. After job completion and required TA review, a subsequent Publish
+  includes that submission in `published_results`.
+- Matching replay and mismatch paths drain their barrier registration. Malformed
+  JSON and forced job-insert failure both release the registration; the latter
+  rolls back the submission transaction and permits an empty Publish.
+- Repeating Publish for the same current revision leaves `published_at` and the
+  published snapshot unchanged.
 
-## Unresolved deterministic ordering
+## Previous RED and resolution
 
-`TestPreCutoffReceiptPublishLockPolicyConflict` blocks a request immediately
-after it captures `deadline−1µs`, while it is still before its admission
-transaction. Publication status and Publish then acquire/commit the lab lock
-after the deadline with an empty population. Releasing the pre-cutoff request
-produces:
+The prior `f8a72c0` RED exposed this exact ordering: a request at
+`deadline−1µs` was paused before admission while Publish committed an empty
+snapshot first. That observation motivated `0801c98`, a new failing regression
+that verifies Publish does not return while the on-time handler is in flight.
 
-- submission response: **201 Created** with `createdAt=deadline−1µs`;
-- one submission and one durable job are inserted;
-- `review_revision` advances (the test observes a positive delta);
-- the active publication row remains stored, but its revision no longer equals
-  the current lab revision, so it is not the current visible publication.
-
-Rejecting this request would contradict strict FAQ receipt-time admission;
-accepting it invalidates the publication after Publish. The existing lab-row
-lock cannot preserve both properties when the request has not reached the
-lock before Publish. No ingress reservation, waiting policy, or alternative
-receipt linearization was authorized. The red test that first exposed the
-outcome is preserved in commit `f8a72c0`; the current test is a passing
-characterization of the conflict.
+The fix in `6f086d4` adds a condition-channel barrier around submit handler
+lifecycle and waits before Publish's existing row lock. The receipt remains the
+trusted clock sample, not lock acquisition. The completed regression includes
+required TA review and verifies the later snapshot contains the on-time attempt.
 
 ## Test-first commits
 
+- `86d586f` — barrier design and implementation plan.
 - `6089f0d` — strict cutoff/no-deadline PostgreSQL RED (before admission code).
 - `8ea9034` — replay-after-cutoff and key-mismatch characterization.
 - `c000921` — trusted receipt admission and contract behavior.
 - `6ac9f66` — latest eligible population PostgreSQL RED (before selector fix).
 - `b8d3b3d` — shared selector, review/Publish/student-result regression coverage.
 - `f8a72c0` — pre-cutoff receipt versus Publish race RED and exact conflict.
+- `0801c98` — Publish readiness PostgreSQL RED before the barrier fix.
+- `6f086d4` — per-lab process-local barrier and in-flight Publish regression GREEN.
+- `ede4ae6` — barrier concurrency, replay and failure-cleanup coverage.
+- `a8cc3fe` — repeated Publish stability PostgreSQL RED.
+- `6f07535` — repeated Publish now returns without updating existing results.
 
 Existing publication test data was adjusted to use timestamps before its
 configured 2000 deadline. The prior fixture used `now()` after that deadline,
@@ -74,8 +81,20 @@ It is not the rehearsal Compose database. Set `TEST_DATABASE_URL` to
 `postgres://postgres@127.0.0.1:55433/postgres?sslmode=disable` for integration
 tests. The temporary cluster should be stopped after final checks.
 
+Executed after the readiness-barrier and idempotent-Publish changes:
+
+- `go -C backend test ./... -count=1` — passed (private PostgreSQL configured).
+- `go -C backend test ./internal/api -run '^TestPublishWaitsForOnTimeAdmissionAndIncludesSubmission$' -count=3` — passed all three runs.
+- `go -C backend test -race ./internal/api -count=1` — passed.
+- `go -C backend vet ./...` — passed.
+- `node scripts/check-go-format.mjs` — passed.
+- `git diff --check` — passed after removing report formatting whitespace.
+
 ## Remaining handoff
 
-Resolve the in-flight receipt/Publish policy before claiming the counted
-population is frozen. Appeals remain a separate handoff. No push, merge, tag,
-deployment, paid call, or rehearsal-stack change was made.
+Production must route all submission and Publish requests for a lab to the same
+live API process. Horizontal replicas, rolling requests across multiple API
+processes, and process loss while a request is in flight need a durable/shared
+admission protocol and are not covered here. Appeals remain a separate
+handoff. No push, merge, tag, deployment, paid call, or rehearsal-stack change
+was made.
