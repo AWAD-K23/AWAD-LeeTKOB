@@ -31,27 +31,37 @@ mark fields and appeal/manual-mark requests returned 404. The test-only commit i
 
 A separate database, `pa5_appeals_rehearsal`, and temporary accounts were used;
 no Compose or project database was touched. A student submission with two
-reviewed deductions was seeded locally and published in that test database.
+reviewed deductions was seeded locally and published in that test database. The
+new C2 evidence run used Playwright with separate authenticated student and TA
+browser contexts.
 
 - Before publication, the student's appeal request returned **409**.
 - A different student trying to appeal the submission returned **404**.
-- The student submitted one appeal for each deduction in the browser UI.
-- The assigned TA accepted “Use merge sort” with a reason and rejected “Avoid
-  quadratic complexity” with a reason through the local browser/API session.
+- The student submitted one appeal for each deduction using the actual student
+  form controls.
+- With the student result page open in its own authenticated context, the
+  assigned TA clicked **Accept and remove deduction** for “Use iterative merge
+  sort” and **Reject appeal** for “Keep auxiliary storage linear”, each with a
+  reason.
+- Without reloading the student page, polling showed current mark **7 / 10**
+  (original **5 / 10**) and both TA reasons/statuses.
 - Reopening the rejected appeal returned **409**.
-- A separate TA manual correction from 7 to 8 returned **200**.
-- The student's result endpoint returned **200** with current mark **8**, original
-  mark **5**, original deduction **5**, accepted/rejected statuses and reasons,
-  plus two history entries: appeal **5 → 7** and manual correction **7 → 8**.
-- The student page showed current **8 / 10**, original **5 / 10**, both final
-  statuses and both TA reasons after refetch/reload. The live API evidence confirms
-  the same current/original marks and actor/reason/time history.
-- Browser console had no errors.
+- Student result endpoint returned **200**, with original deduction **5**,
+  current mark **7**, original mark **5**, both final statuses/reasons and one
+  appeal history entry (**5 → 7**), including TA actor and timestamp.
+- Both student and TA pages had no uncaught browser errors.
 
-The decision buttons were visible and reason validation worked, but Chromium's
-click operation failed with `DOM.getNodeForLocation failed`; the decisions were
-therefore submitted through same-origin `fetch` in the browser page. This is an
-API rehearsal, not evidence that the TA decision buttons were clicked.
+Screenshots and machine-readable Playwright assertions are checked in under
+[`evidence/`](evidence/):
+
+- [`FAQ13-14-student-live-result.png`](evidence/FAQ13-14-student-live-result.png)
+- [`FAQ13-14-ta-decisions.png`](evidence/FAQ13-14-ta-decisions.png)
+- [`FAQ13-14-playwright-results.json`](evidence/FAQ13-14-playwright-results.json)
+
+This is a seeded fixture rehearsal: judge result, TA reviews and the publication
+snapshot were inserted into the isolated local database. It is **not** a
+judge-to-Publish workflow rehearsal. No paid semantic/model call was made; this
+is **not** paid semantic verification.
 
 ## Checks
 
