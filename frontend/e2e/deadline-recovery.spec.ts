@@ -103,3 +103,44 @@ test("TA can recover a missing deadline and sees the server Publish gate", async
     page.getByRole("button", { name: "Publish marks" }),
   ).toBeDisabled();
 });
+
+test("TA sees why previously published labs cannot use deadline recovery", async ({
+  page,
+}) => {
+  await page.route("**/api/me", (route) =>
+    route.fulfill({ json: { id: "ta-a", role: "ta" } }),
+  );
+  await page.route("**/api/labs", (route) =>
+    route.fulfill({
+      json: [{ id: "lab-a", classId: "class-a", title: "Merge sort", statement: "Sort." }],
+    }),
+  );
+  await page.route("**/api/labs/lab-a/publication", (route) =>
+    route.fulfill({
+      json: {
+        reviewRevision: 1,
+        required: 0,
+        reviewed: 0,
+        pending: 0,
+        incompleteSubmissions: 0,
+        published: false,
+        deadline: null,
+        deadlineReached: false,
+        canSetDeadline: false,
+        canPublish: false,
+        previouslyPublished: true,
+      },
+    }),
+  );
+  await page.route("**/api/labs/lab-a/review-queue", (route) =>
+    route.fulfill({ json: [] }),
+  );
+  await page.route("**/api/labs/lab-a/earlier-submissions", (route) =>
+    route.fulfill({ json: [] }),
+  );
+
+  await page.goto("/labs/lab-a/review");
+  await expect(
+    page.getByText(/previously published and cannot use one-time deadline recovery/i),
+  ).toBeVisible();
+});
