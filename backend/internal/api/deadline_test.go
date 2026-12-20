@@ -198,3 +198,59 @@ func TestPublishRequiresDeadline(t *testing.T) {
 	}
 	f.requireNoPublication(t)
 }
+
+// Catches a missing/reversed gate, a strict-after bug at equality, and clock drift
+// in the tests. The test commit adds only the clock seam, not its enforcement.
+func TestPublishDeadlineBoundary(t *testing.T) {
+	deadline := time.Date(2030, 6, 1, 12, 0, 0, 123456000, time.UTC)
+	for _, tc := range []struct {
+		name   string
+		now    time.Time
+		status int
+	}{
+		{"before", deadline.Add(-time.Microsecond), 409},
+		{"at", deadline, 200},
+		{"after", deadline.Add(time.Microsecond), 200},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			f := newDeadlineFixture(t)
+			f.exec(t, `UPDATE labs SET deadline=$2 WHERE id=$1`, f.lab, deadline)
+			f.server.Now = func() time.Time { return tc.now }
+			out := f.publish(t)
+			requireStatus(t, out, tc.status)
+			if tc.status == 409 {
+				if !strings.Contains(out.Body.String(), "/deadline-not-reached") {
+					t.Fatal(out.Body.String())
+				}
+				f.requireNoPublication(t)
+			} else {
+				var count int
+				if err := f.db.QueryRow(context.Background(), `SELECT count(*) FROM lab_publications WHERE lab_id=$1 AND active`, f.lab).Scan(&count); err != nil || count != 1 {
+					t.Fatalf("allowed publication not stored: count=%d, error=%v", count, err)
+				}
+			}
+		})
+	}
+}
+
+func TestPublishElapsedDeadlineRetainsReviewGate(t *testing.T) {
+	f := newDeadlineFixture(t)
+	deadline := time.Date(2030, 6, 1, 12, 0, 0, 0, time.UTC)
+	f.exec(t, `UPDATE labs SET deadline=$2 WHERE id=$1`, f.lab, deadline)
+	student, submission, constraint := uuid.NewString(), uuid.NewString(), uuid.NewString()
+	f.exec(t, `INSERT INTO users(id,email,password_hash,role) VALUES($1,$2,'unused','student')`, student, student+"@example.test")
+	f.exec(t, `INSERT INTO submissions(id,lab_id,student_id,source,created_at) VALUES($1,$2,$3,$4,$5)`, submission, f.lab, student, []byte("int main() {}"), deadline.Add(-time.Hour))
+	f.exec(t, `INSERT INTO jobs(id,submission_id,status) VALUES($1,$2,'completed')`, uuid.NewString(), submission)
+	f.exec(t, `INSERT INTO judge_results(submission_id,verdict,detail) VALUES($1,'Accepted','OK')`, submission)
+	f.exec(t, `INSERT INTO lab_constraints(id,lab_id,description,deduction) VALUES($1,$2,'Requirement',3)`, constraint, f.lab)
+	f.exec(t, `INSERT INTO constraint_verdicts(submission_id,constraint_id,verdict,source) VALUES($1,$2,'unsure','model')`, submission, constraint)
+	for _, now := range []time.Time{deadline, deadline.Add(time.Microsecond)} {
+		f.server.Now = func() time.Time { return now }
+		out := f.publish(t)
+		requireStatus(t, out, 409)
+		if !strings.Contains(out.Body.String(), "/pending-reviews") {
+			t.Fatal(out.Body.String())
+		}
+		f.requireNoPublication(t)
+	}
+}

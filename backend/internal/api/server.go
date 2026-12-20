@@ -5,6 +5,7 @@ import (
 	"github.com/go-chi/chi/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"net/http"
+	"time"
 )
 
 type Server struct {
@@ -13,6 +14,8 @@ type Server struct {
 	Origin   string
 	// ReviewRandom is injectable for sampling tests; nil uses crypto/rand.
 	ReviewRandom func(int) (int, error)
+	// Now supplies server time for publication; nil selects the real clock.
+	Now func() time.Time
 }
 
 func (s *Server) Routes() http.Handler {
