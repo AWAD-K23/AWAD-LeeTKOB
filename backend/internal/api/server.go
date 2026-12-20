@@ -22,6 +22,8 @@ type Server struct {
 func (s *Server) Routes() http.Handler {
 	r := chi.NewRouter()
 	r.Get("/me", s.me)
+	r.Get("/observability", s.observabilityPage)
+	r.Get("/observability/labs/{labId}", s.observabilityData)
 	r.Get("/people", s.people)
 	r.Get("/classes/{classId}", s.classDetail)
 	r.Get("/submissions", s.submissionHistory)
@@ -47,7 +49,7 @@ func (s *Server) Routes() http.Handler {
 	r.Post("/labs/{labId}/submissions", s.submit)
 
 	// Load the session before each request and save any changes afterwards.
-	return s.submissionIngress(s.Sessions.LoadAndSave(r))
+	return s.observeHTTP(s.submissionIngress(s.Sessions.LoadAndSave(r)))
 }
 
 func (s *Server) validOrigin(r *http.Request) bool {

@@ -7,6 +7,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"leetkob/backend/internal/telemetry"
 	"os/exec"
 	"strings"
 	"sync"
@@ -73,7 +74,15 @@ func (b *limitedBuffer) Write(p []byte) (int, error) {
 }
 
 // Run creates one isolated container and always attempts to remove it afterward.
-func (r Runner) Run(parent context.Context, source []byte, input, mode string) (Result, error) {
+func (r Runner) Run(parent context.Context, source []byte, input, mode string) (resultOut Result, errOut error) {
+	parent, finish := telemetry.Start(parent, "sandbox", "sandbox."+mode)
+	defer func() {
+		outcome := resultOut.Verdict
+		if errOut != nil {
+			outcome = "error"
+		}
+		finish(outcome)
+	}()
 	image := r.Image
 
 	if image == "" {

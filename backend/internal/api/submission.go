@@ -10,6 +10,7 @@ import (
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
 	"io"
+	"leetkob/backend/internal/telemetry"
 	"mime"
 	"net/http"
 	"regexp"
@@ -207,6 +208,9 @@ func (s *Server) submit(w http.ResponseWriter, r *http.Request) {
 	}
 
 	lab := labID.String()
+	if scope := telemetry.Get(ctx); scope != nil {
+		scope.Lab = lab
+	}
 
 	// Check enrollment before accepting source code. Return "not found" for a
 	// student outside the lab so the response does not reveal the lab exists.
@@ -306,6 +310,13 @@ func (s *Server) submit(w http.ResponseWriter, r *http.Request) {
 		}
 		w.Header().Set("Content-Type", "application/json")
 		w.Header().Set("Idempotent-Replayed", "true")
+		var replay submission
+		if json.Unmarshal(stored, &replay) == nil {
+			if scope := telemetry.Get(ctx); scope != nil {
+				scope.Submission = replay.ID
+				scope.Parent = uuid.NewString()
+			}
+		}
 		w.WriteHeader(201)
 		_, _ = w.Write(stored)
 		return
@@ -340,6 +351,11 @@ func (s *Server) submit(w http.ResponseWriter, r *http.Request) {
 	}
 
 	id := uuid.NewString()
+	if scope := telemetry.Get(ctx); scope != nil {
+		scope.Submission = id
+		scope.Lab = lab
+		scope.Parent = "intake"
+	}
 	out := submission{id, lab, "queued", receivedAt.Format(time.RFC3339Nano)}
 	response, _ := json.Marshal(out)
 	_, err = tx.Exec(ctx, "INSERT INTO submissions (id,lab_id,student_id,source,created_at) VALUES ($1,$2,$3,$4,$5)", id, lab, user, []byte(source), receivedAt)

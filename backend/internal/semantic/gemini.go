@@ -125,12 +125,13 @@ func (g *Gemini) Generate(ctx context.Context, request Request) (result []byte, 
 	// Keep the selected constraints and full sanitized source, and audit exactly
 	// the data sent. The checker retains its internal proposals for comparison.
 	request.ProposedViolations = nil
+	started := time.Now() // Retain monotonic component; UTC is only for serialization.
 	entry := CallLog{
-		Model: SupportedModel, StartedAt: time.Now().UTC(),
+		Model: SupportedModel, StartedAt: started.UTC(),
 		Prompt: request, Outcome: "request_failed",
 	}
 	defer func() {
-		entry.DurationMS = time.Since(entry.StartedAt).Milliseconds()
+		entry.DurationMS = time.Since(started).Milliseconds()
 		if recordErr := g.Record(entry); recordErr != nil {
 			result = nil
 			err = errors.New("model audit could not be saved")
@@ -182,10 +183,15 @@ func (g *Gemini) Generate(ctx context.Context, request Request) (result []byte, 
 		entry.Outcome = "cancelled_before_request"
 		return nil, err
 	}
-	entry.StartedAt = time.Now().UTC()
+	started = time.Now()
+	entry.StartedAt = started.UTC()
 
 	res, err := g.client.Do(req)
 	if err != nil {
+		var timeout interface{ Timeout() bool }
+		if errors.Is(err, context.DeadlineExceeded) || (errors.As(err, &timeout) && timeout.Timeout()) {
+			entry.Outcome = "request_timeout"
+		}
 		// Do not return transport errors that might include request details.
 		return nil, errors.New("model request failed or timed out")
 	}
