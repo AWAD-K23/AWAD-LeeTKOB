@@ -1,12 +1,15 @@
 # PA#5 candidate handoff — local verification, not a submitted release
 
-Candidate product SHA: `a32286d38d579cd25ba97a83f06380f0116fe74f`.
+Original C2/load product SHA: `a32286d38d579cd25ba97a83f06380f0116fe74f`.
+C3 instrumentation candidate: `8064bf173bcd4550d4b33c23dfb8fc635e80e8d2`.
 The working branch is `pa5/faq12-deadline-20261220`.
 
 **Release is not authorized or complete.** No `pa5` tag, tagged CI, public
 candidate deployment, current marking accounts, or qualifying video is claimed.
-The rubric's submission due date is Dec 16; Dec 23 at 22:00 Vietnam time is the
-end of the marking window, not a newly verified extension.
+Current Classroom extension, as supplied by the course participant: submission
+**Dec 23, 2026, 22:00 Vietnam time**, marking availability through **Dec 30, 2026,
+22:00 Vietnam time**. These supersede conflicting dates in the older local PDF;
+the PDF is not evidence against the current Classroom extension.
 
 ## Evidence
 
@@ -80,13 +83,43 @@ Target (not yet a verified production SLO): 95% of submissions receive a final
 judge result within 60 seconds, measured from trusted receipt.
 The local 80-student run **did not meet this target** (observed p95 429.744s),
 even though it met C4's 15-minute completion bound. Do not describe the SLO as green.
-Existing application code does not expose the required complete dashboard,
-distributed trace or deployed firing alert. Local external queue sampling is
-explicitly partial; its `oldest unfinished job >30s` warning is not evidence that
-the 95th-percentile production alert exists.
-Read-only observability access must be supplied in ZIP-only `ACCESS.md` after
-deployment verification. No live provider measurement is inferred from model-off
-runs.
+The C3 candidate adds a TA-authenticated page at `/api/observability`, scoped by
+lab and filterable by submission UUID. Fixed-column spans cross HTTP intake,
+queue, worker, sandbox, rules, model-stage skip/call and result storage.
+See [implementation and timing/privacy boundaries](docs/PA5/C3-IMPLEMENTATION.md).
+
+The page displays request counters/rate/errors, queue depth/oldest age, pure
+judge p50/p95, model calls/latency/errors/timeouts/tokens/cost/unknown usage,
+unsure share and observed worker budget cap/model mode. No source, prompt,
+credentials, tests or raw provider response is exposed. New private provider
+audit rows are metadata-only; historical payload audit is never exported here.
+
+SLO rule: for the selected lab, eligible = completed submissions plus unfinished
+submissions older than 60s. Breach = completed later than 60s or overdue
+unfinished. FIRE above 5% breaches; RESOLVE at <=5%. Derived transitions persist
+in PostgreSQL and repeated polls do not duplicate transitions. The authenticated
+dashboard evaluates every five seconds while open. For continuous local
+evaluation, a trusted process can run:
+
+```sh
+BASE_URL=http://localhost:18089 LAB_ID=<lab> TA_COOKIE=<private-session-cookie> \
+  node scripts/pa5-c3-monitor.mjs
+```
+
+Do not paste the cookie into logs or commit it. The monitor does not log it.
+Production supervision/notification integration and read-only marking access
+must still be supplied in ZIP-only `ACCESS.md` after deployment verification.
+No live provider measurement is inferred from local/model-off runs.
+
+The local C3 rehearsal is complete: an actual queued submission fired the
+alert at 1/1; its late Accepted completion remained FIRING; then 19 sequential
+timely real sandbox results brought the denominator to 20/1 and RESOLVED the
+alert. The candidate recorded 20 Accepted results, zero model-call rows or
+charges, and `model.stage=skipped_disabled`. See the
+[rehearsal ledger and retained evidence](docs/PA5/evidence/c3/README.md),
+including the separate initial TLE failure. This is **local C3 evidence only**:
+no public telemetry, autonomous production alerting or real provider call is
+claimed.
 
 ## Recording and submission
 

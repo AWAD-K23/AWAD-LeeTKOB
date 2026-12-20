@@ -10,7 +10,7 @@ Do not use its 92-point claim for PA#5.
 |---|---:|---|---|
 | C1 Public deployment of pa5 | 10 | [Release gates](docs/PA5/RELEASE-CHECKLIST.md): no `pa5` tag, tagged CI or authorized public candidate deployment | Not finalized |
 | C2 Publishing, appeals, real-time | 20 | [Fresh real worker/review/Publish/appeal flow](docs/PA5/REAL-FLOW-VERIFICATION.md) plus [separate Accept/Reject clicks](docs/PA5/FAQ13-14-APPEALS-VERIFICATION.md); public/model-backed full walkthrough still missing | Not finalized |
-| C3 Logs/metrics/traces | 20 | [Inventory](docs/PA5/OBSERVABILITY-INVENTORY.md): complete distributed trace/dashboard/deployed alert missing | Not finalized |
+| C3 Logs/metrics/traces | 20 | [C3 implementation and actual local rehearsal](docs/PA5/C3-IMPLEMENTATION.md): correlated payload-free sandbox trace; alert fired and resolved at 19/20 timely results; real-provider/public supervision still required | Not finalized |
 | C4 80 simultaneous submissions | 20 | [Live run ledger](load/RESULT.md), model-off/local limitations apply | Not finalized |
 | C5 Incident post-mortem | 20 | [Deliberate worker-hold drill](docs/postmortem/2026-12-20-local-worker-hold-drill.md), actual firing/resolved samples and owned follow-ups | Not finalized |
 | C6 AI log | 10 | [AI-LOG.md](AI-LOG.md): actual changes/rejections; no fresh paid provider cost measurement | Not finalized |

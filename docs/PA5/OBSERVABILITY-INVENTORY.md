@@ -1,5 +1,10 @@
 # PA5 observability inventory — Dec 20, candidate a32286d
 
+**Historical baseline, preserved.** The later C3 candidate `8064bf1` adds
+application instrumentation and a scoped dashboard; see
+[current mapping and verification](C3-IMPLEMENTATION.md). The missing signals
+below describe `a32286d`, not a claim that the new instrumentation is absent.
+
 This is an inventory, not a claim that C3 passes.
 
 | Rubric signal | Existing evidence | Status |

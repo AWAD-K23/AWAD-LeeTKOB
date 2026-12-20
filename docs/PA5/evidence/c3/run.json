@@ -1,0 +1,163 @@
+{
+  "sha": "8064bf173bcd4550d4b33c23dfb8fc635e80e8d2",
+  "startedAt": "2026-12-20T12:44:18.184Z",
+  "events": [
+    {
+      "at": "2026-12-20T12:44:25.282Z",
+      "name": "fresh lab setup; no seeded outcomes",
+      "labId": "4d4a3448-ecbb-4081-8bbd-83936b93c20c"
+    },
+    {
+      "at": "2026-12-20T12:44:28.884Z",
+      "name": "intake queued; consumer deliberately stopped",
+      "submissionId": "2cc03f7e-32ea-4c26-80a2-3f94c72eacfc"
+    },
+    {
+      "at": "2026-12-20T12:45:30.260Z",
+      "name": "95%-within-60s alert actually fired",
+      "slo": {
+        "breached": 1,
+        "eligible": 1,
+        "state": "FIRING",
+        "target": "95% final within 60s",
+        "window": "all submissions in this lab; unfinished eligible after 60s"
+      }
+    },
+    {
+      "at": "2026-12-20T12:45:55.528Z",
+      "name": "real sandbox trace complete; late result still breaches SLO",
+      "submissionId": "2cc03f7e-32ea-4c26-80a2-3f94c72eacfc",
+      "spanCount": 65
+    },
+    {
+      "at": "2026-12-20T12:46:13.148Z",
+      "name": "sequential timely recovery result",
+      "index": 1,
+      "submissionId": "ca731eb7-ba49-49f0-9eaa-9ef256e01d4f"
+    },
+    {
+      "at": "2026-12-20T12:46:30.907Z",
+      "name": "sequential timely recovery result",
+      "index": 2,
+      "submissionId": "0c8ab3e4-df4a-46d0-949c-ed0f517dcd68"
+    },
+    {
+      "at": "2026-12-20T12:46:54.285Z",
+      "name": "sequential timely recovery result",
+      "index": 3,
+      "submissionId": "087f311e-75b7-43be-859c-49fca7e79065"
+    },
+    {
+      "at": "2026-12-20T12:47:14.530Z",
+      "name": "sequential timely recovery result",
+      "index": 4,
+      "submissionId": "cc867ec4-6b93-4cab-a98d-334ba7e60dd9"
+    },
+    {
+      "at": "2026-12-20T12:47:26.997Z",
+      "name": "sequential timely recovery result",
+      "index": 5,
+      "submissionId": "64b801ee-34ec-4f92-a612-f320bfa42ef1"
+    },
+    {
+      "at": "2026-12-20T12:47:47.355Z",
+      "name": "sequential timely recovery result",
+      "index": 6,
+      "submissionId": "06a3b2ef-7968-4a2c-b0bd-75393c6c81bb"
+    },
+    {
+      "at": "2026-12-20T12:48:10.911Z",
+      "name": "sequential timely recovery result",
+      "index": 7,
+      "submissionId": "ce06fb70-c5c6-47a4-bd4c-08ab5f12c84d"
+    },
+    {
+      "at": "2026-12-20T12:48:29.884Z",
+      "name": "sequential timely recovery result",
+      "index": 8,
+      "submissionId": "72acf460-b50c-4179-97fb-5cbe6ff6fb19"
+    },
+    {
+      "at": "2026-12-20T12:48:50.152Z",
+      "name": "sequential timely recovery result",
+      "index": 9,
+      "submissionId": "8f62fe58-f3ac-4b42-9481-bf65a504eff3"
+    },
+    {
+      "at": "2026-12-20T12:49:11.868Z",
+      "name": "sequential timely recovery result",
+      "index": 10,
+      "submissionId": "fd0a21b0-7575-46ff-a44e-969a5da2ddcf"
+    },
+    {
+      "at": "2026-12-20T12:49:33.696Z",
+      "name": "sequential timely recovery result",
+      "index": 11,
+      "submissionId": "52c53336-88cd-4e23-ae96-20f378a2750a"
+    },
+    {
+      "at": "2026-12-20T12:50:04.997Z",
+      "name": "sequential timely recovery result",
+      "index": 12,
+      "submissionId": "ee5c2ae1-f783-4261-ad71-f730ecf57c59"
+    },
+    {
+      "at": "2026-12-20T12:50:36.418Z",
+      "name": "sequential timely recovery result",
+      "index": 13,
+      "submissionId": "81459c47-7a65-4bd3-856c-754347b95433"
+    },
+    {
+      "at": "2026-12-20T12:51:12.474Z",
+      "name": "sequential timely recovery result",
+      "index": 14,
+      "submissionId": "d69a4d4a-7076-4f01-b2d4-d548a2690409"
+    },
+    {
+      "at": "2026-12-20T12:51:39.322Z",
+      "name": "sequential timely recovery result",
+      "index": 15,
+      "submissionId": "b2fe41a6-c87d-4da5-a210-815277ad891f"
+    },
+    {
+      "at": "2026-12-20T12:52:14.055Z",
+      "name": "sequential timely recovery result",
+      "index": 16,
+      "submissionId": "3d79e428-e596-4e52-b82f-181ec2311416"
+    },
+    {
+      "at": "2026-12-20T12:52:32.823Z",
+      "name": "sequential timely recovery result",
+      "index": 17,
+      "submissionId": "6a7c60ed-39c6-4493-bb95-609b07cf9136"
+    },
+    {
+      "at": "2026-12-20T12:52:45.295Z",
+      "name": "sequential timely recovery result",
+      "index": 18,
+      "submissionId": "44b2fded-f86e-4a74-8386-d51214c715fe"
+    },
+    {
+      "at": "2026-12-20T12:52:53.045Z",
+      "name": "sequential timely recovery result",
+      "index": 19,
+      "submissionId": "89ac3e82-31d7-47b7-9d0f-c1e1e960abaa"
+    },
+    {
+      "at": "2026-12-20T12:52:55.341Z",
+      "name": "PASS scoped alert resolved by 19 timely real results; not expiry",
+      "slo": {
+        "breached": 1,
+        "eligible": 20,
+        "state": "RESOLVED",
+        "target": "95% final within 60s",
+        "window": "all submissions in this lab; unfinished eligible after 60s"
+      }
+    },
+    {
+      "at": "2026-12-20T12:52:55.342Z",
+      "name": "PASS C3 local/model-off evidence; real provider unverified"
+    }
+  ],
+  "finishedAt": "2026-12-20T12:52:55.342Z"
+}

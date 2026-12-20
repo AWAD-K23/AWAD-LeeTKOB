@@ -47,9 +47,9 @@ async function api(page, path, body) {
     await login(ta, credentials.ta);
     const lab = await api(ta, `/classes/${cls.body.id}/labs`, {
       title: "C3 trace and alert drill", deadline: new Date(Date.now() + 3600000).toISOString(),
-      statement: "Read two integers and print ascending; do not call std::sort.",
+      statement: "Read two integers and print ascending; do not call printf.",
       tests: [{ input: "9 2\n", expectedOutput: "2 9\n" }],
-      constraints: [{ description: "Do not call `std::sort`", deduction: 3 }, { description: "Use a divide-and-conquer algorithm", deduction: 2 }],
+      constraints: [{ description: "Do not call `printf`", deduction: 3 }, { description: "Use a divide-and-conquer algorithm", deduction: 2 }],
     });
     expect(lab.status).toBe(201);
     const labId = lab.body.id;
@@ -57,7 +57,7 @@ async function api(page, path, body) {
     await login(student, credentials.student);
     await student.goto(`${base}/labs/${labId}`);
     await student.getByRole("textbox", { name: "C++ source", exact: true }).fill(
-      "#include <algorithm>\n#include <iostream>\nint main(){int a[2];std::cin>>a[0]>>a[1];std::sort(a,a+2);std::cout<<a[0]<<' '<<a[1]<<'\\n';}\n"
+      "#include <cstdio>\nint main(){int a,b;if(std::scanf(\"%d %d\",&a,&b)!=2)return 1;if(a>b){int t=a;a=b;b=t;}std::printf(\"%d %d\\n\",a,b);}\n"
     );
     await student.getByRole("button", { name: "Submit", exact: true }).click();
     const link = student.getByRole("link", { name: "View submission", exact: true });

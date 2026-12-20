@@ -1,5 +1,47 @@
 # AI log
 
+## 2026-12-20 — PA5 C3 instrumentation and local alert recovery
+
+- **Scope / source:** GPT-6 Luna Fast in OpenCode; isolated branch
+  `pa5/faq12-deadline-20261220`. Starting handoff `2aeac8b`; regression RED
+  checkpoints `8e10b60` and `d2cb7aa`; runtime instrumentation
+  `8064bf173bcd4550d4b33c23dfb8fc635e80e8d2`; SLO boundary tests `e56c363`.
+  No push, merge, tag, public deployment, paid provider call or submission.
+  The dirty main `docs/PA3/MEMBER3-HANDOFF.md` was left unchanged.
+- **Changed:** Added fixed-column durable payload-free spans and JSON logs across
+  intake, queue, worker, sandbox, rules, model-stage/call and stored result; TA-
+  scoped dashboard/JSON access; monotonic in-process durations; and persisted
+  cumulative per-lab 95%-within-60s alert transitions. Cross-process queue wait
+  and receipt-to-result SLO are explicitly wall-clock/database measures.
+- **Local rehearsal:** Exact API product source `8064bf1` ran in the reused
+  isolated WSL stack. A fresh submission caused the SLO to FIRE at 1/1; after
+  the restricted real worker returned Accepted late, it remained FIRING. Nineteen
+  sequential timely real sandbox results then produced 20 results with one
+  breach (95% timely) and the persisted alert RESOLVED. Database reconciliation:
+  20 submissions/results, all Accepted, zero model-call rows/charges; model off,
+  queue drained. Evidence: [C3 bundle](docs/PA5/evidence/c3/README.md).
+- **First failure / rejected workaround:** The first separate lab's two-header
+  C++ smoke returned a genuine 23.6s sandbox wall-limit TLE amid measured WSL
+  host load above 50 on 8 CPUs. It remains retained with its actual firing/partial
+  trace; contention is only a plausible contributor. The retry used `<cstdio>`
+  and a two-integer fixture with a genuine `printf` hard rule to reduce compiler
+  work. No sandbox limits or verdicts were relaxed, and the failed result was not
+  rewritten as success.
+- **Privacy / security / cost:** 41 inspected sandbox create events matched the
+  existing image policy: uid 65534, network none, 256 MiB, PID 32, read-only
+  root, all capabilities dropped, no bind mounts, non-privileged and no model
+  key. Local C3 ledger shows zero calls and zero charged microUSD; real-provider
+  behavior, request IDs, usage and cost remain NOT VERIFIED. Public telemetry,
+  autonomous monitor supervision/notifications and marking credentials remain
+  release blockers.
+- **Verification / cleanup:** Full Go/PostgreSQL suite, vet, Go formatting,
+  focused race regressions and frontend lint/format/types/build passed on the
+  implementation candidate; Node harness/monitor syntax, docs links, credential
+  scan and `git diff --check` were rechecked after the live run. Frontend retained
+  two existing Fast Refresh warnings and bundle-size warning. Stopped only the
+  recorded C3 recovery worker; left reused API/web/PostgreSQL and unrelated
+  services intact.
+
 ## 2026-12-20 — PA5 real worker flow, load/telemetry preparation, release gates
 
 - **Tool / scope:** GPT-6.1 Sol in OpenCode; local Windows Playwright and Ubuntu-24.04/WSL Docker. Product tested at `a32286d38d579cd25ba97a83f06380f0116fe74f`; evidence harness checkpoint `0453b49`, successful C2 evidence `b2228c4`. Existing isolated Compose project/database reused; dirty main and unrelated services preserved. No push, merge, tag, public deploy, submission or paid call.
