@@ -68,6 +68,23 @@ func (c Checker) confirmViolations(ctx context.Context, timeout time.Duration, r
 	for _, finding := range confirmed {
 		i := positions[finding.ConstraintID]
 		if finding.Verdict == "violation" {
+			// Both passes independently validated these citations against the
+			// sanitized source. Keep primary proof when confirmation selects
+			// another valid line; never merge evidence across disagreement.
+			evidence := append([]hardrules.Evidence{}, findings[i].Evidence...)
+			for _, point := range finding.Evidence {
+				duplicate := false
+				for _, previous := range evidence {
+					if previous == point {
+						duplicate = true
+						break
+					}
+				}
+				if !duplicate {
+					evidence = append(evidence, point)
+				}
+			}
+			finding.Evidence = evidence
 			findings[i] = finding
 			continue
 		}
