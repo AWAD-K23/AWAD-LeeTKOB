@@ -58,7 +58,8 @@ on GitHub; its head is integrated only in the local candidate below.
   overwrite or bypass existing branch protection.
 - [ ] Final exact release SHA, all required CI checks, then authorized `pa5` tag
   and **green CI for that tag**, not only a branch.
-- [ ] Authorized public HTTPS deployment serves that exact SHA and displays it.
+- [ ] Authorized public HTTPS deployment serves that exact SHA and displays it
+  via `GET /api/version` and the page footer.
 - [ ] Fresh marking admin, assigned TA, two students; verify each role and
   cross-account restrictions. Store credentials only in ZIP-only `ACCESS.md`.
 - [ ] Public read-only telemetry access, deployed dashboard/trace/alert and

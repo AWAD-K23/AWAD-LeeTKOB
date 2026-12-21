@@ -9,10 +9,11 @@ import (
 )
 
 type Server struct {
-	DB         *pgxpool.Pool
-	Sessions   *scs.SessionManager
-	Origin     string
-	admissions admissionBarrier
+	DB          *pgxpool.Pool
+	Sessions    *scs.SessionManager
+	Origin      string
+	BuildCommit string
+	admissions  admissionBarrier
 	// ReviewRandom is injectable for sampling tests; nil uses crypto/rand.
 	ReviewRandom func(int) (int, error)
 	// Now supplies server time for publication; nil selects the real clock.
@@ -21,6 +22,7 @@ type Server struct {
 
 func (s *Server) Routes() http.Handler {
 	r := chi.NewRouter()
+	r.Get("/version", s.version)
 	r.Get("/me", s.me)
 	r.Get("/observability", s.observabilityPage)
 	r.Get("/observability/labs/{labId}", s.observabilityData)

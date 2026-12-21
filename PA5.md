@@ -62,8 +62,10 @@ restore plan; database restore is destructive and was not rehearsed here. Check
 `/api/me`, all marking roles and a fresh sandboxed submission after startup. Do
 not run migration downs against live marks.
 
-Missing release-version endpoint/footer is a known C1 gap; container provenance
-is local evidence, not a public SHA display.
+Version endpoint: `GET /api/version` returns `{"commit":"<sha>"}` (unauthenticated,
+`Cache-Control: no-store`), and the web shell footer displays the same commit
+hash. `deploy/vm-bootstrap.sh` exports `APP_COMMIT="$COMMIT"` into the API and
+web builds so the deployed containers report the exact checked-out `pa5` commit.
 
 ## Load command
 

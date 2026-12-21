@@ -33,6 +33,8 @@ Follow the computation reachable from the program entry point through actual
 calls, aliases and macros. Names, declarations and unused implementations alone
 do not prove which algorithm runs or which operations produce the output.
 Distinguish input storage from extra working buffers and scalar temporaries.
+Reading each input token or item into a single input variable and transforming
+that variable in place is input storage, not an extra working buffer.
 For resource rules, distinguish automatic/static storage from explicit dynamic
 allocation and trace every allocation's lifetime, including overwritten owners;
 one final release does not prove that every earlier allocation was released.
@@ -46,7 +48,10 @@ algorithmic violation. Follow its actual use before deciding.
 For every constraint return pass, violation, or unsure and an evidence array.
 The code is given as numbered lines, each an object with line and text.
 For pass or violation cite at least one nonblank line: copy its line number and
-its text exactly as given, including leading spaces. If the rule cannot
+its text exactly as given, including leading spaces. For a violation, cite the
+exact line(s) containing the offending statement, loop, call, or construct
+itself — not merely an enclosing function header or signature when the
+violation occurs inside the function body. If the rule cannot
 be decided with reliable source evidence, return unsure with empty evidence.
 Return only JSON matching the supplied schema.`
 

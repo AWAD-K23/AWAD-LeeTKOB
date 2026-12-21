@@ -1,5 +1,23 @@
 # AI log
 
+## 2026-12-21 — PA5 version endpoint, footer, and semantic evidence-line fix
+
+- **Version endpoint & footer:** Added unauthenticated `GET /api/version`
+  (`backend/internal/api/version.go`, `version_test.go`) returning
+  `{"commit": ...}`, wired `buildCommit` / `APP_COMMIT` / `VITE_APP_COMMIT`
+  through `deploy/Dockerfile.api`, `deploy/Dockerfile.web`, `compose.pa3.yaml`,
+  and `deploy/vm-bootstrap.sh`, and rendered the commit hash in the web shell
+  footer (`frontend/src/components/layout.tsx`).
+- **Semantic evidence-line precision:** CI run `50656760861` (`live-eval` on
+  `eval/extra`) failed recall at 88.9% (8/9) because one flagged violation cited
+  only the enclosing function header rather than the offending statement inside
+  the body. Updated `systemInstruction` in `backend/internal/semantic/gemini.go`
+  with a general rule requiring citations of the offending statement/construct
+  line itself, and added a unit assertion in `gemini_test.go`.
+- **Verification / boundaries:** Local Go format, `go vet`, Go unit tests, and
+  `npm run check --prefix frontend` passed; live `live-eval` CI, `pa5` tagging,
+  public deployment, and live model cost measurement await push/authorization.
+
 ## 2026-12-20 — PA5 isolated integration candidate
 
 - **Base / history:** Started `pa5/integrated-rc-20261220` at verified remote main `0ac368eff00e2fb3d974d1b22446e249277891f6`. Created a distinct local merge for PR #29 head `cc09ea5649d955b5dbf209c4ecd8a9bd7d6c000c`, then a distinct merge for preserved C3 handoff `64fee5924d58f2b496784eb0bc35756fef83e7c9`. Original branches and dirty `main` were not changed. PR #29 remains open remotely; this is local integration only.
