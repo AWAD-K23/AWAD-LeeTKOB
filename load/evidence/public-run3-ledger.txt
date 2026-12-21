@@ -1,0 +1,64 @@
+# Run 3 server ledger, read-only, lab 2c176eea-42ce-4c1f-afec-e8a078dec4ff, commit 8bc0a9e (tag pa5)
+BEGIN READ ONLY;
+\set lab '2c176eea-42ce-4c1f-afec-e8a078dec4ff'
+SELECT count(*) submissions, count(DISTINCT student_id) students, min(created_at) first_receipt, max(created_at) last_receipt, max(created_at)-min(created_at) receipt_spread FROM submissions WHERE lab_id=:'lab';
+SELECT j.status, count(*) jobs FROM jobs j JOIN submissions s ON s.id=j.submission_id WHERE s.lab_id=:'lab' GROUP BY 1;
+SELECT count(*) model_calls, count(DISTINCT submission_id) submissions_reaching_model, sum(charged_micro_usd) charged_micro_usd FROM model_calls WHERE lab_id=:'lab';
+SELECT status, count(*) FROM model_calls WHERE lab_id=:'lab' GROUP BY 1;
+SELECT min(r.judged_at) first_result, max(r.judged_at) last_result, max(r.judged_at)-min(s.created_at) drain FROM judge_results r JOIN submissions s ON s.id=r.submission_id WHERE s.lab_id=:'lab';
+SELECT v.verdict, c.description LIKE 'Do not use%' hard_rule, count(*) FROM constraint_verdicts v JOIN submissions s ON s.id=v.submission_id JOIN lab_constraints c ON c.id=v.constraint_id WHERE s.lab_id=:'lab' GROUP BY 1,2 ORDER BY 2,1;
+SELECT v.verdict, left(v.reason,140) reason, count(*) FROM constraint_verdicts v JOIN submissions s ON s.id=v.submission_id JOIN lab_constraints c ON c.id=v.constraint_id WHERE s.lab_id=:'lab' AND c.description NOT LIKE 'Do not use%' GROUP BY 1,2 ORDER BY 3 DESC LIMIT 12;
+SELECT n calls_per_submission, count(*) submissions FROM (SELECT submission_id, count(*) n FROM model_calls WHERE lab_id=:'lab' GROUP BY 1) x GROUP BY 1 ORDER BY 1;
+SELECT id, observed_at, state, eligible, breached FROM telemetry_alerts WHERE lab_id='2c176eea-42ce-4c1f-afec-e8a078dec4ff' ORDER BY id;
+ROLLBACK;
+
+BEGIN
+ submissions | students |       first_receipt       |         last_receipt          | receipt_spread  
+-------------+----------+---------------------------+-------------------------------+-----------------
+          80 |       80 | 2026-12-21 16:41:02.31+00 | 2026-12-21 16:41:02.999881+00 | 00:00:00.689881
+(1 row)
+
+  status   | jobs 
+-----------+------
+ completed |   80
+(1 row)
+
+ model_calls | submissions_reaching_model | charged_micro_usd 
+-------------+----------------------------+-------------------
+         160 |                         80 |             67805
+(1 row)
+
+  status  | count 
+----------+-------
+ recorded |   160
+(1 row)
+
+         first_result          |          last_result          |      drain      
+-------------------------------+-------------------------------+-----------------
+ 2026-12-21 16:41:12.541234+00 | 2026-12-21 16:47:42.623611+00 | 00:06:40.313611
+(1 row)
+
+  verdict  | hard_rule | count 
+-----------+-----------+-------
+ violation | f         |    80
+ violation | t         |    80
+(2 rows)
+
+  verdict  | reason | count 
+-----------+--------+-------
+ violation |        |    80
+(1 row)
+
+ calls_per_submission | submissions 
+----------------------+-------------
+                    2 |          80
+(1 row)
+
+ id |          observed_at          | state  | eligible | breached 
+----+-------------------------------+--------+----------+----------
+  3 | 2026-12-21 16:42:07.262743+00 | FIRING |       80 |       68
+(1 row)
+
+ROLLBACK
+# slo.alert log line (docker compose logs api):
+{"level":"warn","time":"2026-12-21T16:42:07.27912287Z","service":"slo","stage":"slo.alert","outcome":"FIRING","labId":"2c176eea-42ce-4c1f-afec-e8a078dec4ff","eligible":80,"breached":68,"rule":"95% of submissions final within 60 seconds"}

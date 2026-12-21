@@ -1,5 +1,13 @@
 # AI log
 
+## 2026-12-21 — PA5 final tag, redeploy and load run 3 on `pa5` (Phạm Bảo Huy)
+Tool: Claude Code (Claude Opus 5.5)
+Asked for: move the `pa5` tag to the final merge, help redeploy it, then run the load test again on the tagged deployment.
+Kept: the tag moved from `abefb73` to `8bc0a9e` (PR #33 + #34 merged) after checking both PRs were in `main`; a read-only pre-check of the VM; the deploy script `deploy-pa5.sh` (checks the tag is `8bc0a9e`, then bootstrap with `WORKERS=2`, then verifies). After the deploy the assistant checked the live logs view (15 lines for one submission; 400 for a bad id; 401 anonymous) and ran load run 3 on `8bc0a9e`: 80/80, 0 5xx, 0 duplicates, drained in 6 min 40.3 s, 160 model calls, US$0.0678; the alert was stored at 16:42:07.263 UTC and logged as `slo.alert` at 16:42:07.279 (`load/evidence/public-run3-ledger.txt`).
+Changed: None.
+Rejected: the assistant's first deploy script, run over `ssh … 'bash -s' < script`: `docker compose exec` in the backup step read the rest of the script from stdin, so only the backup ran. Caught by the output stopping after "== 1. backup" and a read-only check that the VM was still on `14bef71`; the script was then copied to the VM and run as a file, with `exec </dev/null`. Also its first ledger query for run 3 lost the `\set lab` line (psql syntax errors), fixed and rerun. Two CI flakes were rerun once each, not hidden: `live-eval` (8/9 on `eval/extra`) on PR #33 and `sandbox` (TLE instead of MLE) on the tag run.
+By hand: merged PR #33 and PR #34; asked the assistant to move the tag; ran the deploy script on the VM myself (the course rules leave deploys to the student), after taking the database backup.
+
 ## 2026-12-21 — PA5 logs by submission id, 30 s SLO alert timer, appeal fix and public walkthrough rehearsal (Phạm Bảo Huy)
 Tool: Claude Code (Claude Opus 5.5)
 Asked for: close the criterion 3 gaps (graders cannot read log lines; the alert only fires while the dashboard is open), fix the dashboard header, and rehearse the criterion 2 walkthrough on the public site.

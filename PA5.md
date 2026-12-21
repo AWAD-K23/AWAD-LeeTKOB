@@ -7,7 +7,7 @@ Due Wed 23 Dec 2026, 22:00 ICT; marking window 24–30 Dec 2026, 22:00 ICT.
 |---|---|
 | Public URL | https://leetkob-awad-k23.japaneast.cloudapp.azure.com |
 | Version endpoint | https://leetkob-awad-k23.japaneast.cloudapp.azure.com/api/version → `{"commit":"<short sha>"}`; the page footer shows the same hash |
-| Tagged commit | `pa5` → `<fill in: final commit after the retag>` |
+| Tagged commit | `pa5` → `8bc0a9e` (tag CI run 50846767625 green; deployed 21 Dec, workers restarted 16:39:25 UTC per `journalctl`) |
 | Accounts | in `ACCESS.md` (zip only, never committed) |
 | Observability | https://leetkob-awad-k23.japaneast.cloudapp.azure.com/api/observability (TA account from `ACCESS.md`) |
 | Load test | [`load/RESULT.md`](load/RESULT.md) |
@@ -129,7 +129,11 @@ line (`level` `warn` when FIRING). There is no email or chat notification.
 
 **It fired on the public deployment** during both 80-student runs on 21 Dec: 10:20:22 UTC
 (lab `e8522a8f…`, one worker) and 10:57:21 UTC (lab `70582d58…`, two workers). Those two fired
-on dashboard refreshes, before the 30-second timer existed. Screenshots:
+on dashboard refreshes, before the 30-second timer existed. On the tagged deployment it fired
+again during load run 3: stored at 16:42:07.263 UTC and logged by the API as
+`{"level":"warn",…,"service":"slo","stage":"slo.alert","outcome":"FIRING",…}` at 16:42:07.279
+([ledger and log line](load/evidence/public-run3-ledger.txt),
+[screenshot](load/evidence/public-run3-dashboard-2.jpg)). Screenshots:
 `load/evidence/public-run-dashboard-2.jpg`, `load/evidence/public-run2-dashboard-2.jpg`. With 80
 submissions arriving at once, the SLO is not met: run 2's p95 was 381 s (see `load/RESULT.md`).
 
@@ -150,10 +154,11 @@ docker run --rm \
 `{email,password}` load-test accounts, both from `ACCESS.md`; set them in the shell, never in a
 file in the repo. Optional: `CLASS_ID`, `LAB_ID` (reuse a lab).
 
-Result on the public deployment, 21 Dec, two workers: 80/80 accepted and judged, 0 5xx,
-0 duplicates, p50/p95 201 s / 381 s, queue drained in 6 min 40 s, 80 submissions reached the
-model, US$0.0747. First saturated: our own 5 s model-request pacing per worker. Details, the
-earlier one-worker run and the commits made because of it: [`load/RESULT.md`](load/RESULT.md).
+Result on the tagged deployment (`pa5` = `8bc0a9e`), 21 Dec, two workers, model on: 80/80
+accepted and judged, 0 5xx, 0 duplicates, p50/p95 202 s / 382 s, queue drained in 6 min 40 s,
+80 submissions reached the model, US$0.0678. First saturated: our own 5 s model-request pacing
+per worker. Details, the earlier runs and the commits made because of them:
+[`load/RESULT.md`](load/RESULT.md).
 
 ## 5. Post-mortem
 
@@ -166,5 +171,5 @@ The team's earlier deliberately injected local drill is kept as history:
 ## 6. AI-LOG
 
 [`AI-LOG.md`](AI-LOG.md): entries dated 20–21 Dec. Production model `gemini-3.5-flash-lite`;
-measured cost of one 80-submission lab: US$0.0747 (US$0.00093 per submission), read from the
-model-call ledger (`load/evidence/public-run2-ledger.txt`).
+measured cost of one 80-submission lab: US$0.0678 on the tagged deployment (US$0.00085 per
+submission), read from the model-call ledger (`load/evidence/public-run3-ledger.txt`).

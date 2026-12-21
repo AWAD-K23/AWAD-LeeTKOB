@@ -1,5 +1,52 @@
 # PA5 load results
 
+## Public run 3 — 21 Dec 2026, on the submitted tag `pa5` (headline result)
+
+| | |
+|---|---|
+| When (server clock, UTC) | 80 receipts 16:41:02.310–16:41:03.000; last judge result 16:47:42.624 |
+| When (Vietnam time) | 23:41:02 to 23:47:43 ICT |
+| URL | https://leetkob-awad-k23.japaneast.cloudapp.azure.com |
+| Commit | **`8bc0a9e` = tag `pa5`** (served by `GET /api/version`; tag CI run 50846767625 green) |
+| Lab | `2c176eea-42ce-4c1f-afec-e8a078dec4ff`, created by the script as `pa5-load-ta` |
+| Workers | 2 (`leetkob-worker@1`, `@2`) |
+| Model | `gemini-3.5-flash-lite`, on; lab cap US$2 |
+| Sandbox | unchanged (not relaxed for the test) |
+
+Command: as in [`PA5.md` §4](../PA5.md), image built from `load/` at `8bc0a9e`, no mounts.
+
+### Script output ([full JSON](evidence/public-run3-80.json)), checked against the server ledger ([read-only SQL and output](evidence/public-run3-ledger.txt))
+
+| Measurement | Result |
+|---|---:|
+| Distinct students / submissions sent | 80 / 80 |
+| Spread of the 80 sends (client) / of the 80 receipts (server) | 14 ms / 690 ms |
+| Accepted (HTTP 201), first attempt | 80 (no 429, no retry) |
+| Failed / HTTP 5xx / created twice | 0 / 0 / 0 (80 submissions, 80 jobs, all `completed`) |
+| Reached a final judge result | 80 / 80 |
+| Submit → judge result, p50 / p95 (client, includes polling) | 202.1 s / 381.7 s |
+| Queue drained (first receipt → last result, server) | **6 min 40.3 s** |
+| Submissions that reached the model | 80 (script, read from the server; ledger agrees) |
+| Model calls / errors / timeouts | 160 / 0 / 0 (2 per submission) |
+| Model cost, measured from usage | **US$0.0678** (122,080 input + 12,445 output tokens) |
+| Model constraint / hard rule | 80 `violation` / 80 `violation`; 0 `unsure` |
+| VM during the run ([samples every 5 s](evidence/public-run3-vm-samples.txt)) | CPU average 27%, peak 72%; memory peak 1,587 of 3,893 MiB |
+| SLO (95% within 60 s) | **FIRING** at 16:42:07.263 UTC (68 of 80), 5 s after the first submissions passed 60 s |
+
+**Alert and log line match:** the stored transition (`telemetry_alerts` id 3, 16:42:07.263) and
+the API's `slo.alert` log line (`"level":"warn"`, 16:42:07.279) are both in the
+[ledger file](evidence/public-run3-ledger.txt). The dashboard was open during the run, so this
+transition may have come from a page refresh rather than the 30 s timer; either path stores and
+logs it the same way.
+
+**Dashboard during the run:** [metrics, queue depth 58, SLO FIRING](evidence/public-run3-dashboard-1.jpg)
+and [alert history and spans](evidence/public-run3-dashboard-2.jpg). The browser's "Observed"
+time is this PC's clock, 1 min 45 s fast.
+
+**What saturated first** is unchanged from run 2 (same code path): the 5 s model pacing per
+worker; CPU and memory had room. Run 3 repeats run 2 within a second of drain time on the exact
+commit the graders run, so we expect their run to land close to it.
+
 ## Public run 1 — 21 Dec 2026, one worker, model on
 
 | | |
