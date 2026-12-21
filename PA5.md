@@ -11,7 +11,7 @@ Due Wed 23 Dec 2026, 22:00 ICT; marking window 24–30 Dec 2026, 22:00 ICT.
 | Accounts | in `ACCESS.md` (zip only, never committed) |
 | Observability | https://leetkob-awad-k23.japaneast.cloudapp.azure.com/api/observability (TA account from `ACCESS.md`) |
 | Load test | [`load/RESULT.md`](load/RESULT.md) |
-| Post-mortem | [`docs/postmortem/2026-12-20-local-worker-hold-drill.md`](docs/postmortem/2026-12-20-local-worker-hold-drill.md) |
+| Post-mortem | [`docs/postmortem/2026-12-21-public-queue-saturation.md`](docs/postmortem/2026-12-21-public-queue-saturation.md) |
 | Walkthrough recording | `<fill in: unlisted video link, recorded after the pa5 tag>` |
 
 ## 1. Deployment
@@ -145,9 +145,11 @@ earlier one-worker run and the commits made because of it: [`load/RESULT.md`](lo
 
 ## 5. Post-mortem
 
-[`docs/postmortem/2026-12-20-local-worker-hold-drill.md`](docs/postmortem/2026-12-20-local-worker-hold-drill.md)
-— a deliberately injected local drill, labelled as such in its first line.
-`<fill in if the team rewrites it as the 21 Dec public queue saturation instead>`
+[`docs/postmortem/2026-12-21-public-queue-saturation.md`](docs/postmortem/2026-12-21-public-queue-saturation.md)
+— a real event on the public deployment: during the first 80-student run the single worker
+drained the queue in 11 min 39 s and the SLO alert fired; fixed by PR #32 and checked by run 2.
+The team's earlier deliberately injected local drill is kept as history:
+[`docs/postmortem/2026-12-20-local-worker-hold-drill.md`](docs/postmortem/2026-12-20-local-worker-hold-drill.md).
 
 ## 6. AI-LOG
 
