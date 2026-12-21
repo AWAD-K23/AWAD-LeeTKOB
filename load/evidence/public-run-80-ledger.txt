@@ -1,0 +1,63 @@
+BEGIN READ ONLY;
+\set lab 'e8522a8f-76dd-4386-8b0c-40496e3ce054'
+SELECT count(*) submissions, count(DISTINCT student_id) students, min(created_at) first_receipt, max(created_at) last_receipt, max(created_at)-min(created_at) receipt_spread FROM submissions WHERE lab_id=:'lab';
+SELECT j.status, count(*) jobs FROM jobs j JOIN submissions s ON s.id=j.submission_id WHERE s.lab_id=:'lab' GROUP BY 1;
+SELECT count(*) model_calls, count(DISTINCT submission_id) submissions_reaching_model, sum(charged_micro_usd) charged_micro_usd FROM model_calls WHERE lab_id=:'lab';
+SELECT status, count(*) FROM model_calls WHERE lab_id=:'lab' GROUP BY 1;
+SELECT min(r.judged_at) first_result, max(r.judged_at) last_result, max(r.judged_at)-min(s.created_at) drain FROM judge_results r JOIN submissions s ON s.id=r.submission_id WHERE s.lab_id=:'lab';
+SELECT v.verdict, c.description LIKE 'Do not use%' hard_rule, count(*) FROM constraint_verdicts v JOIN submissions s ON s.id=v.submission_id JOIN lab_constraints c ON c.id=v.constraint_id WHERE s.lab_id=:'lab' GROUP BY 1,2 ORDER BY 2,1;
+ROLLBACK;
+-- output (run read-only on the VM, 2026-12-21 ~10:35 UTC)
+BEGIN
+ submissions | students |         first_receipt         |         last_receipt          | receipt_spread  
+-------------+----------+-------------------------------+-------------------------------+-----------------
+          80 |       80 | 2026-12-21 10:17:04.868022+00 | 2026-12-21 10:17:05.520059+00 | 00:00:00.652037
+(1 row)
+
+  status   | jobs 
+-----------+------
+ completed |   80
+(1 row)
+
+ model_calls | submissions_reaching_model | charged_micro_usd 
+-------------+----------------------------+-------------------
+         140 |                         80 |             70393
+(1 row)
+
+  status  | count 
+----------+-------
+ recorded |   140
+(1 row)
+
+         first_result          |          last_result          |      drain      
+-------------------------------+-------------------------------+-----------------
+ 2026-12-21 10:17:08.625959+00 | 2026-12-21 10:28:43.784451+00 | 00:11:38.916429
+(1 row)
+
+  verdict  | hard_rule | count 
+-----------+-----------+-------
+ unsure    | f         |    37
+ violation | f         |    43
+ violation | t         |    80
+(3 rows)
+
+ROLLBACK
+BEGIN READ ONLY;
+\set lab 'e8522a8f-76dd-4386-8b0c-40496e3ce054'
+SELECT v.verdict, left(v.reason,140) reason, count(*) FROM constraint_verdicts v JOIN submissions s ON s.id=v.submission_id JOIN lab_constraints c ON c.id=v.constraint_id WHERE s.lab_id=:'lab' AND c.description NOT LIKE 'Do not use%' GROUP BY 1,2 ORDER BY 3 DESC LIMIT 12;
+SELECT n calls_per_submission, count(*) submissions FROM (SELECT submission_id, count(*) n FROM model_calls WHERE lab_id=:'lab' GROUP BY 1) x GROUP BY 1 ORDER BY 1;
+ROLLBACK;
+BEGIN
+  verdict  |                    reason                    | count 
+-----------+----------------------------------------------+-------
+ violation |                                              |    43
+ unsure    | Model evidence did not match submitted code. |    37
+(2 rows)
+
+ calls_per_submission | submissions 
+----------------------+-------------
+                    1 |          20
+                    2 |          60
+(2 rows)
+
+ROLLBACK

@@ -1,14 +1,99 @@
-# PA5 load results — local, model off
+# PA5 load results
+
+## Public run 1 — 21 Dec 2026, one worker, model on
+
+| | |
+|---|---|
+| When (server clock, UTC) | 80 receipts 10:17:04.868–10:17:05.520; last judge result 10:28:43.784 |
+| When (Vietnam time) | 17:17:05 to 17:28:44 ICT |
+| URL | https://leetkob-awad-k23.japaneast.cloudapp.azure.com |
+| Commit | `abefb73` (tag `pa5`, served by `GET /api/version`) |
+| Lab | `e8522a8f-76dd-4386-8b0c-40496e3ce054`, created by the script as `pa5-load-ta` |
+| Workers | 1 (`leetkob-worker.service`, as deployed) |
+| Model | `gemini-3.5-flash-lite`, on; lab cap US$2 (`MODEL_LAB_BUDGET_MICRO_USD=2000000`) |
+| Sandbox | unchanged from `pa5` (not relaxed for the test) |
+
+Command (no mounts, network only; credentials from the private environment, never committed):
+
+```sh
+docker build -t leetkob-load:pa5 load
+docker run --rm -e BASE_URL -e TA_EMAIL -e TA_PASSWORD -e STUDENTS_JSON \
+  -e CANDIDATE_SHA -e MODEL_MODE leetkob-load:pa5 > public-run-80.json
+```
+
+**Clock note.** The PC that ran the container was 1 min 45 s fast (checked against the server's
+and Google's `Date` headers at 10:21:37 UTC). `startedAt`/`finishedAt` in the script output are
+that PC's clock; every time in this file is the server's. Durations are not affected.
+
+### Script output ([full JSON](evidence/public-run-80.json)), checked against the server ledger ([read-only SQL and output](evidence/public-run-80-ledger.txt))
+
+| Measurement | Result |
+|---|---:|
+| Distinct students / submissions sent | 80 / 80 |
+| Spread of the 80 sends (client) / of the 80 receipts (server) | 13 ms / 652 ms |
+| Accepted (HTTP 201), first attempt | 80 (no 429, no retry) |
+| Failed, and with what status | 0 |
+| HTTP 5xx | 0 |
+| Created twice | 0 (80 submissions from 80 students in the DB; 80 jobs, all `completed`) |
+| Reached a final judge result | 80 / 80, all `Accepted` |
+| Submit → judge result, p50 / p95 (client, includes 2 s polling) | 340.3 s / 659.8 s |
+| Queue drained (first receipt → last result, server) | 11 min 38.9 s |
+| Submissions that reached the model | 80 (server ledger) |
+| Model calls / errors / timeouts | 140 / 0 / 0 (20 submissions: 1 call; 60: a second call to confirm a found violation) |
+| Model cost, measured from usage | **US$0.0704** for the lab (97,020 input + 16,498 output tokens), about US$0.00088 per submission |
+| Pure judge time per submission (sandbox span) p50 / p95 | 1.69 s / 1.75 s |
+| Hard rule (`std::sort` banned) | 80 / 80 `violation` |
+| Model constraint (descriptive names) | 43 `violation`, 37 `unsure` |
+| SLO (95% within 60 s) | **FIRING** at 10:20:22 UTC (73 of 80 late) — alert history in the screenshot |
+
+The script's own `submissionsReachingModel` printed **19**, which is wrong: it counted
+`provider.call` spans among the newest 1,000 spans the telemetry endpoint returns, and 80
+students polling every 2 s pushed the older spans out. The server ledger says 80. See *Changes*.
+
+### Dashboard during the run
+
+[Dashboard at ~10:21:16 UTC](evidence/public-run-dashboard-1.jpg) (queue depth 51, oldest job
+250 s, 50 model calls, 0 errors, SLO FIRING) and
+[alert history and correlated spans](evidence/public-run-dashboard-2.jpg). The browser's
+"Observed" time in the screenshot is the fast PC clock (+1 min 45 s).
+
+### What saturated first
+
+**The single judge worker.** Intake was never the limit: all 80 were accepted within 652 ms
+(request p95 961 ms) and the queue held them durably. The one worker then processed them one
+at a time: 80 results in 698.9 s is **8.7 s per submission**, of which the sandbox judge is
+1.7 s and the model 1 call, or 2 when it confirms a violation, of ~0.85 s each (p95); the rest is per-job sandbox start-up for the
+judge and the hard-rule scan. The model was not the limit: 0 errors, 0 timeouts, no 429, and
+3.5% of the lab cap used. **CPU and memory on the VM were not sampled during this run**, so we
+make no claim about them; run 2 samples them.
+
+### Why 37 model verdicts are `unsure`
+
+Every unsure verdict has the reason `Model evidence did not match submitted code.` The
+guardrail in `backend/internal/semantic/check.go:252` accepts evidence only if the quoted text
+equals the whole submitted line, and the test program is written on a single line, so a partial
+quote fails. Per submission (ledger): 20 had one call whose evidence failed, so the verdict
+became `unsure` at once; 60 had a valid violation on the first call and a second call to confirm
+it (`confirmViolations`, `check.go:160`), of which 43 were confirmed and 17 became `unsure`
+because the confirming answer's evidence failed. 20 + 17 = 37. That is the guardrail doing its
+job (unsure goes to TA review), not the cost cap. It does mean the 46% unsure share on this
+constraint reflects the unrealistic one-line test program rather than real student code.
+
+### Changes because of run 1
+
+<fill in after the change is committed and run 2 is done: the commit, and the before/after numbers>
+
+## Earlier local rehearsal — 20 Dec, model off (kept as history)
 
 Candidate product SHA: `a32286d38d579cd25ba97a83f06380f0116fe74f`.
 
-## Verified before live load
+### Verified before live load
 
 `node --test load/run.test.mjs` passed on Dec 20: three distinct mock accounts,
 three stable distinct keys, three submissions/final observations, zero duplicate
 response IDs and zero 5xx. **This is a harness protocol test, not C4 load evidence.**
 
-## Live result — PASS for the local model-off throughput slice
+### Live result — PASS for the local model-off throughput slice
 
 **Dec 20, 2026, 18:25:15 to 18:32:42 Vietnam time** (11:25:15–11:32:42 UTC).
 Authentication began 11:24:23Z and finished before the timed submission burst.
@@ -78,13 +163,13 @@ artifact. Do not equate that cumulative counter with the burst-only count.
 public/provider-backed rubric scenario. It does not demonstrate provider latency,
 rate limiting, semantic accuracy, or production budget exhaustion.
 
-## Reproduce
+### Reproduce
 
 See [`PA5.md`](../PA5.md#load-command). Run a small live smoke first with a
 separate lab and `COUNT=3`; do not count smoke submissions in the burst result.
 Use one API process because its current Publish receipt barrier is process-local.
 
-## Dashboard/telemetry caveat
+### Dashboard/telemetry caveat
 
 The candidate has no complete rubric dashboard; external local queue samples
 cannot be presented as end-to-end distributed traces or verified model signals.
@@ -92,7 +177,7 @@ See [inventory](../docs/PA5/OBSERVABILITY-INVENTORY.md).
 The proposed 95%-within-60s SLO was **not met** by this burst (p95 429.744s).
 Passing C4's 15-minute bound does not imply that SLO passed.
 
-## Commands and release boundary
+### Commands and release boundary
 
 Harness protocol: `node --test load/run.test.mjs`.
 Build: `docker build -t leetkob-load:pa5-local load`.
