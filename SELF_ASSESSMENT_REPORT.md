@@ -1,27 +1,42 @@
-# PA#5 self-assessment — preparation, not a final score claim
+# Self-assessment — PA#5 Final build, running and observed
 
-Team: 23120131 · 23120135 · 23120143.
+Submitted by: 23120131 — Phạm Bảo Huy · 23120135 — Trần Anh Khoa · 23120143 — Tô Thanh Long
+Total I claim: 96 / 100
 
-The earlier PA#3 report is preserved at
-[`docs/PA3/SELF_ASSESSMENT_REPORT.md`](docs/PA3/SELF_ASSESSMENT_REPORT.md).
-Do not use its 92-point claim for PA#5.
+DRAFT (21 Dec): the scores are a proposal for the team to confirm after the retag, the redeploy
+and the recording. Rows marked *check* depend on those steps. The total here must equal the
+number in the zip name.
 
-| Criterion | Max | Current evidence / limitation | Final marks claimed |
-|---|---:|---|---|
-| C1 Public deployment of pa5 | 10 | [Release gates](docs/PA5/RELEASE-CHECKLIST.md): no `pa5` tag, tagged CI or authorized public candidate deployment | Not finalized |
-| C2 Publishing, appeals, real-time | 20 | [Fresh real worker/review/Publish/appeal flow](docs/PA5/REAL-FLOW-VERIFICATION.md) plus [separate Accept/Reject clicks](docs/PA5/FAQ13-14-APPEALS-VERIFICATION.md); public/model-backed full walkthrough still missing | Not finalized |
-| C3 Logs/metrics/traces | 20 | [C3 implementation and actual local rehearsal](docs/PA5/C3-IMPLEMENTATION.md): correlated payload-free sandbox trace; alert fired and resolved at 19/20 timely results; real-provider/public supervision still required | Not finalized |
-| C4 80 simultaneous submissions | 20 | [Live run ledger](load/RESULT.md), model-off/local limitations apply | Not finalized |
-| C5 Incident post-mortem | 20 | [Deliberate worker-hold drill](docs/postmortem/2026-12-20-local-worker-hold-drill.md), actual firing/resolved samples and owned follow-ups | Not finalized |
-| C6 AI log | 10 | [AI-LOG.md](AI-LOG.md): actual changes/rejections; no fresh paid provider cost measurement | Not finalized |
+The PA#3 report is kept at [`docs/PA3/SELF_ASSESSMENT_REPORT.md`](docs/PA3/SELF_ASSESSMENT_REPORT.md).
 
-**No total is claimed yet.** This deliberately is not a submission-ready score
-table. A team owner must finalize calibrated scores against the actual public
-release evidence and use that exact total in the ZIP filename.
+| Criterion | Max | I claim | Evidence |
+|---|---:|---:|---|
+| 1 Public deployment of `pa5` | 10 | 10 | https://leetkob-awad-k23.japaneast.cloudapp.azure.com over HTTPS; `GET /api/version` and the page footer show the commit (*check*: the final `pa5` commit after the redeploy); accounts for admin, TA and two students in `ACCESS.md`, created by [`deploy/vm-pa5-accounts.py`](deploy/vm-pa5-accounts.py) (all five sign-in checks PASS); deploy command, configuration locations and rollback in [`PA5.md` §1](PA5.md). |
+| 2 Publishing, appeals, real-time results | 20 | 19 | All six steps pass on the public site with the model on: [`scripts/pa5-public-walkthrough.mjs`](scripts/pa5-public-walkthrough.mjs), [report](docs/PA5/evidence/public-walkthrough-2026-12-21.json) (early appeal 409 `appeal-not-available`, reject with reason and author shown to the student, reopen 409 `appeal-already-filed`, cross-student 404); the rejection's response mark fixed test-first (`e805c7d` → `bc43701`); FAQ entries in [`PA5.md` §2](PA5.md); no-reload status and accept flow: [real flow](docs/PA5/REAL-FLOW-VERIFICATION.md), [appeals](docs/PA5/FAQ13-14-APPEALS-VERIFICATION.md). −1 until the recorded browser walkthrough on the tagged deploy (*check*: link in `PA5.md`). |
+| 3 Logs, metrics and traces | 20 | 19 | Dashboard `/api/observability`: request rate/errors, queue depth and oldest job, judge p50/p95, model calls/latency/errors/timeouts/tokens/cost, unsure share, spend vs cap; per-submission trace from `http.request` through queue, sandbox, rules and each `provider.call` (model, tokens, cost) ([`PA5.md` §3](PA5.md), [`docs/PA5/C3-IMPLEMENTATION.md`](docs/PA5/C3-IMPLEMENTATION.md)); every structured log line of a submission by id, read-only for the TA (test `91bab95`, `0982655`); SLO alert evaluated every 30 s and logged, **fired on the public site** at 10:20:22 and 10:57:21 UTC on 21 Dec ([evidence](docs/postmortem/evidence/2026-12-21-queue-saturation-db.txt), [screenshot](load/evidence/public-run-dashboard-2.jpg)). −1: the alert is stored and logged but sends no email or chat notification. |
+| 4 Load test, 80 at once | 20 | 19 | [`load/RESULT.md`](load/RESULT.md): two public runs with the model on, 80/80 judged, 0 5xx, 0 duplicates; run 2 drained in 6 min 40 s, US$0.0747; what saturated first (5 s model pacing per worker, measured per stage), dashboard screenshots during both runs, commit made because of it `935f79b` (PR #32); [`load/Dockerfile`](load/Dockerfile), command in [`PA5.md` §4](PA5.md). −1: the graders' run may differ from ours. |
+| 5 Incident post-mortem | 20 | 20 | [`docs/postmortem/2026-12-21-public-queue-saturation.md`](docs/postmortem/2026-12-21-public-queue-saturation.md): real event on the public site, all seven sections, timeline tied to DB rows, `journalctl`, PR #32 and CI runs 50782947352 / 50784385902; fix checked by run 2; follow-ups done that change detection: the model-count metric (`870bf17` → `9a96a79`) and the 30 s alert timer (`91bab95` → `0982655`). Every timeline row has an exact time from the server, GitHub, systemd or PostgreSQL clock. |
+| 6 AI-LOG.md | 10 | 9 | [`AI-LOG.md`](AI-LOG.md) 21 Dec entries for deployment, dashboard and alert, load script, post-mortem and docs, with the assistant's mistakes and the check that caught each; production model `gemini-3.5-flash-lite`; measured cost of one 80-submission lab US$0.0747 from the ledger. −1: most Changed lines are "None". |
+| **Total** | **100** | **96** | |
 
-## What is not yet managed
+## What we did not manage
 
-Public tagged deployment/video, complete observability, and fresh candidate
-semantic-provider verification remain independent release blockers. Local runs
-cannot establish public availability or green tag CI. No paid calls, tagging,
-pushing, deployment or submission is authorized by the current local work.
+- **The SLO alert has no notifier.** Since `0982655` it is evaluated every 30 s, stored and
+  logged as a `slo.alert` line, but nobody gets an email or chat message.
+- **The SLO is not met under an 80-at-once burst** (p95 381 s in run 2). We meet the 15-minute
+  bar with 8 minutes to spare, not the 60 s target.
+- **The model pacing is still a hard-coded 5 s per worker**, sized for a quota we no longer have.
+  We chose not to change the model path two days before marking.
+- **The load-script tests do not run in CI** (`load/run.test.mjs`).
+- `docs/PA3/PUBLIC-DEPLOYMENT.md` still uses the old Azure names (`PA5.md` has the right ones).
+
+## What we would do differently
+
+- Rehearse the load test **with the model on and the deployment's own worker count** before
+  calling it passed. Our 20 Dec rehearsal ran with the model off and a worker started by hand,
+  so it hid the pacing problem until the public run.
+- Check every limit that sizes a constant (provider quota, worker count, budget) at deploy time.
+  The per-lab budget was `0` and the pacing was sized for 15 RPM; both came from an older setup.
+- Run the alert on a timer with a notification from the start, instead of tying it to an open page.
+- Rehearse the graders' walkthrough as a script early, against the deployment: it found a wrong API
+  response and a clock trap in an hour.

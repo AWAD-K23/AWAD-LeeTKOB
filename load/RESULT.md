@@ -62,8 +62,9 @@ students polling every 2 s pushed the older spans out. The server ledger says 80
 **The single judge worker.** Intake was never the limit: all 80 were accepted within 652 ms
 (request p95 961 ms) and the queue held them durably. The one worker then processed them one
 at a time: 80 results in 698.9 s is **8.7 s per submission**, of which the sandbox judge is
-1.7 s and the model 1 call, or 2 when it confirms a violation, of ~0.85 s each (p95); the rest is per-job sandbox start-up for the
-judge and the hard-rule scan. The model was not the limit: 0 errors, 0 timeouts, no 429, and
+1.7 s, the hard-rule scan 0.8 s and the model stage 6.2 s. (This first write-up blamed the
+remainder on sandbox start-up; the per-stage spans in run 2 show it is a 5 s pacing wait inside the
+model stage — see *What saturated first, measured per stage* below.) The model was not the limit: 0 errors, 0 timeouts, no 429, and
 3.5% of the lab cap used. **CPU and memory on the VM were not sampled during this run**, so we
 make no claim about them; run 2 samples them.
 
@@ -81,7 +82,81 @@ constraint reflects the unrealistic one-line test program rather than real stude
 
 ### Changes because of run 1
 
-<fill in after the change is committed and run 2 is done: the commit, and the before/after numbers>
+- [`935f79b`](https://github.com/AWAD-K23/AWAD-LeeTKOB/commit/935f79b) — two judging workers
+  (`leetkob-worker@.service`, `WORKERS=2` in `deploy/vm-bootstrap.sh`), because the single worker
+  saturated first.
+- [`870bf17`](https://github.com/AWAD-K23/AWAD-LeeTKOB/commit/870bf17) (failing test) and
+  [`9a96a79`](https://github.com/AWAD-K23/AWAD-LeeTKOB/commit/9a96a79) — `modelCalls.submissions`
+  on the dashboard, because the script reported 19 instead of 80.
+- [`ffd2c5f`](https://github.com/AWAD-K23/AWAD-LeeTKOB/commit/ffd2c5f) — the script reads that
+  count, and its default program spans several lines.
+- All merged in PR #32 (`14bef71`), CI run 50782947352 green (gates, sandbox, e2e, live-eval,
+  secret-history).
+
+## Public run 2 — 21 Dec 2026, two workers, model on
+
+| | |
+|---|---|
+| When (server clock, UTC) | 80 receipts 10:56:17.647–10:56:18.304; last judge result 11:02:57.564 |
+| When (Vietnam time) | 17:56:18 to 18:02:58 ICT |
+| Commit | `14bef71` (PR #32 merge; served by `GET /api/version`) |
+| Lab | `70582d58-755f-4522-ae63-3f685cf8feb4`, created by the script |
+| Workers | 2 (`leetkob-worker@1`, `@2`) |
+| Same command, model, cap and sandbox as run 1 | `CANDIDATE_SHA=14bef71` |
+
+[Script output](evidence/public-run2-80.json) · [server ledger and per-stage spans, read-only](evidence/public-run2-ledger.txt) ·
+[VM samples every 5 s](evidence/public-run2-vm-samples.txt) ·
+dashboard during the run: [metrics](evidence/public-run2-dashboard-1.jpg), [alert history and spans](evidence/public-run2-dashboard-2.jpg)
+
+| Measurement | Run 1 (1 worker) | Run 2 (2 workers) |
+|---|---:|---:|
+| Accepted / final judge result | 80 / 80 | 80 / 80 |
+| Failed / 5xx / created twice / retries | 0 / 0 / 0 / 0 | 0 / 0 / 0 / 0 |
+| Send spread (client) / receipt spread (server) | 13 ms / 652 ms | 13 ms / 657 ms |
+| Submit → result p50 / p95 (client, 2 s polling) | 340.3 s / 659.8 s | **200.7 s / 381.1 s** |
+| Queue drained (first receipt → last result, server) | 11 min 38.9 s | **6 min 39.9 s** |
+| Submissions reaching the model / model calls | 80 / 140 | 80 / 160 (every submission: find + confirm) |
+| Model errors / timeouts / 429 | 0 / 0 / 0 | 0 / 0 / 0 |
+| Model cost, measured | US$0.0704 | US$0.0747 (122,080 in + 15,197 out tokens) |
+| Model constraint: violation / unsure | 43 / 37 | **80 / 0** |
+| SLO alert | FIRING 10:20:22 | FIRING 10:57:21 |
+| VM CPU busy avg / max; memory used max | not sampled | 27% / 72%; 1,545 of 3,893 MiB |
+
+Run 2 used the multi-line program, so the drop in unsure verdicts comes from the program, not
+from the worker count.
+
+### What saturated first, measured per stage (server spans, averages)
+
+| Stage per job | Run 1 | Run 2 |
+|---|---:|---:|
+| `worker.process` (whole job) | 8.7 s | 10.0 s |
+| `model.stage` | 6.2 s | **7.0 s** |
+| of which `provider.call` (sum of calls) | 1.4 s (1.75 × 0.78 s) | 1.4 s (2 × 0.69 s) |
+| `judge` (sandbox: compile + tests) | 1.7 s | 2.0 s |
+| `rules` (sandbox analysis) | 0.8 s | 0.9 s |
+
+**Our own model pacing, not hardware and not the provider.** `backend/internal/semantic/rate.go`
+(`fdfb8c6`, 22 Nov) waits 5 s between request starts in each worker process, written for a
+15 requests/minute quota. Each submission makes two calls (find, then confirm the violation), so
+every job waits about 5 s between them: ~5.6 s of the 7.0 s model stage is waiting, not calling.
+CPU averaged 27% and memory stayed under 40% during run 2; the provider returned no error or 429.
+
+Two workers helped because each process has its own limiter, which also means the combined rate
+rose to about 24 requests/minute (160 calls in 6 min 40 s). The limiter's comment warns that
+separate processes need coordinated limits; this was missed when the second worker was added.
+No call failed, and the quota explains why: AI Studio (21 Dec, project "AWAD-Leetkob Project",
+screenshot `evidence/gemini-rate-limits.png`) shows **4,000 RPM, 4M TPM and 150,000 RPD** for
+`gemini-3.5-flash-lite`, with a 28-day peak of **26 RPM**, most likely run 2. The 15 RPM in `rate.go`'s comment was
+the account's quota when the limiter was written (22 Nov) and is now out of date; two workers use well
+under 1% of the current limit.
+
+Decision for the marking window: **keep two workers and the 5 s limiter as they are.** Run 2
+finishes 80 submissions in 6 min 40 s, more than 8 minutes inside the 15-minute bar, and changing
+the model path two days before the deadline would need another public run to prove it.
+
+Next change, not made before the deadline: derive the limiter interval from configuration
+(quota and worker count) instead of the hard-coded 5 s, so the model stage stops waiting
+~5.6 s per job; with that, the next bottleneck should be the sandbox (judge + rules, ~2.9 s per job).
 
 ## Earlier local rehearsal — 20 Dec, model off (kept as history)
 

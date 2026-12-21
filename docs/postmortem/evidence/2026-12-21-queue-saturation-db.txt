@@ -1,0 +1,44 @@
+# 2026-12-21 public queue saturation — read-only evidence
+# Queried on the VM at 2026-12-21T14:00Z (this PC's clock is ~1m45s fast) with psql default_transaction_read_only=on.
+# SQL:
+#   \pset footer off
+#   SELECT lab_id::text, id, observed_at AT TIME ZONE 'UTC' AS observed_utc, state, eligible, breached FROM telemetry_alerts
+#    WHERE lab_id IN ('e8522a8f-76dd-4386-8b0c-40496e3ce054','70582d58-755f-4522-ae63-3f685cf8feb4') ORDER BY id;
+#   SELECT s.lab_id::text, min(s.created_at) AT TIME ZONE 'UTC' first_receipt, max(r.judged_at) AT TIME ZONE 'UTC' last_result,
+#    count(*) FILTER (WHERE extract(epoch FROM r.judged_at-s.created_at)>60) late, count(*) total,
+#    round(max(extract(epoch FROM r.judged_at-s.created_at))::numeric,1) max_s
+#    FROM submissions s JOIN judge_results r ON r.submission_id=s.id
+#    WHERE s.lab_id IN ('e8522a8f-76dd-4386-8b0c-40496e3ce054','70582d58-755f-4522-ae63-3f685cf8feb4') GROUP BY 1 ORDER BY 2;
+#   SELECT count(*) AS published_results_in_load_labs FROM published_results p JOIN submissions s ON s.id=p.submission_id
+#    WHERE s.lab_id IN ('e8522a8f-76dd-4386-8b0c-40496e3ce054','70582d58-755f-4522-ae63-3f685cf8feb4');
+
+                lab_id                | id |        observed_utc        | state  | eligible | breached 
+--------------------------------------+----+----------------------------+--------+----------+----------
+ e8522a8f-76dd-4386-8b0c-40496e3ce054 |  1 | 2026-12-21 10:20:22.537377 | FIRING |       80 |       73
+ 70582d58-755f-4522-ae63-3f685cf8feb4 |  2 | 2026-12-21 10:57:21.150931 | FIRING |       80 |       68
+
+                lab_id                |       first_receipt        |        last_result         | late | total | max_s 
+--------------------------------------+----------------------------+----------------------------+------+-------+-------
+ e8522a8f-76dd-4386-8b0c-40496e3ce054 | 2026-12-21 10:17:04.868022 | 2026-12-21 10:28:43.784451 |   73 |    80 | 698.3
+ 70582d58-755f-4522-ae63-3f685cf8feb4 | 2026-12-21 10:56:17.647388 | 2026-12-21 11:02:57.563747 |   68 |    80 | 399.3
+
+ published_results_in_load_labs 
+--------------------------------
+                              0
+
+
+# journalctl -u leetkob-worker -u 'leetkob-worker@*' --utc (worker change during the fix):
+2026-12-21T10:54:18.977643+00:00 leetkob-jp systemd[1]: Stopping leetkob-worker.service - LeeTKOB judging queue worker...
+2026-12-21T10:54:18.983223+00:00 leetkob-jp systemd[1]: Stopped leetkob-worker.service - LeeTKOB judging queue worker.
+2026-12-21T10:54:19.794623+00:00 leetkob-jp systemd[1]: Started leetkob-worker@1.service - LeeTKOB judging queue worker 1.
+2026-12-21T10:54:20.080672+00:00 leetkob-jp systemd[1]: Started leetkob-worker@2.service - LeeTKOB judging queue worker 2.
+
+# journalctl -u leetkob-worker --utc, before run 1 (pa5 redeploy, then restart after the budget change):
+2026-12-21T09:45:46.997629+00:00 leetkob-jp systemd[1]: Stopped leetkob-worker.service - LeeTKOB judging queue worker.
+2026-12-21T09:45:47.001687+00:00 leetkob-jp systemd[1]: Started leetkob-worker.service - LeeTKOB judging queue worker.
+2026-12-21T09:49:37.225641+00:00 leetkob-jp systemd[1]: Stopped leetkob-worker.service - LeeTKOB judging queue worker.
+2026-12-21T09:49:37.230723+00:00 leetkob-jp systemd[1]: Started leetkob-worker.service - LeeTKOB judging queue worker.
+
+# Other labs with submissions during run 1 (10:17-10:29 UTC):
+#   SELECT count(*) other_lab_submissions FROM submissions WHERE created_at BETWEEN '2026-12-21 10:17:00+00' AND '2026-12-21 10:29:00+00' AND lab_id<>'e8522a8f-76dd-4386-8b0c-40496e3ce054';
+ other_lab_submissions = 0
