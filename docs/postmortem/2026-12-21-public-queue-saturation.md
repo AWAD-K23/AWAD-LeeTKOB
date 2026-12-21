@@ -109,6 +109,6 @@ of that window before the script read it.
 | Run two workers on the VM | Phạm Bảo Huy | **Done**: `935f79b`, PR #32; checked by run 2 |
 | Report submissions reaching the model from the server, not from a span window (a metric change, with a test) | Phạm Bảo Huy | **Done**: `870bf17` → `9a96a79`; checked by run 2's matching count |
 | Check the provider quota before adding workers | Phạm Bảo Huy | **Done**: 4,000 RPM, [screenshot](../../load/evidence/gemini-rate-limits.png) |
-| Set the limiter interval from configuration (quota ÷ workers) instead of a hard-coded 5 s | `<fill in owner>` | Open, after PA#5 (not changed during the marking window) |
+| Set the limiter interval from configuration (quota ÷ workers) instead of a hard-coded 5 s | Phạm Bảo Huy | Open, after PA#5 (not changed during the marking window) |
 | Evaluate the SLO alert on a timer, so it fires when the SLO breaks and not when someone opens the dashboard; log each change | Phạm Bảo Huy | **Done**: test `91bab95` (fails without the fix), fix `0982655`; live after the `pa5` redeploy. Notification (email/chat) still open |
-| Rehearse load with the model on, matching the deployment's worker count | `<fill in owner>` | Open; the next load test is the graders' run |
+| Rehearse load with the model on, matching the deployment's worker count | Phạm Bảo Huy | Open; the next load test is the graders' run |

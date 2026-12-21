@@ -14,7 +14,7 @@ Asked for: write the post-mortem about the real 21 Dec event instead of the inje
 Kept: `docs/postmortem/2026-12-21-public-queue-saturation.md`, with the timeline tied to read-only evidence pulled from the VM (`telemetry_alerts` rows, judge times, `journalctl` worker restarts, a check that no other lab had submissions in the window; `docs/postmortem/evidence/2026-12-21-queue-saturation-db.txt`), the five-step root cause, and the fix checked by run 2. The draft `SELF_ASSESSMENT_REPORT.md` (86/100 proposed).
 Changed: <fill in>
 Rejected: two timeline times the assistant first wrote from memory ("~10:35", "~11:10"): no evidence file carries those times, so they became the ranges the evidence supports (between the last result and PR #32; between run 2's end and the quota check). Also its first reason for −2 on criterion 2 (the FAQ-12 wait and FAQ-14 no-reopen), which are FAQ decisions, not defects; the real reason is that the public walkthrough is not done yet. <fill in>
-By hand: chose the real 21 Dec incident over the 20 Dec drill. <fill in: owners for the open follow-ups; the team's final scores>
+By hand: chose the real 21 Dec incident over the 20 Dec drill; took ownership of the two open follow-ups (configurable limiter interval, model-on load rehearsal). <fill in: the team's final scores>
 
 ## 2026-12-21 — PA5 public deployment of `pa5` and marking accounts (Phạm Bảo Huy)
 Tool: Claude Code (Claude Opus 5.5)
