@@ -233,13 +233,23 @@ func TestAppealFlowKeepsPublishedSnapshotAndRecordsBothDecisions(t *testing.T) {
 	if missingReason := f.request(http.MethodPost, rejectPath, `{"decision":"rejected","reason":" "}`, f.ta); missingReason.Code != http.StatusBadRequest {
 		t.Fatalf("rejection without reason: %d %s", missingReason.Code, missingReason.Body)
 	}
-	if rejected := f.request(http.MethodPost, rejectPath,
-		`{"decision":"rejected","reason":"The source violates the requirement."}`, f.ta); rejected.Code != http.StatusOK {
+	rejected := f.request(http.MethodPost, rejectPath,
+		`{"decision":"rejected","reason":"The source violates the requirement."}`, f.ta)
+	if rejected.Code != http.StatusOK {
 		t.Fatalf("reject appeal: %d %s", rejected.Code, rejected.Body)
 	}
 	result = f.request(http.MethodGet, resultPath, "", f.student)
 	if result.Code != http.StatusOK || !strings.Contains(result.Body.String(), "The source violates the requirement.") {
 		t.Fatalf("student cannot see rejection reason: %d %s", result.Code, result.Body)
+	}
+	// A rejection leaves the mark unchanged, and the decision response must say so
+	// (it reported 0 on the public deployment on 21 Dec).
+	var decided, current struct {
+		Mark float64 `json:"mark"`
+	}
+	if json.Unmarshal(rejected.Body.Bytes(), &decided) != nil || json.Unmarshal(result.Body.Bytes(), &current) != nil ||
+		decided.Mark != current.Mark {
+		t.Fatalf("rejection response mark %v, student's current mark %v", decided.Mark, current.Mark)
 	}
 	var snapshot float64
 	if err := f.db.QueryRow(context.Background(), `SELECT deduction::float8 FROM published_results WHERE lab_id=$1`, f.lab).Scan(&snapshot); err != nil || snapshot != 7 {
