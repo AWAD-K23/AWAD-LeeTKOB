@@ -10,6 +10,8 @@ import (
 	"net/http/httptest"
 	"strings"
 	"testing"
+
+	"github.com/google/uuid"
 )
 
 // Removing the read-only role/assignment guard must disclose neither metrics
@@ -108,6 +110,44 @@ func TestSubmissionTelemetryCrossesQueueWithoutPayload(t *testing.T) {
 	AND c.parent_id<>'' AND NOT EXISTS(SELECT 1 FROM telemetry_spans p WHERE p.submission_id=c.submission_id AND p.span_id=c.parent_id)`, created.ID).Scan(&orphan)
 	if err != nil || orphan != 0 {
 		t.Fatalf("orphan spans %d %v", orphan, err)
+	}
+}
+
+// The load test must report how many submissions reached the model. Counting
+// provider spans in the newest-1000 span list undercounted (19 of 80 on 21 Dec),
+// so the dashboard counts distinct submissions over all of the lab's provider calls.
+func TestModelCallsCountDistinctSubmissionsBeyondSpanWindow(t *testing.T) {
+	f := newAppealFixture(t)
+	other := uuid.NewString() // spans carry no foreign key; a second id is enough
+	// Three provider calls for two submissions, all older than 1,000 later spans.
+	for i, submission := range []string{f.submission, f.submission, other} {
+		f.exec(`INSERT INTO telemetry_spans(submission_id,lab_id,span_id,service,stage,outcome,started_at,duration_ms,model,usage_known,cost_micro_usd)
+		VALUES($1,$2,$3,'worker','provider.call','ok',now()-interval '1 hour',800,'gemini-3.5-flash-lite',true,500)`,
+			submission, f.lab, "provider-"+string(rune('a'+i)))
+	}
+	f.exec(`INSERT INTO telemetry_spans(lab_id,span_id,service,stage,outcome,started_at,duration_ms,status_code)
+	SELECT $1,'poll-'||n,'api','http.request','ok',now(),1,200 FROM generate_series(1,1001) n`, f.lab)
+	out := f.request("GET", "/observability/labs/"+f.lab, "", f.ta)
+	if out.Code != 200 {
+		t.Fatalf("dashboard %d %s", out.Code, out.Body)
+	}
+	var body struct {
+		ModelCalls struct {
+			Count       int `json:"count"`
+			Submissions int `json:"submissions"`
+		} `json:"modelCalls"`
+		Spans []map[string]any `json:"spans"`
+	}
+	if err := json.Unmarshal(out.Body.Bytes(), &body); err != nil {
+		t.Fatal(err)
+	}
+	for _, s := range body.Spans {
+		if s["stage"] == "provider.call" {
+			t.Fatalf("fixture must push provider spans out of the span window")
+		}
+	}
+	if body.ModelCalls.Count != 3 || body.ModelCalls.Submissions != 2 {
+		t.Fatalf("modelCalls count=%d submissions=%d, want 3 and 2", body.ModelCalls.Count, body.ModelCalls.Submissions)
 	}
 }
 
