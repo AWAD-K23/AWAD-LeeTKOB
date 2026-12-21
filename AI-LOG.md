@@ -1,5 +1,37 @@
 # AI log
 
+## 2026-12-21 — PA5 public deployment of `pa5` and marking accounts (Phạm Bảo Huy)
+Tool: Claude Code (Claude Opus 5.5)
+Asked for: tell me how far the team had got with PA#5, give me the redeploy commands for the VM, fix the SSH timeout, and write a script that creates the marking and load-test accounts.
+Kept: the two-step redeploy (check out the tag first, then run `vm-bootstrap.sh` from the new checkout, so bash never reads a file git is replacing); the diagnosis of the SSH timeout (the firewall rule `ssh-from-admin` still allowed my old IP; updated with `az network nsg rule update`); `deploy/vm-pa5-accounts.py`, which creates `pa5-admin`, `pa5-ta`, two students, `pa5-load-ta` and 80 load students in two classes, writes the passwords only to a 600 file and refuses to run twice.
+Changed: None. I ran the redeploy commands and the accounts script as the assistant gave them.
+Rejected: None by me. Found by the assistant reading the worker code after my first redeploy (`backend/internal/worker/model.go`): `MODEL_LAB_BUDGET_MICRO_USD` was `0` on the VM, so every model call failed its US$0.478 reservation and every model constraint would have been "unsure — budget exhausted" with Gemini never called. Set to US$2 so two calls can be in flight.
+By hand: Took a `pg_dump` backup of the database, then ran both redeploys on the VM: `pa5` (abefb73) and later `main` (14bef71) with `WORKERS=2`. Chose the US$2 per-lab cap over the US$1 the assistant also offered, so two workers can each have a call in flight; set it with sed and restarted the worker. Checked the model key with curl on the VM without showing it in the chat. Copied the accounts script to the VM with scp and ran it (all five sign-in checks PASS); copied `pa5-accounts.json` to a folder outside the repo and deleted it from the VM. The SSH firewall fix was run by the assistant through my `az` login, not by me.
+
+## 2026-12-21 — PA5 dashboard model count and SLO alert on the public deployment (Phạm Bảo Huy)
+Tool: Claude Code (Claude Opus 5.5)
+Asked for: take the dashboard screenshots during the public load run and fix what the run showed wrong.
+Kept: the screenshots (`load/evidence/public-run-dashboard-*.jpg`, `public-run2-dashboard-*.jpg`), which show the SLO alert FIRING on the public site at 10:20:22 and 10:57:21 UTC; `modelCalls.submissions = count(DISTINCT submission_id)` in `backend/internal/api/observability.go`, test first: `TestModelCallsCountDistinctSubmissionsBeyondSpanWindow` failed on `870bf17` (`submissions=0`) and passed on `9a96a79` (PR #32, CI run 50782947352 all green).
+Changed: None.
+Rejected: the assistant's first count of submissions reaching the model (19 of 80). It counted `provider.call` spans in the page's newest-1000 window, and the students' polling had pushed the older spans out; the model-call ledger queried on the VM said 80 (`load/evidence/public-run-80-ledger.txt`). Also its description of the second model call as a "repair": `semantic/check.go:160` shows it confirms a found violation. Both were caught by the assistant's own checks against the VM's ledger and the code; none by me.
+By hand: Was signed in to the public site as the load-test TA so the assistant could take the dashboard screenshots in my browser. Opened PR #32 with the assistant's description and my retitle ("PA5: two workers + correct model count after public load run 1"); merged it at 10:51 UTC after Long (longtoZ) approved and CI run 50782947352 was green.
+
+## 2026-12-21 — PA5 load script and two public 80-student runs (Phạm Bảo Huy)
+Tool: Claude Code (Claude Opus 5.5)
+Asked for: run the 80-student load test against the public deployment with the model on, find what saturates first, and make the change it calls for.
+Kept: `load/run.mjs` changes (the TA creates a fresh lab when `LAB_ID` is unset; it reads the server's model count, cost and SLO after the drain; counts responses per status; multi-line default program; `load/run.test.mjs`); two judging workers as a systemd template (`deploy/leetkob-worker@.service`, `WORKERS` in `vm-bootstrap.sh`, commit `935f79b`); `load/RESULT.md` with both runs. Run 1 (one worker, `abefb73`): 80/80, 0 5xx, 0 duplicates, drained in 11 min 39 s, US$0.0704. Run 2 (two workers, `14bef71`): 80/80, drained in 6 min 40 s, p95 381 s, 160 model calls, 0 errors, US$0.0747. Production model `gemini-3.5-flash-lite`; measured cost of one 80-submission lab US$0.0747, from the model-call ledger.
+Changed: None in the code.
+Rejected: three things the assistant got wrong. (1) It called two workers safe after checking only job claiming (`FOR UPDATE SKIP LOCKED`) and missed the 5 s per-process limiter in `semantic/rate.go`, whose comment says separate processes need coordinated limits, so the combined rate rose to about 24 requests a minute; run 2's per-stage spans exposed it, and the AI Studio quota (4,000 RPM, `load/evidence/gemini-rate-limits.png`) showed it was harmless. (2) Its run 1 write-up blamed the extra time per job on sandbox start-up; run 2's spans showed ~5.6 s of the 7.0 s model stage was the limiter's wait. (3) Its one-line default program made 37 of 80 model verdicts unsure because quoted evidence must equal a whole line (`check.go:252`); the multi-line program gave 0 unsure in run 2. All three were found by the assistant from run 2's per-stage spans and the quota I looked up; none by me.
+By hand: Started Docker Desktop so the runs used the load container; ran the WORKERS=2 redeploy before run 2; read the quota in Google AI Studio (gemini-3.5-flash-lite: 4,000 RPM, 4M TPM, 150K RPD; peak 26 RPM) and saved the screenshot. Decided with Long and Khoa to keep two workers and the 5 s limiter for the marking window.
+
+## 2026-12-21 — PA5.md, ACCESS.md and this log (Phạm Bảo Huy)
+Tool: Claude Code (Claude Opus 5.5)
+Asked for: rewrite the stale `PA5.md` from what is actually deployed, draft `ACCESS.md` for the zip, and draft these entries.
+Kept: all of the drafts as written: `PA5.md` (deployment, configuration, rollback, FAQ entries, observability, SLO and alert, load command), `ACCESS.md` for the zip, and these entries.
+Changed: None.
+Rejected: None.
+By hand: read the drafts; confirmed the database backup before the first redeploy and the team's decision on workers and the limiter, which the assistant could not see.
+
 ## 2026-12-21 — PA5 version endpoint, footer, and semantic evidence-line fix
 
 - **Version endpoint & footer:** Added unauthenticated `GET /api/version`
@@ -145,13 +177,13 @@
 
 - **Tool / task:** Codex; retain failures and validate generic fixes within authorized runs. All successful calls below have provider IDs and known usage, with no automatic retries or unknown-usage reservations. Costs are estimates, not provider bills.
 
-| Frozen code / run | Actual result | Estimated US$ | Evidence |
-| --- | --- | ---: | --- |
-| `77ef5b0`, three dev runs | Each had 1 wrongful finding; recall 89.2-94.6%, unsure 0-2.9%; 7 changed pairs, 117 calls | 0.062328 | [Comparison](docs/PA4/evidence/baseline-variability.json) |
-| Baseline CI 45968971182 | Official passed: 0 wrongful, 35/37 recall, 2/102 unsure. Own failed: 8/9 recall; 49 calls | 0.023860 | [Artifacts](eval/runs/pa4-ci-baseline/) |
-| `61d9c89`, three first-fix dev runs | Two passed; third had 1 wrongful finding. All had 36/37 recall; 2 changed pairs, 117 calls | 0.068578 | [Comparison](docs/PA4/evidence/fixed-variability.json) |
-| Confirmation CI 45987925317 | Official passed: 0 wrongful, 35/37 recall, 5/102 unsure. Own failed: 8/9 recall, 1/20 unsure; 75 calls | 0.041354 | [Summary](docs/PA4/evidence/confirmation-ci-summary.json) |
-| Schema-fix CI 46009732306, head `07d14e0` | All five jobs passed. Official: 0 wrongful, 36/37 recall, 1/102 unsure. Own: 0 wrongful, 9/9 recall, 0/20 unsure; 77 calls | 0.045214 | [Summary](docs/PA4/evidence/schema-ci-summary.json), [CI](https://github.com/AWAD-K23/AWAD-LeeTKOB/actions/runs/46009732306) |
+| Frozen code / run                         | Actual result                                                                                                              | Estimated US$ | Evidence                                                                                                                     |
+| ----------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- | ------------: | ---------------------------------------------------------------------------------------------------------------------------- |
+| `77ef5b0`, three dev runs                 | Each had 1 wrongful finding; recall 89.2-94.6%, unsure 0-2.9%; 7 changed pairs, 117 calls                                  |      0.062328 | [Comparison](docs/PA4/evidence/baseline-variability.json)                                                                    |
+| Baseline CI 45968971182                   | Official passed: 0 wrongful, 35/37 recall, 2/102 unsure. Own failed: 8/9 recall; 49 calls                                  |      0.023860 | [Artifacts](eval/runs/pa4-ci-baseline/)                                                                                      |
+| `61d9c89`, three first-fix dev runs       | Two passed; third had 1 wrongful finding. All had 36/37 recall; 2 changed pairs, 117 calls                                 |      0.068578 | [Comparison](docs/PA4/evidence/fixed-variability.json)                                                                       |
+| Confirmation CI 45987925317               | Official passed: 0 wrongful, 35/37 recall, 5/102 unsure. Own failed: 8/9 recall, 1/20 unsure; 75 calls                     |      0.041354 | [Summary](docs/PA4/evidence/confirmation-ci-summary.json)                                                                    |
+| Schema-fix CI 46009732306, head `07d14e0` | All five jobs passed. Official: 0 wrongful, 36/37 recall, 1/102 unsure. Own: 0 wrongful, 9/9 recall, 0/20 unsure; 77 calls |      0.045214 | [Summary](docs/PA4/evidence/schema-ci-summary.json), [CI](https://github.com/AWAD-K23/AWAD-LeeTKOB/actions/runs/46009732306) |
 
 - **First correction:** `60bfe73` added generic reachable-computation/macro/alias guidance and isolated invalid evidence per finding; malformed overall schema still fails closed. New independent-finding regression failed before/pass after. The residual wrongful result led to `cd3374d`: a bounded second call tries to disprove semantic violations; disagreement/error/timeout/budget refusal yields unsure. Passes/hard rules need no confirmation. Sanitized evidence reconstruction prevents identity/comment leakage. Fake tests cover agreement/disagreement, malformed output, deadlines, errors and wire framing. Existing evidence/verdict assertions remain; intentional call-count assertions became two.
 - **Final correction:** Confirmation CI exposed a violation with empty evidence: local validation correctly rejected it, but the provider schema had allowed it. `e592bf7` requires nonempty evidence for decisive verdicts using conditional anyOf/minItems. A pinned test-only JSON Schema validator checks the actual wire schema with counterexamples; regression failed before/pass after. G1/G2 were not relaxed. Source: [Google structured-output documentation](https://ai.google.dev/gemini-api/docs/structured-output). Cases, labels, official files, thresholds and required checks were never loosened.
