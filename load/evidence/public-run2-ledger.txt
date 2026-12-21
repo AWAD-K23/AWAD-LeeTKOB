@@ -1,0 +1,84 @@
+BEGIN READ ONLY;
+\set lab '70582d58-755f-4522-ae63-3f685cf8feb4'
+SELECT count(*) submissions, count(DISTINCT student_id) students, min(created_at) first_receipt, max(created_at) last_receipt, max(created_at)-min(created_at) receipt_spread FROM submissions WHERE lab_id=:'lab';
+SELECT j.status, count(*) jobs FROM jobs j JOIN submissions s ON s.id=j.submission_id WHERE s.lab_id=:'lab' GROUP BY 1;
+SELECT count(*) model_calls, count(DISTINCT submission_id) submissions_reaching_model, sum(charged_micro_usd) charged_micro_usd FROM model_calls WHERE lab_id=:'lab';
+SELECT status, count(*) FROM model_calls WHERE lab_id=:'lab' GROUP BY 1;
+SELECT min(r.judged_at) first_result, max(r.judged_at) last_result, max(r.judged_at)-min(s.created_at) drain FROM judge_results r JOIN submissions s ON s.id=r.submission_id WHERE s.lab_id=:'lab';
+SELECT v.verdict, c.description LIKE 'Do not use%' hard_rule, count(*) FROM constraint_verdicts v JOIN submissions s ON s.id=v.submission_id JOIN lab_constraints c ON c.id=v.constraint_id WHERE s.lab_id=:'lab' GROUP BY 1,2 ORDER BY 2,1;
+ROLLBACK;
+-- output (read-only on the VM after run 2)
+BEGIN
+ submissions | students |         first_receipt         |         last_receipt          | receipt_spread  
+-------------+----------+-------------------------------+-------------------------------+-----------------
+          80 |       80 | 2026-12-21 10:56:17.647388+00 | 2026-12-21 10:56:18.304169+00 | 00:00:00.656781
+(1 row)
+
+  status   | jobs 
+-----------+------
+ completed |   80
+(1 row)
+
+ model_calls | submissions_reaching_model | charged_micro_usd 
+-------------+----------------------------+-------------------
+         160 |                         80 |             74653
+(1 row)
+
+  status  | count 
+----------+-------
+ recorded |   160
+(1 row)
+
+         first_result          |          last_result          |      drain      
+-------------------------------+-------------------------------+-----------------
+ 2026-12-21 10:56:27.400414+00 | 2026-12-21 11:02:57.563747+00 | 00:06:39.916359
+(1 row)
+
+  verdict  | hard_rule | count 
+-----------+-----------+-------
+ violation | f         |    80
+ violation | t         |    80
+(2 rows)
+
+ROLLBACK
+BEGIN READ ONLY;
+\set lab '70582d58-755f-4522-ae63-3f685cf8feb4'
+SELECT v.verdict, left(v.reason,140) reason, count(*) FROM constraint_verdicts v JOIN submissions s ON s.id=v.submission_id JOIN lab_constraints c ON c.id=v.constraint_id WHERE s.lab_id=:'lab' AND c.description NOT LIKE 'Do not use%' GROUP BY 1,2 ORDER BY 3 DESC LIMIT 12;
+SELECT n calls_per_submission, count(*) submissions FROM (SELECT submission_id, count(*) n FROM model_calls WHERE lab_id=:'lab' GROUP BY 1) x GROUP BY 1 ORDER BY 1;
+ROLLBACK;
+BEGIN
+  verdict  | reason | count 
+-----------+--------+-------
+ violation |        |    80
+(1 row)
+
+ calls_per_submission | submissions 
+----------------------+-------------
+                    2 |          80
+(1 row)
+
+ROLLBACK
+BEGIN
+ lab  | service  |      stage      |  n  | avg_ms | p95_ms 
+------+----------+-----------------+-----+--------+--------
+ run1 | worker   | queue.wait.wall |  80 | 337800 | 648737
+ run1 | worker   | worker.process  |  80 |   8726 |  10096
+ run1 | worker   | model.stage     |  80 |   6232 |   7612
+ run1 | worker   | judge           |  80 |   1691 |   1746
+ run1 | sandbox  | sandbox.run     | 160 |    843 |    880
+ run1 | worker   | rules           |  80 |    790 |    832
+ run1 | sandbox  | sandbox.analyze |  80 |    787 |    830
+ run1 | provider | provider.call   | 140 |    775 |    852
+ run1 | worker   | result.store    |  80 |      4 |      5
+ run2 | worker   | queue.wait.wall |  80 | 194349 | 369630
+ run2 | worker   | worker.process  |  80 |   9973 |  10182
+ run2 | worker   | model.stage     |  80 |   7014 |   7242
+ run2 | worker   | judge           |  80 |   2007 |   2134
+ run2 | sandbox  | sandbox.run     | 160 |   1000 |   1078
+ run2 | worker   | rules           |  80 |    934 |   1034
+ run2 | sandbox  | sandbox.analyze |  80 |    931 |   1031
+ run2 | provider | provider.call   | 160 |    690 |    783
+ run2 | worker   | result.store    |  80 |      6 |      9
+(18 rows)
+
+ROLLBACK
