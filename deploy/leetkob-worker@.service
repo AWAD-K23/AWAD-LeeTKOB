@@ -1,5 +1,8 @@
+# One instance per worker: leetkob-worker@1, leetkob-worker@2, ... (vm-bootstrap.sh WORKERS=n).
+# Jobs are claimed with FOR UPDATE SKIP LOCKED and fenced by a lease token, so instances
+# never judge the same submission (backend/internal/worker/worker.go Claim/Complete).
 [Unit]
-Description=LeeTKOB judging queue worker
+Description=LeeTKOB judging queue worker %i
 After=network-online.target docker.service
 Requires=docker.service
 

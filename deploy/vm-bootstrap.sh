@@ -3,6 +3,7 @@
 # Run it yourself on the VM (it changes a production host):
 #   sudo DOMAIN=your.host.name bash deploy/vm-bootstrap.sh          # first install
 #   sudo DOMAIN=your.host.name REF=pa3 bash deploy/vm-bootstrap.sh  # move to the pa3 tag
+#   sudo DOMAIN=your.host.name WORKERS=2 bash deploy/vm-bootstrap.sh  # judging workers (default 2)
 # Safe to re-run: it never deletes volumes, never overwrites existing .env files,
 # and never prints passwords or the model key.
 set -euo pipefail
@@ -10,6 +11,10 @@ set -euo pipefail
 : "${DOMAIN:?Set DOMAIN to the public DNS name of the VM}"
 REPO="${REPO:-https://github.com/AWAD-K23/AWAD-LeeTKOB.git}"
 REF="${REF:-main}"
+# One worker judged the 80-submission load test serially at 8.7 s each (11 min 39 s on
+# 2026-12-21, load/RESULT.md). Each instance runs one sandbox at a time (256 MiB cap).
+WORKERS="${WORKERS:-2}"
+case "$WORKERS" in ''|*[!0-9]*|0) echo "WORKERS must be a positive integer" >&2; exit 1;; esac
 APP=/opt/leetkob
 ETC=/etc/leetkob
 [ "$(id -u)" -eq 0 ] || { echo "Run with sudo." >&2; exit 1; }
@@ -112,13 +117,25 @@ TimeoutStartSec=300
 [Install]
 WantedBy=multi-user.target
 EOF
-install -m 644 "$APP/deploy/leetkob-worker.service" /etc/systemd/system/leetkob-worker.service
+install -m 644 "$APP/deploy/leetkob-worker@.service" /etc/systemd/system/leetkob-worker@.service
+# Before pa5 there was one unit, leetkob-worker.service: stop it so it is not an extra worker.
+if [ -f /etc/systemd/system/leetkob-worker.service ]; then
+  systemctl disable --now leetkob-worker >/dev/null 2>&1 || true
+  rm -f /etc/systemd/system/leetkob-worker.service
+fi
 systemctl daemon-reload
 systemctl enable leetkob-stack >/dev/null
-systemctl enable leetkob-worker >/dev/null
-systemctl restart leetkob-worker
+# Stop instances above WORKERS (when the count goes down), then (re)start 1..WORKERS.
+for unit in $(systemctl list-units --all --plain --no-legend 'leetkob-worker@*.service' | awk '{print $1}'); do
+  n="${unit#leetkob-worker@}"; n="${n%.service}"
+  if [ "$n" -gt "$WORKERS" ] 2>/dev/null; then systemctl disable --now "$unit" >/dev/null; fi
+done
+for n in $(seq 1 "$WORKERS"); do
+  systemctl enable "leetkob-worker@$n" >/dev/null
+  systemctl restart "leetkob-worker@$n"
+done
 
 echo "== 9. Status"
 docker compose --project-name leetkob -f "$APP/compose.pa3.yaml" ps --format '{{.Service}}: {{.State}}'
-systemctl is-active leetkob-worker
+for n in $(seq 1 "$WORKERS"); do echo "leetkob-worker@$n: $(systemctl is-active "leetkob-worker@$n")"; done
 echo "Deployed $COMMIT at https://${DOMAIN} (Caddy fetches the certificate on the first HTTPS request)."
