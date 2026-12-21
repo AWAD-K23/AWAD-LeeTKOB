@@ -1,0 +1,9 @@
+UTC 2026-12-20T12:43:39+00:00
+ 19:43:39 up  9:57,  1 user,  load average: 50.35, 53.45, 49.07
+CPUs 8
+               total        used        free      shared  buff/cache   available
+Mem:            7805        5068         444         600        3191        2736
+Swap:           2048          98        1949
+ 292923 python3 /mnt/c/Users/ADMIN/.local/share/opencode/worktree/d267be/pa5-faq12-deadline-20261220/scripts/pa5-sandbox-audit.py leetkob-sandbox:pa5-a32286d /mnt/c/Users/ADMIN/.local/share/opencode/worktree/d267be/pa5-faq12-deadline-20261220/docs/PA5/evidence/c3/sandbox-audit.jsonl
+pa5c2-1797738300-249317-api-1 0.77% 74.33MiB / 7.623GiB
+pa5c2-1797738300-249317-postgres-1 0.00% 104.2MiB / 7.623GiB

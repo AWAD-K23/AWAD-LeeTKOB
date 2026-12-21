@@ -1,0 +1,6 @@
+=== RUN   TestPublishRequiresDeadline
+    deadline_test.go:195: want HTTP 409, got 200: {"reviewRevision":1,"required":0,"reviewed":0,"pending":0,"incompleteSubmissions":0,"published":true}
+--- FAIL: TestPublishRequiresDeadline (0.81s)
+FAIL
+FAIL	leetkob/backend/internal/api	1.176s
+FAIL

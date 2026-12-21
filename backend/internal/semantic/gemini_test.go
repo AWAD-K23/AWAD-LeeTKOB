@@ -103,6 +103,12 @@ func TestGeminiSendsNumberedLines(t *testing.T) {
 		if !strings.Contains(sent.SystemInstruction.Parts[0].Text, "numbered lines") {
 			t.Fatalf("instruction does not explain numbered lines: %q", sent.SystemInstruction.Parts[0].Text)
 		}
+		if !strings.Contains(sent.SystemInstruction.Parts[0].Text, "not merely an enclosing function header") {
+			t.Fatalf("instruction does not require citing offending lines over enclosing headers: %q", sent.SystemInstruction.Parts[0].Text)
+		}
+		if !strings.Contains(sent.SystemInstruction.Parts[0].Text, "transforming\nthat variable in place is input storage") {
+			t.Fatalf("instruction does not distinguish in-place input variable from extra buffer: %q", sent.SystemInstruction.Parts[0].Text)
+		}
 
 		var prompt struct {
 			Code []struct {

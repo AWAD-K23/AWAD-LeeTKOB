@@ -14,6 +14,8 @@ import (
 	"leetkob/backend/internal/api"
 )
 
+var buildCommit = "dev"
+
 func main() {
 	// Load local settings before checking the required server configuration.
 	if err := loadLocalEnv(); err != nil {
@@ -55,13 +57,19 @@ func main() {
 		port = "8080"
 	}
 
+	commit := os.Getenv("APP_COMMIT")
+	if commit == "" {
+		commit = buildCommit
+	}
+
 	// Start the API server and listen for requests.
 	server := &http.Server{
 		Addr: ":" + port,
 		Handler: (&api.Server{
-			DB:       pool,
-			Sessions: sessions,
-			Origin:   origin,
+			DB:          pool,
+			Sessions:    sessions,
+			Origin:      origin,
+			BuildCommit: commit,
 		}).Routes(),
 		ReadHeaderTimeout: 5 * time.Second}
 

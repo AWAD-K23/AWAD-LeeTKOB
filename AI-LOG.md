@@ -1,5 +1,124 @@
 # AI log
 
+## 2026-12-21 — PA5 version endpoint, footer, and semantic evidence-line fix
+
+- **Version endpoint & footer:** Added unauthenticated `GET /api/version`
+  (`backend/internal/api/version.go`, `version_test.go`) returning
+  `{"commit": ...}`, wired `buildCommit` / `APP_COMMIT` / `VITE_APP_COMMIT`
+  through `deploy/Dockerfile.api`, `deploy/Dockerfile.web`, `compose.pa3.yaml`,
+  and `deploy/vm-bootstrap.sh`, and rendered the commit hash in the web shell
+  footer (`frontend/src/components/layout.tsx`).
+- **Semantic evidence-line precision:** CI run `50656760861` (`live-eval` on
+  `eval/extra`) failed recall at 88.9% (8/9) because one flagged violation cited
+  only the enclosing function header rather than the offending statement inside
+  the body. Updated `systemInstruction` in `backend/internal/semantic/gemini.go`
+  with a general rule requiring citations of the offending statement/construct
+  line itself, and added a unit assertion in `gemini_test.go`.
+- **Verification / boundaries:** Local Go format, `go vet`, Go unit tests, and
+  `npm run check --prefix frontend` passed; live `live-eval` CI, `pa5` tagging,
+  public deployment, and live model cost measurement await push/authorization.
+
+## 2026-12-20 — PA5 isolated integration candidate
+
+- **Base / history:** Started `pa5/integrated-rc-20261220` at verified remote main `0ac368eff00e2fb3d974d1b22446e249277891f6`. Created a distinct local merge for PR #29 head `cc09ea5649d955b5dbf209c4ecd8a9bd7d6c000c`, then a distinct merge for preserved C3 handoff `64fee5924d58f2b496784eb0bc35756fef83e7c9`. Original branches and dirty `main` were not changed. PR #29 remains open remotely; this is local integration only.
+- **Publish reconciliation:** Kept deadline-aware one-time legacy recovery and the C3 server Publish gate, plus student appeals and TA decisions. Restored PR #29's sampled-pass/required-review indicator and immediate publication-readiness invalidation. The combined browser regression retains stale-revision refusal and student visibility while using the current deadline/readiness and appeal-aware result contracts.
+- **Release/security:** Explicitly added `pa5` alongside established tags in the live-eval trigger; ordinary main pushes still skip the paid live-eval job. Advanced only the locked Vite patch from 6.4.5 to 6.4.6 after `npm audit` identified a critical advisory; subsequent audit is clean. Preserved the existing 80-student result as evidence for its original product SHA, not this candidate.
+- **Boundaries:** No push, PR, tag, deployment, provider call, load burst, or submission. Deployment startup/migration path was inspected; rollback requires an owner-approved compatible ref/database plan and was not exercised.
+
+## 2026-12-20 — PA5 C3 instrumentation and local alert recovery
+
+- **Scope / source:** GPT-6 Luna Fast in OpenCode; isolated branch
+  `pa5/faq12-deadline-20261220`. Starting handoff `2aeac8b`; regression RED
+  checkpoints `8e10b60` and `d2cb7aa`; runtime instrumentation
+  `8064bf173bcd4550d4b33c23dfb8fc635e80e8d2`; SLO boundary tests `e56c363`.
+  No push, merge, tag, public deployment, paid provider call or submission.
+  The dirty main `docs/PA3/MEMBER3-HANDOFF.md` was left unchanged.
+- **Changed:** Added fixed-column durable payload-free spans and JSON logs across
+  intake, queue, worker, sandbox, rules, model-stage/call and stored result; TA-
+  scoped dashboard/JSON access; monotonic in-process durations; and persisted
+  cumulative per-lab 95%-within-60s alert transitions. Cross-process queue wait
+  and receipt-to-result SLO are explicitly wall-clock/database measures.
+- **Local rehearsal:** Exact API product source `8064bf1` ran in the reused
+  isolated WSL stack. A fresh submission caused the SLO to FIRE at 1/1; after
+  the restricted real worker returned Accepted late, it remained FIRING. Nineteen
+  sequential timely real sandbox results then produced 20 results with one
+  breach (95% timely) and the persisted alert RESOLVED. Database reconciliation:
+  20 submissions/results, all Accepted, zero model-call rows/charges; model off,
+  queue drained. Evidence: [C3 bundle](docs/PA5/evidence/c3/README.md).
+- **First failure / rejected workaround:** The first separate lab's two-header
+  C++ smoke returned a genuine 23.6s sandbox wall-limit TLE amid measured WSL
+  host load above 50 on 8 CPUs. It remains retained with its actual firing/partial
+  trace; contention is only a plausible contributor. The retry used `<cstdio>`
+  and a two-integer fixture with a genuine `printf` hard rule to reduce compiler
+  work. No sandbox limits or verdicts were relaxed, and the failed result was not
+  rewritten as success.
+- **Privacy / security / cost:** 41 inspected sandbox create events matched the
+  existing image policy: uid 65534, network none, 256 MiB, PID 32, read-only
+  root, all capabilities dropped, no bind mounts, non-privileged and no model
+  key. Local C3 ledger shows zero calls and zero charged microUSD; real-provider
+  behavior, request IDs, usage and cost remain NOT VERIFIED. Public telemetry,
+  autonomous monitor supervision/notifications and marking credentials remain
+  release blockers.
+- **Verification / cleanup:** Full Go/PostgreSQL suite, vet, Go formatting,
+  focused race regressions and frontend lint/format/types/build passed on the
+  implementation candidate; Node harness/monitor syntax, docs links, credential
+  scan and `git diff --check` were rechecked after the live run. Frontend retained
+  two existing Fast Refresh warnings and bundle-size warning. Stopped only the
+  recorded C3 recovery worker; left reused API/web/PostgreSQL and unrelated
+  services intact.
+
+## 2026-12-20 — PA5 real worker flow, load/telemetry preparation, release gates
+
+- **Tool / scope:** GPT-6.1 Sol in OpenCode; local Windows Playwright and Ubuntu-24.04/WSL Docker. Product tested at `a32286d38d579cd25ba97a83f06380f0116fe74f`; evidence harness checkpoint `0453b49`, successful C2 evidence `b2228c4`. Existing isolated Compose project/database reused; dirty main and unrelated services preserved. No push, merge, tag, public deploy, submission or paid call.
+- **Changed — real flow:** Added a repeatable browser harness with separate authenticated contexts, real student submission, real restricted worker, exact-line TA review and actual Publish/appeal controls. Successful run: 11:20:31Z queued, 11:21:27Z student saw Accepted with zero reloads, 11:22:04Z Publish refused pending review, 11:22:08Z Publish stored mark 7, 11:22:17Z open student page showed accepted appeal/mark 10 and reason. Original mark remains 7. Evidence in `docs/PA5/evidence/real-flow/`.
+- **Rejected / caught mistakes:** The first harness relied on the asynchronously populated class dropdown default and created a lab in the TA's other class; student labs were empty. Read-only DB diagnosis showed zero submissions/publications there. Explicitly selecting the class fixed the harness. The second harness omitted the documented backticks around `std::sort`; the worker correctly returned `semantic_pending`, not a hard-rule violation. Retained both failed attempts and reran with a fresh correctly declared lab; never overwrote a verdict or weakened the scanner. These were assistant setup mistakes, not semantic successes.
+- **Changed — load:** Added a zero-dependency Node/container harness, distinct accounts, bounded pre-burst login, stable retry keys, burst/final timing and status reports. Mock protocol test passed. Live sandbox smoke: 3/3 Accepted, zero 5xx/duplicates, 40.512s observed drain, 3 hard-rule violations; database model ledger 0 calls/0 microUSD. Based on that measured serial throughput, a second trusted worker was added for the 80-account run; no claimed single-worker 80 baseline.
+- **Changed — observation and drill:** Inventoried missing native HTTP correlation/spans/dashboard; added external local queue sampling and actual sandbox-create audit. The controlled 35s worker-hold drill fired the oldest-job >30s warning at 11:18:58Z and resolved at 11:19:13Z. It is not the deployed percentile SLO alert. Post-mortem includes the actual evidence and owned follow-ups.
+- **Verified boundary:** Real infinite loop returned TLE after 9,968ms including startup/compilation, before the helper's 20,000ms wall fallback. Actual sandbox audit shows non-root, network none, 256MiB, PID limit 32, read-only root, dropped capabilities, no host binds/key. No claim of FAQ-default parity beyond the measured existing policy.
+- **Release / rejected claims:** Fresh read-only GitHub query: main `0ac368e`, PR #29 OPEN at `cc09ea5`, no `pa5` tag. Prepared local release/rollback/video/ZIP gates; ignored ZIP-only `ACCESS.md`. Did not mistake Dec 23 marking-window end for a verified deadline extension, prior seeded results for a full worker run, or local model-off evidence for paid semantic verification.
+- **Cost / limits:** Model-off local C2 ledger measured 0 calls and 0 charged microUSD. Production provider remains the configured Gemini implementation, but the deployed model, current cap and a fresh real semantic verdict/cost are NOT VERIFIED. Full C3 distributed tracing and public release/video remain blocked. Live 80-account outcome is recorded separately when completed, not inferred from smoke.
+- **Final load measurement:** Actual two-worker burst at 11:25:15Z dispatched 80 distinct students in 117ms; 80 HTTP 201 and 80 Accepted by 11:32:42Z, zero 5xx, duplicate jobs/results or retries. Request p50/p95 1,463/2,003ms; submit-to-observed-final p50/p95 250,753/429,744ms; drain 446,782ms. Read-only DB reconciliation confirms 80 submissions/students/jobs/results and hard-rule violations, zero model calls and zero charged microUSD. This is local hard-rule throughput, not public/semantic-provider verification. During-run screenshot and raw outputs are linked from `load/RESULT.md`.
+- **Final checks / cleanup:** Full Go suite against isolated PostgreSQL 17, vet, Go formatting, frontend lint/format/types/build and Node harness test passed. Frontend retained two Fast Refresh warnings and a bundle-size warning. Stopped exactly the two rehearsal workers and the two external observers; left the reused API/web/PostgreSQL stack healthy and all unrelated services intact. No production behavior changed in these evidence commits.
+- **Rejected — reporting:** The first post-mortem draft paired the earlier failed attempt with the later retained worker log. Evidence review caught the mismatch; the final timeline uses the successful run's single submission ID, retained log and 56.8s observation. Also rejected equating C4's 15-minute pass with the proposed 60s SLO: the measured burst p95 429.744s fails that target.
+
+## 2026-12-20 - PA5 FAQ-13/14 appeals
+
+- **Scope:** Continued from `0b1b5266f1cc59415b405dfe410f7151c4cf85c5` on the isolated `pa5/faq12-deadline-20261220` worktree. No push, merge, tag, deployment, submission or paid call.
+- **Contract:** One appeal per current published deduction through day seven, with a sentence; assigned TA gives a reason for acceptance or rejection; rejection is terminal. `published_results` remains the original snapshot and later marks use append-only adjustment history. Manual correction is a separate operation.
+- **Test-first:** PostgreSQL HTTP tests failed before production code because published result mark fields and appeal/manual-mark routes were absent. Test-only checkpoint `2c158ee`. Added concurrent duplicate appeal and accept/reject decision coverage; the appeal race test passed ten repetitions and under Go race detection.
+- **Changed:** Added appeal and append-only mark-adjustment migration, owner/assigned-TA guarded endpoints, per-deduction statuses and mark history, plus student polling and TA decision/manual-correction UI. The current score composes accepted appeals and later manual corrections without mutating the baseline.
+- **Local rehearsal:** Private PostgreSQL 18 and temporary accounts/data only. Pre-publication request returned 409, cross-student request 404, accepted and rejected decisions 200, reopen attempt 409, manual correction 200. Student result returned current mark 8, original mark 5, both appeal outcomes/reasons, and appeal/manual histories (5→7, 7→8).
+- **C2 browser evidence follow-up:** After the initial OpenCode browser click transport failed with `DOM.getNodeForLocation`, Playwright used separate authenticated student/TA contexts and successfully clicked the student appeal controls plus TA **Accept and remove deduction** and **Reject appeal** controls. The student result page remained open during both TA decisions and polling updated it to current 7 / 10 (original 5 / 10), both statuses and reasons, without reload. Reopen returned 409. Screenshots and Playwright JSON are in `docs/PA5/evidence/`. This was seeded data, not judge-to-Publish; no paid semantic verification was run.
+- **Verification:** `go -C backend test ./... -count=1`, appeal-focused `go test -race`, `go vet`, Go formatting, `npm run check --prefix frontend`, and `git diff --check` passed. Frontend check emitted two existing Fast Refresh warnings and a chunk-size warning.
+- **Commits:** Test RED `2c158ee`; API/migration `e4bb0464f3ab6f0740141f21ab98d21acd6312b2`; UI/docs `fb5716a6095457c2263bbb651b850f8081080d6e`.
+- **Cleanup / evidence:** Stopped the private API, frontend and PostgreSQL processes after the final Playwright run; verified ports 8080, 5173 and 55434 have no listeners. Retained the isolated temporary database files, without deleting them. See [appeal verification](docs/PA5/FAQ13-14-APPEALS-VERIFICATION.md) and [publication contract](docs/contract/publication.md). No remote Git operations.
+
+## 2026-12-20 - PA5 FAQ-02/03 Publish admission readiness barrier
+
+- **Scope:** Continued locally from `d06a5182443f2b600b226d347a3e0bc4f24e6776` on `pa5/faq12-deadline-20261220`. No push, deployment, paid call, or rehearsal-stack change.
+- **Contract check:** Official FAQ-02 says the latest pre-deadline submission counts irrespective of verdict and the queue is provisional until cutoff. FAQ-03 explicitly uses server receipt rather than judging completion. FAQ-12 requires elapsed deadline and completed TA review; repeat Publish is idempotent and does not alter prior publication. Existing contract also gates incomplete judging.
+- **Test-first:** PostgreSQL regression `0801c98` failed before the fix because Publish returned 200 with an empty snapshot while a pre-cutoff receipt handler was held. Barrier implementation `6f086d4` made Publish wait for registrations to drain before its existing locked guards. Final review found session middleware ran before handler registration; PostgreSQL regression `17a95f3` failed because that request was not registered, and `f71fe5e` moved registration and trusted timestamp capture to the outer API wrapper before session loading. The receipt timestamp and `< deadline` decision remain unchanged. `ede4ae6` covers concurrent drain, context cancellation, retry, malformed-body and job-insert rollback cleanup.
+- **Stable Publish:** FAQ-12 audit found repeat Publish upserted `published_at`. PostgreSQL regression `a8cc3fe` failed against that behavior; implementation now returns the existing publication unchanged for the same current revision.
+- **Current race coverage:** The in-flight Publish cannot commit while admission is outstanding; after admission it cannot pass an incomplete job or required TA review. After judging and TA review complete, a subsequent Publish includes the on-time submission. Matching post-cutoff retry replays the original 201; mismatch stays 422; a new late key is rejected without changing current published results.
+- **Topology assumption:** The readiness barrier is in-memory per `api.Server`. All submission and Publish traffic for a lab must route to the same live API process. It does not cover horizontal API replicas or process loss during an in-flight request; a shared durable ingress/admission protocol is needed for those topologies. This assumption and limit are in [publication contract](docs/contract/publication.md) and [verification](docs/PA5/FAQ02-03-SUBMISSION-FREEZE-VERIFICATION.md).
+- **Verification:** `go -C backend test ./... -count=1` passed with private PostgreSQL; the focused in-flight Publish regression passed three consecutive runs; `go -C backend vet ./...`, `node scripts/check-go-format.mjs`, and `git diff --check` passed. Appeals remain separate.
+
+## 2026-12-20 - PA5 FAQ-02/03 submission admission and population
+
+- **Scope:** Local slice on `pa5/faq12-deadline-20261220`. No push, merge, tag, deployment, paid call, or rehearsal-stack change. Appeals remain separate.
+- **Changed:** New submissions use one trusted server receipt instant, reject equality/after cutoff without rows/jobs/keys, preserve no-deadline compatibility and idempotent replay/mismatch ordering. Review, progress and Publish now select the latest strictly pre-deadline eligible attempt (or any attempt without a deadline), with deterministic `(created_at,id)` ordering. Older/late attempts remain read-only.
+- **Test-first commits:** Admission RED `6089f0d` then implementation `c000921`; replay characterization `8ea9034`; latest eligible population RED `6ac9f66` then shared selector and review/Publish/student-mark coverage `b8d3b3d`; Publish race RED `f8a72c0`.
+- **Verified race conflict:** A pre-cutoff receipt (`deadline−1µs`) paused before admission while Publish acquires/commits the lab lock first then returns 201 and inserts a submission/job. The active publication remains stored but no longer matches the current review revision. Rejecting the request violates strict FAQ receipt semantics; accepting it invalidates the published revision. Existing lock alone cannot settle this. A passing characterization and exact outcome are documented in [verification](docs/PA5/FAQ02-03-SUBMISSION-FREEZE-VERIFICATION.md); do not claim the freeze is complete pending product policy.
+- **Environment/limits:** Private PostgreSQL 18 cluster at `127.0.0.1:55433`, isolated from rehearsal Compose. Full verification/checkpoint still in progress; no external operations.
+
+## 2026-12-20 - PA5 FAQ-12 deadline and legacy recovery
+
+- **Scope:** Continued only in isolated branch `pa5/faq12-deadline-20261220` from the approved development base. No push, merge, tag, deployment, paid model call, or rehearsal-stack/Docker change.
+- **Changed:** Added nullable deadline creation contract and Publish time guard, then one-time assigned-TA recovery for never-published NULL-deadline labs. Migration `00010_deadline_configuration.sql` stores actor/time/NULL→explicit audit; the lab lock serializes recovery with Publish. API exposes server-calculated deadline/review readiness. New-lab UI requires a local-time deadline and sends UTC; TA review UI offers one-time recovery and explains both early Publish and historical-publication refusal. At this handoff point PR #29 had been inspected and was left untouched/unmerged; it was integrated later only in the separate local candidate documented below.
+- **Test-first checkpoints:** Deadline creation RED/GREEN `8d36c4d`/`3ccf75f`; missing-deadline Publish `5202d18`/`e0d8e8b`; clock boundary `4087f99`/`05cce1b`; strict timestamp `627e0c9`/`74560aa`. Companion config/audit `ad1f866`/`e335d3c`; publication/concurrency `e59507c`/`c0672b2`; readiness `05b7543`/`c405761`; UI `ce3d5e6`/`4189971`; history explanation `0500867`, `f8ea33f`/`cb56aab`.
+- **Verified:** Full Go/PostgreSQL suite, `go vet`, Go format and whitespace checks passed. All 14 Playwright tests passed. A separate signed-in browser smoke used the actual Go API and private PostgreSQL to configure a legacy lab; SQL confirmed the persisted deadline and one audit row. Frontend lint/typecheck/build passed; lint/build emitted existing warnings. `npm run format:check` remains blocked solely by unchanged `frontend/src/style.css`, which also fails when checked at Git HEAD. `npm ci` reported three dependency advisories (one high, two critical); no dependency upgrade was bundled.
+- **Limits:** The temporary native PostgreSQL cluster, API, smoke account and temporary browser test were stopped/removed. Late-submission admission/counting semantics and appeals are separate slices. This is not full C2, release approval, deployment, or independent review. See [verification](docs/PA5/FAQ12-DEADLINE-VERIFICATION.md) and [contract](docs/contract/publication.md).
+
 ## 2026-11-27 - Follow-up CI failure and independent confirmation
 
 - **Tool / task:** Codex; diagnose reported job 140631667610 without new paid calls. Existing run 46036066453 failed: official 1 wrongful, 36/37 recall, 2/102 unsure; own cases passed. All 77 calls have IDs/known usage, US$0.043797 estimated. Downloaded raw artifacts locally and retained a [compact audit](docs/PA4/evidence/confirmation-repeat-failure.json).
@@ -44,120 +163,6 @@
 - **Tool / task:** Codex; implement TA review, explain system flows and reconcile handoffs.
 - **Changed / verified:** Added latest-counted review queue/history/UI with server-side class ownership, exact evidence and TA-selected deductions. User ran the focused PostgreSQL API contract successfully in Ubuntu WSL/Docker; this was not deployed UI proof. Publish was added later in PA4.
 - **Human direction / documentation:** User requested general architecture explanations and removal of evaluation scores/costs from overview guides. Consolidated seven guides into [architecture](docs/architecture/README.md), updated README/database references and checked links/source excerpts without presenting planned Publish/sampling as implemented. Sixteen pre-existing historical PA2 broken links were outside that cleanup. No model calls/deployment were needed.
-
-## 2026-11-22 - PA3 Member 2 foundation and evaluation
-
-- **Tool / task:** Codex; checker, Gemini adapter, durable worker accounting, syntax coverage and generic online/offline evaluator.
-- **Changed:** Strict schema/exact evidence checks, line-preserving comment removal, identity redaction, bounded requests and sanitized audit records; model off by default. Migration 00005 adds lab-locked reservations before calls, replacing them with known cost or retaining unknown/crashed reservations across restarts. API/sandbox get no key. Five-second cancellable pacing respects the reported 15 RPM quota within this process, not other key users.
-- **Rejected / human role:** User entered settings privately and authorized real verification; assistant changed no provider limits. Rejected real unit-test calls, in-memory-only budgets, unreserved retries, treating unknown usage as free, and inferring cap verification from a saved key. The lab ledger tracks this application, not provider-console spending or other applications.
-- **Datasets / offline checks:** Pinned 128 lecturer files to `552c811db2d35a23d641bc4fdffc1ac120be1a28`, recorded hashes, and added five independently labelled Accepted cases. Expanded libclang statement/type/macro/alias bans without dev-specific rules. Labels never enter the checker. Model-off official result: 0 wrongful, 15/37 recall, 47/102 unsure; own: 0 wrongful, 40% recall, 50% unsure. Both scorer exits were 1. Fixed tmpfs-output capture/archive buffering without changing data. Go format/vet, fake-provider, PostgreSQL accounting/lease, Docker attacks/syntax and hash checks passed.
-- **Real smoke:** Checker smoke (original files retained in Git history through `1b8fdb3`) returned exact evidence/provider ID (US$0.000220); [worker smoke](eval/runs/real-worker/) stored Accepted and separate hard-rule/model passes, removed identity from comment/literal (US$0.000444). Added worker --once; no marks published or worker left polling.
-- **Original real failure:** [Dev run](eval/runs/real-dev/) produced 102 predictions: 0 wrongful, 21/37 recall (56.8%), 31/102 unsure (30.4%), scorer exit 1. Of 34 calls, 29 had IDs/known usage and five HTTP 503s had neither. Later budget blocks stayed unsure; peak rate 12/minute. Failures were preserved without retries or label/scorer changes.
-- **Costs:** [Summarizer](scripts/summarize-model-run.mjs) records 22,841 input / 2,536 output tokens for 29 known calls: US$0.013204; extrapolating one call per submission to 80 was US$0.036425. Unknown 503 usage is excluded; US$2.392065 retained reservation is a conservative local charge, not a bill. Later numbered-line run: 0 wrongful, 35/37 recall, 2/102 unsure, 39 known-ID calls, US$0.020851 (deployment fix attributed below). PA4 confirmation changes the old one-call estimate. Historical pricing was checked against [Google pricing](https://ai.google.dev/gemini-api/docs/pricing#gemini-3.5-flash-lite) on 22 November.
-- **Evidence / limits:** [Progress](docs/PA3/MEMBER2-PROGRESS.md), [handoff](docs/PA3/MEMBER2-HANDOFF.md), [checker](backend/cmd/checker/), [worker accounting](backend/internal/worker/model.go). Local completion did not establish public deployment, Member 3 acceptance or held-out performance.
-
-## 1. Local PostgreSQL port
-
-- **Task:** Start the local PostgreSQL service.
-- **Problem:** Docker could not bind host port 5432 during setup.
-- **Changed:** The assistant changed the host port to 5433, updated the connection instructions, and confirmed PostgreSQL accepted connections. `AGENTS.md` records the port so the team uses the working setup.
-- **Evidence:** `compose.yaml` and `README.md`; the first repository commit preceded this change.
-
-## 2. Example environment file
-
-- **Task:** Prepare local configuration while following the PA2 rubric.
-- **Problem:** `.env.example` contained values, while the rubric requires variable names without values.
-- **Changed:** The assistant copied the local settings to ignored `.env` and cleared the values from `.env.example`. `AGENTS.md` now states this convention.
-- **Evidence:** `.env.example` and `.gitignore`; see the current change history for the setup update.
-
-## 3. Framework choice
-
-- **Task:** Discuss a frontend and backend stack.
-- **Rejected:** The user rejected the assistant's recommendation to use Next.js for the backend, preferring a backend-focused design.
-- **Changed:** The plan uses React with TypeScript and a separate Go backend.
-- **Evidence:** `docs/PA2-PLAN.md`, step 1; repository setup commit `aa16e18`.
-
-## 2026-11-08 — 4. Submission setup: login, enrollment and `POST /labs/{labId}/submissions` (H2, commit `2c7e6ef`, PR #3)
-Tool: Codex
-Asked for: implement login, enrollment and the submission endpoint with a simple PostgreSQL queue, following `docs/contract/submissions.md`.
-Kept: SCS sessions stored in PostgreSQL, versioned migrations, and the submission and its pending job inserted in one transaction; PostgreSQL contract checks run in an isolated temporary schema. The second migration (`00002_source_bytes.sql`) stores source as bytes, because PostgreSQL `text` cannot hold a NUL byte while the contract allows one in `source`; a contract check verifies the bytes are preserved.
-Changed: No separate human rewrite is recorded for this task. The assistant's NUL-byte storage correction is included under Kept.
-Rejected: None recorded.
-By hand: The team selected the endpoint and contract; the available record does not attribute further hand edits to a member.
-
-## 2026-11-09 — 5. H1/H2 contract follow-up (commit `2b18a48`, PR #5)
-Tool: Codex
-Asked for: recheck H1/H2 against the frozen submission contract at `9f25fab`, and add the missing contract tests.
-Kept: the duplicate-Origin finding — the handler accepted two `Origin` values when the first matched, although contract §4 says "exactly the configured application origin". The new `TestOriginMustMatchConfiguredValue` failed first (`api_test.go:67: multiple Origin values accepted`), then `validOrigin` was changed to require exactly one matching value. Also kept the expanded PostgreSQL HTTP tests: every error type's status, type and title, check order, ownership/enrollment, idempotency, rollback, source boundaries and expired sessions. Red and green runs: `docs/PA2-H1-H2-VERIFICATION.md`. The tests and `server.go` changed in the same commit; the tests got stricter (no assertion weakened) and the contract text did not change, because the code was the part that disagreed with it. The original red run from before the endpoint was implemented was never kept; this follow-up does not replace it.
-Changed: No separate human rewrite is recorded. The assistant made the Origin fix and added assertions against the existing contract.
-Rejected: None recorded.
-By hand: The team requested the contract comparison; the available record does not attribute further hand edits to a member.
-
-## 6. PA2 checks and CI
-
-- **Task:** Add the highest-priority reproducible checks and a required-ready quality gate, following the course harness Session 7 guidance.
-- **Changed:** Codex added frontend lint/format/type/build commands, a Go format check, CI jobs for Go/PostgreSQL and frontend checks, a full-history secret scan, and a separate Playwright shell check. README and `AGENTS.md` now list the commands CI runs. The lockfile audit exposed a moderate `minimatch` advisory in the lint toolchain; a scoped override removed the reported findings.
-- **Changed after CI review:** The first Gitleaks PR run returned HTTP 403 because the security job lacked pull-request read permission. Codex added only `pull-requests: read` to that job; the subsequent CI run passed. This was a workflow-permission failure, not a deliberate contract-break demonstration.
-- **Observed:** Running Vite from the requested local `PA#2` path fails because `#` in that filesystem path is parsed as a URL fragment. Fresh-clone checks passed from a path without `#`; the Windows path limitation is recorded in `docs/PA2-QUALITY-GATE-VERIFICATION.md`.
-- **Evidence:** Verification commit `90b68ef` passed `gates`, `secret-history`, and `e2e` in [run 42661351986](https://github.com/longtoZ/AWAD-LeeTKOB/actions/runs/42661351986); the Go log shows 5 unit tests and 46 contract subtests. Codex then temporarily bypassed the enrollment check in code-only commit `3d030a5`; `gates` failed on the unenrolled/missing-lab cases in [run 42661114861](https://github.com/longtoZ/AWAD-LeeTKOB/actions/runs/42661114861). Restoring the guard in `90b68ef` produced the green run. This demonstrates that the tests catch this defect; it does not prove that GitHub blocked a merge.
-- **Status at that time:** Branch protection and public visibility were still unresolved. They were established later on 10 November; see `PA2.md` and PR #10. The proposed US$10 provider budget was not an enforced spending cap.
-
-## 2026-11-10 — H3: protected merge block and deliberate contract break (Pham Bao Huy)
-Tool: Claude Code (Claude Opus 5.5).
-Asked for: check my PA#2 tasks (H1–H4) against the rubric and finish H3: a red required check that blocks a merge, then the commit that turns it green.
-Kept: the finding that every refusal test checked only the problem response, and that the replay test counted jobs for the first submission ID only, so a handler that wrote a second submission and job on a retry and still replayed the stored `201` stayed green. Kept the before/after row-count checks (PR #9, tests only, +30 lines, nothing removed) and the code-only replay break `22030bc` (PR #10). Before opening PR #10 the assistant checked the claim both ways in throwaway postgres:17 / Go 1.26 containers: the old test file passed against the break, the new one failed on `creation_and_replay` and `key_retained_after_23_hours`.
-Changed: nothing in the code or tests. I read the diff of PR #9 (30 added lines, no assertion removed) and of `22030bc` before pushing, and checked that PR #10 touched only `submission.go`.
-Rejected: repeating the enrollment-guard break from the team handoff (PR #7). That break was already shown red in run 42661114861, so a second one would prove nothing new; the replay break showed a hole the old tests could not catch.
-By hand: opened and merged PR #9 and PR #10; checked that the required `gates` check blocked the merge and took the screenshot; chose which break to make. No additional hand work is recorded.
-
-## 2026-11-10 — PA#2 evidence and hand-in preparation
-Tool: Codex (this task).
-Asked for: resolve the remaining PA#2 gaps against the live rubric and prepare a submission ZIP.
-Kept: the existing contract, tests, and red/green PR evidence. A fresh second reader identified the duplicate write at `submission.go:230–235` in the deliberate-break commit against contract §4; it did not run CI. No product implementation was generated in this task.
-Changed: corrected stale status in `PA2.md` and the self-assessment, replaced unfilled historical log prompts with explicit "not recorded" statements, and aligned the report with confirmed team IDs and live evidence.
-Rejected: treating the draft 80/100, an unverified spending cap, or an uncited product-owner answer as established facts.
-By hand: Tran Anh Khoa supplied the team's three student IDs. Further team review of the final score and archive is not recorded here.
-
-## 2026-11-11 — Gemini project spend-cap evidence
-Tool: Codex (this task), using screenshots supplied by the user.
-Asked for: update the PA#2 permissions-and-secrets evidence based on Google AI Studio screenshots.
-Changed: saved screenshots showing the `AWAD-LeeTKOB` project identity, linked billing/paid-tier setup, and a ₫100,000 monthly project spend cap. Updated the README, PA2 evidence page, and self-assessment. The score claims the rubric's top band while disclosing Google's experimental cap and approximate 10-minute billing delay, which can permit overages.
-By hand: the screenshots were supplied by the user. No API key value or identifier was added to the repository; model integration is not implemented.
-
-## 2026-11-11 — Remaining PA#2 rubric evidence
-Tool: Codex (this task).
-Asked for: close the remaining self-assessment gaps for commands, protected CI, and the endpoint contract.
-Kept: the README commands and CI workflow, existing red/green PR #10 evidence, active main ruleset, and the frozen submission behavior. No application code, tests, test data, or labels were changed.
-Changed: recorded a clean local run of every documented check from a path without `#`; documented the post-protection main history and linked PRs #9–#13; added contract source and cookie-jar notes distinguishing the class brief from team choices and stating that no product-owner FAQ answer is relied on. Updated the draft claims for criteria 3–5 to 10/10, 20/20, and 25/25 respectively. The draft total is 98/100 pending merge and final tag/package.
-Verified: frontend install/check, Go format/vet/PostgreSQL tests, dependency audit, and Playwright browser smoke test passed locally. The main branch history and active ruleset were read from GitHub; no external changes were made.
-
-## 2026-11-11 — Self-assessment rubric calibration
-Tool: Codex (this task), comparing the report against the supplied PA#2 rubric.
-Changed: revised the draft total from 98/100 to 100/100. Criterion 6's full-credit band requires contract-error/ownership/idempotency coverage in required CI and a deliberate red/green break; uncertain-commit fault injection is not listed. Criterion 7's five-point description requires named tools/tasks and specific Changed/Rejected entries, which the log contains. Kept the absent fault-injection test and missing historical H1/H2 evidence disclosed as limits, without using them to deduct points the rubric does not specify.
-Rejected: treating the rubric's ±10 self-assessment tolerance as permission to inflate a score; the updated score is based on the written full-credit descriptions. If the instructor awards 98, the 2-point difference is within the rubric's no-adjustment range.
-
-## 2026-11-11 — Clarify browser test setup
-Tool: Codex, following read-only review of the PA#2 evidence changes.
-Changed: separated the Playwright test command from browser installation in README and clarified that Windows/macOS and Linux CI need different browser setup flags, while both run the same `npm run e2e --prefix frontend` check.
-Kept: the existing local test result and the CI workflow command; no application or test files changed.
-
-## 2026-11-21 - PA3 Member 1 backend, UI, sandbox and handoff
-
-- **Tool / task:** Codex and official shadcn CLI; class/lab setup, student submission/status, persistent worker, syntax rules and connected React screens.
-- **Changed:** Migrations 00003-00004; admin/TA/class/student ownership; transactional lab/test/constraint creation; lease/fencing worker with restart recovery and one atomic result set. Hard rules run after Accepted; semantic checks were then pending. UI includes role forms, accessible repeated fields, idempotent retry and status polling; student status exposes no deductions.
-- **Sandbox:** Non-root/read-only Docker, no network/secrets/socket/mounts; CPU/memory/swap/process/time/output limits and whole-container cleanup. Nine real C++ attacks passed; memory test writes and reads allocation, output bounded to 64 KiB. libclang tests cover calls, comments/strings, namespaces, includes, using declarations and macros. Failed analysis stays unsure without model fallback.
-- **Verified:** Local Go format/vet/PostgreSQL/Docker tests passed, including API-to-worker C++, queue restart, stale/duplicate lease refusal and single results. Frontend lint/format/types/build and three Playwright flows passed (two generated-component Fast Refresh warnings). Deployment images/local stack built: frontend HTTP 200, unauthenticated identity HTTP 401. Added CI Docker/PostgreSQL and pa3 triggers with no ignored failures; no remote run/public deployment was claimed then.
-- **Evidence / limits:** [Handoff](docs/PA3/MEMBER1-HANDOFF.md), [plan](docs/PA3/PA3-PLAN.md), [check script](scripts/test-pa3.ps1), [deployment](deploy/), [sandbox attacks](backend/internal/sandbox/testdata/). PostgreSQL host port 5433; model off by default. Completed implementation checklist did not imply receiving-member acceptance.
-
-## 2026-11-23 — Repair secret-history license failure
-
-- **Tool:** Codex.
-- **Asked for:** Resolve the reported Gitleaks Action failure requiring `GITLEAKS_LICENSE`.
-- **Changed:** Replaced the licensed Action wrapper with standalone MIT-licensed Gitleaks CLI v8.30.1. CI verifies the pinned Linux archive checksum, retains full-history checkout and the `secret-history` job name, redacts findings, and fails on leaks or scanner errors. Removed the unused PR-read permission and documented the command in README.
-- **Rejected:** Disabling the scanner, suppressing failures, adding a baseline to hide findings, or requiring license provisioning for the standalone scanner. No scan rules or existing tests were weakened.
-- **Verified:** Parsed workflow YAML and checked full checkout, scan arguments and failure propagation. Downloaded the official Windows CLI to a temporary folder and verified its release SHA-256. It scanned all 66 local commits with no leaks. A separate temporary Git repository passed when clean and failed with exit 1 after a synthetic token was committed and then removed from HEAD, confirming historical detection. No real credentials were used in the fixture.
-- **Limits:** The Linux install step and remote GitHub run have not been executed here; local validation used the same CLI release on Windows. No commit, push or remote CI success is claimed.
-- **Sources:** [Action licensing](https://github.com/gitleaks/gitleaks-action#environment-variables), [CLI documentation/license](https://github.com/gitleaks/gitleaks/tree/v8.30.1), [release checksums](https://github.com/gitleaks/gitleaks/releases/tag/v8.30.1).
 
 ## 2026-11-24 — PA3 FAQ-09 unsure reasons
 
@@ -219,3 +224,116 @@ Kept: The draft claims 92 / 100. Checks behind it: 39/39 logged prompts carry pr
 Changed: none
 Rejected: none
 By hand: recorded and uploaded the video, took the screenshot
+## 2026-11-23 — Repair secret-history license failure
+
+- **Tool:** Codex.
+- **Asked for:** Resolve the reported Gitleaks Action failure requiring `GITLEAKS_LICENSE`.
+- **Changed:** Replaced the licensed Action wrapper with standalone MIT-licensed Gitleaks CLI v8.30.1. CI verifies the pinned Linux archive checksum, retains full-history checkout and the `secret-history` job name, redacts findings, and fails on leaks or scanner errors. Removed the unused PR-read permission and documented the command in README.
+- **Rejected:** Disabling the scanner, suppressing failures, adding a baseline to hide findings, or requiring license provisioning for the standalone scanner. No scan rules or existing tests were weakened.
+- **Verified:** Parsed workflow YAML and checked full checkout, scan arguments and failure propagation. Downloaded the official Windows CLI to a temporary folder and verified its release SHA-256. It scanned all 66 local commits with no leaks. A separate temporary Git repository passed when clean and failed with exit 1 after a synthetic token was committed and then removed from HEAD, confirming historical detection. No real credentials were used in the fixture.
+- **Limits:** The Linux install step and remote GitHub run have not been executed here; local validation used the same CLI release on Windows. No commit, push or remote CI success is claimed.
+- **Sources:** [Action licensing](https://github.com/gitleaks/gitleaks-action#environment-variables), [CLI documentation/license](https://github.com/gitleaks/gitleaks/tree/v8.30.1), [release checksums](https://github.com/gitleaks/gitleaks/releases/tag/v8.30.1).
+
+## 2026-11-22 - PA3 Member 2 foundation and evaluation
+
+- **Tool / task:** Codex; checker, Gemini adapter, durable worker accounting, syntax coverage and generic online/offline evaluator.
+- **Changed:** Strict schema/exact evidence checks, line-preserving comment removal, identity redaction, bounded requests and sanitized audit records; model off by default. Migration 00005 adds lab-locked reservations before calls, replacing them with known cost or retaining unknown/crashed reservations across restarts. API/sandbox get no key. Five-second cancellable pacing respects the reported 15 RPM quota within this process, not other key users.
+- **Rejected / human role:** User entered settings privately and authorized real verification; assistant changed no provider limits. Rejected real unit-test calls, in-memory-only budgets, unreserved retries, treating unknown usage as free, and inferring cap verification from a saved key. The lab ledger tracks this application, not provider-console spending or other applications.
+- **Datasets / offline checks:** Pinned 128 lecturer files to `552c811db2d35a23d641bc4fdffc1ac120be1a28`, recorded hashes, and added five independently labelled Accepted cases. Expanded libclang statement/type/macro/alias bans without dev-specific rules. Labels never enter the checker. Model-off official result: 0 wrongful, 15/37 recall, 47/102 unsure; own: 0 wrongful, 40% recall, 50% unsure. Both scorer exits were 1. Fixed tmpfs-output capture/archive buffering without changing data. Go format/vet, fake-provider, PostgreSQL accounting/lease, Docker attacks/syntax and hash checks passed.
+- **Real smoke:** Checker smoke (original files retained in Git history through `1b8fdb3`) returned exact evidence/provider ID (US$0.000220); [worker smoke](eval/runs/real-worker/) stored Accepted and separate hard-rule/model passes, removed identity from comment/literal (US$0.000444). Added worker --once; no marks published or worker left polling.
+- **Original real failure:** [Dev run](eval/runs/real-dev/) produced 102 predictions: 0 wrongful, 21/37 recall (56.8%), 31/102 unsure (30.4%), scorer exit 1. Of 34 calls, 29 had IDs/known usage and five HTTP 503s had neither. Later budget blocks stayed unsure; peak rate 12/minute. Failures were preserved without retries or label/scorer changes.
+- **Costs:** [Summarizer](scripts/summarize-model-run.mjs) records 22,841 input / 2,536 output tokens for 29 known calls: US$0.013204; extrapolating one call per submission to 80 was US$0.036425. Unknown 503 usage is excluded; US$2.392065 retained reservation is a conservative local charge, not a bill. Later numbered-line run: 0 wrongful, 35/37 recall, 2/102 unsure, 39 known-ID calls, US$0.020851 (deployment fix attributed below). PA4 confirmation changes the old one-call estimate. Historical pricing was checked against [Google pricing](https://ai.google.dev/gemini-api/docs/pricing#gemini-3.5-flash-lite) on 22 November.
+- **Evidence / limits:** [Progress](docs/PA3/MEMBER2-PROGRESS.md), [handoff](docs/PA3/MEMBER2-HANDOFF.md), [checker](backend/cmd/checker/), [worker accounting](backend/internal/worker/model.go). Local completion did not establish public deployment, Member 3 acceptance or held-out performance.
+
+## 2026-11-21 - PA3 Member 1 backend, UI, sandbox and handoff
+
+- **Tool / task:** Codex and official shadcn CLI; class/lab setup, student submission/status, persistent worker, syntax rules and connected React screens.
+- **Changed:** Migrations 00003-00004; admin/TA/class/student ownership; transactional lab/test/constraint creation; lease/fencing worker with restart recovery and one atomic result set. Hard rules run after Accepted; semantic checks were then pending. UI includes role forms, accessible repeated fields, idempotent retry and status polling; student status exposes no deductions.
+- **Sandbox:** Non-root/read-only Docker, no network/secrets/socket/mounts; CPU/memory/swap/process/time/output limits and whole-container cleanup. Nine real C++ attacks passed; memory test writes and reads allocation, output bounded to 64 KiB. libclang tests cover calls, comments/strings, namespaces, includes, using declarations and macros. Failed analysis stays unsure without model fallback.
+- **Verified:** Local Go format/vet/PostgreSQL/Docker tests passed, including API-to-worker C++, queue restart, stale/duplicate lease refusal and single results. Frontend lint/format/types/build and three Playwright flows passed (two generated-component Fast Refresh warnings). Deployment images/local stack built: frontend HTTP 200, unauthenticated identity HTTP 401. Added CI Docker/PostgreSQL and pa3 triggers with no ignored failures; no remote run/public deployment was claimed then.
+- **Evidence / limits:** [Handoff](docs/PA3/MEMBER1-HANDOFF.md), [plan](docs/PA3/PA3-PLAN.md), [check script](scripts/test-pa3.ps1), [deployment](deploy/), [sandbox attacks](backend/internal/sandbox/testdata/). PostgreSQL host port 5433; model off by default. Completed implementation checklist did not imply receiving-member acceptance.
+
+## 2026-11-11 — Gemini project spend-cap evidence
+Tool: Codex (this task), using screenshots supplied by the user.
+Asked for: update the PA#2 permissions-and-secrets evidence based on Google AI Studio screenshots.
+Changed: saved screenshots showing the `AWAD-LeeTKOB` project identity, linked billing/paid-tier setup, and a ₫100,000 monthly project spend cap. Updated the README, PA2 evidence page, and self-assessment. The score claims the rubric's top band while disclosing Google's experimental cap and approximate 10-minute billing delay, which can permit overages.
+By hand: the screenshots were supplied by the user. No API key value or identifier was added to the repository; model integration is not implemented.
+
+## 2026-11-11 — Remaining PA#2 rubric evidence
+Tool: Codex (this task).
+Asked for: close the remaining self-assessment gaps for commands, protected CI, and the endpoint contract.
+Kept: the README commands and CI workflow, existing red/green PR #10 evidence, active main ruleset, and the frozen submission behavior. No application code, tests, test data, or labels were changed.
+Changed: recorded a clean local run of every documented check from a path without `#`; documented the post-protection main history and linked PRs #9–#13; added contract source and cookie-jar notes distinguishing the class brief from team choices and stating that no product-owner FAQ answer is relied on. Updated the draft claims for criteria 3–5 to 10/10, 20/20, and 25/25 respectively. The draft total is 98/100 pending merge and final tag/package.
+Verified: frontend install/check, Go format/vet/PostgreSQL tests, dependency audit, and Playwright browser smoke test passed locally. The main branch history and active ruleset were read from GitHub; no external changes were made.
+
+## 2026-11-11 — Self-assessment rubric calibration
+Tool: Codex (this task), comparing the report against the supplied PA#2 rubric.
+Changed: revised the draft total from 98/100 to 100/100. Criterion 6's full-credit band requires contract-error/ownership/idempotency coverage in required CI and a deliberate red/green break; uncertain-commit fault injection is not listed. Criterion 7's five-point description requires named tools/tasks and specific Changed/Rejected entries, which the log contains. Kept the absent fault-injection test and missing historical H1/H2 evidence disclosed as limits, without using them to deduct points the rubric does not specify.
+Rejected: treating the rubric's ±10 self-assessment tolerance as permission to inflate a score; the updated score is based on the written full-credit descriptions. If the instructor awards 98, the 2-point difference is within the rubric's no-adjustment range.
+
+## 2026-11-11 — Clarify browser test setup
+Tool: Codex, following read-only review of the PA#2 evidence changes.
+Changed: separated the Playwright test command from browser installation in README and clarified that Windows/macOS and Linux CI need different browser setup flags, while both run the same `npm run e2e --prefix frontend` check.
+Kept: the existing local test result and the CI workflow command; no application or test files changed.
+
+## 2026-11-10 — H3: protected merge block and deliberate contract break (Pham Bao Huy)
+Tool: Claude Code (Claude Opus 5.5).
+Asked for: check my PA#2 tasks (H1–H4) against the rubric and finish H3: a red required check that blocks a merge, then the commit that turns it green.
+Kept: the finding that every refusal test checked only the problem response, and that the replay test counted jobs for the first submission ID only, so a handler that wrote a second submission and job on a retry and still replayed the stored `201` stayed green. Kept the before/after row-count checks (PR #9, tests only, +30 lines, nothing removed) and the code-only replay break `22030bc` (PR #10). Before opening PR #10 the assistant checked the claim both ways in throwaway postgres:17 / Go 1.26 containers: the old test file passed against the break, the new one failed on `creation_and_replay` and `key_retained_after_23_hours`.
+Changed: nothing in the code or tests. I read the diff of PR #9 (30 added lines, no assertion removed) and of `22030bc` before pushing, and checked that PR #10 touched only `submission.go`.
+Rejected: repeating the enrollment-guard break from the team handoff (PR #7). That break was already shown red in run 42661114861, so a second one would prove nothing new; the replay break showed a hole the old tests could not catch.
+By hand: opened and merged PR #9 and PR #10; checked that the required `gates` check blocked the merge and took the screenshot; chose which break to make. No additional hand work is recorded.
+
+## 2026-11-10 — PA#2 evidence and hand-in preparation
+Tool: Codex (this task).
+Asked for: resolve the remaining PA#2 gaps against the live rubric and prepare a submission ZIP.
+Kept: the existing contract, tests, and red/green PR evidence. A fresh second reader identified the duplicate write at `submission.go:230–235` in the deliberate-break commit against contract §4; it did not run CI. No product implementation was generated in this task.
+Changed: corrected stale status in `PA2.md` and the self-assessment, replaced unfilled historical log prompts with explicit "not recorded" statements, and aligned the report with confirmed team IDs and live evidence.
+Rejected: treating the draft 80/100, an unverified spending cap, or an uncited product-owner answer as established facts.
+By hand: Tran Anh Khoa supplied the team's three student IDs. Further team review of the final score and archive is not recorded here.
+
+## 2026-11-09 — 5. H1/H2 contract follow-up (commit `2b18a48`, PR #5)
+Tool: Codex
+Asked for: recheck H1/H2 against the frozen submission contract at `9f25fab`, and add the missing contract tests.
+Kept: the duplicate-Origin finding — the handler accepted two `Origin` values when the first matched, although contract §4 says "exactly the configured application origin". The new `TestOriginMustMatchConfiguredValue` failed first (`api_test.go:67: multiple Origin values accepted`), then `validOrigin` was changed to require exactly one matching value. Also kept the expanded PostgreSQL HTTP tests: every error type's status, type and title, check order, ownership/enrollment, idempotency, rollback, source boundaries and expired sessions. Red and green runs: `docs/PA2-H1-H2-VERIFICATION.md`. The tests and `server.go` changed in the same commit; the tests got stricter (no assertion weakened) and the contract text did not change, because the code was the part that disagreed with it. The original red run from before the endpoint was implemented was never kept; this follow-up does not replace it.
+Changed: No separate human rewrite is recorded. The assistant made the Origin fix and added assertions against the existing contract.
+Rejected: None recorded.
+By hand: The team requested the contract comparison; the available record does not attribute further hand edits to a member.
+
+## 2026-11-08 — 4. Submission setup: login, enrollment and `POST /labs/{labId}/submissions` (H2, commit `2c7e6ef`, PR #3)
+Tool: Codex
+Asked for: implement login, enrollment and the submission endpoint with a simple PostgreSQL queue, following `docs/contract/submissions.md`.
+Kept: SCS sessions stored in PostgreSQL, versioned migrations, and the submission and its pending job inserted in one transaction; PostgreSQL contract checks run in an isolated temporary schema. The second migration (`00002_source_bytes.sql`) stores source as bytes, because PostgreSQL `text` cannot hold a NUL byte while the contract allows one in `source`; a contract check verifies the bytes are preserved.
+Changed: No separate human rewrite is recorded for this task. The assistant's NUL-byte storage correction is included under Kept.
+Rejected: None recorded.
+By hand: The team selected the endpoint and contract; the available record does not attribute further hand edits to a member.
+
+## 1. Local PostgreSQL port
+
+- **Task:** Start the local PostgreSQL service.
+- **Problem:** Docker could not bind host port 5432 during setup.
+- **Changed:** The assistant changed the host port to 5433, updated the connection instructions, and confirmed PostgreSQL accepted connections. `AGENTS.md` records the port so the team uses the working setup.
+- **Evidence:** `compose.yaml` and `README.md`; the first repository commit preceded this change.
+
+## 2. Example environment file
+
+- **Task:** Prepare local configuration while following the PA2 rubric.
+- **Problem:** `.env.example` contained values, while the rubric requires variable names without values.
+- **Changed:** The assistant copied the local settings to ignored `.env` and cleared the values from `.env.example`. `AGENTS.md` now states this convention.
+- **Evidence:** `.env.example` and `.gitignore`; see the current change history for the setup update.
+
+## 3. Framework choice
+
+- **Task:** Discuss a frontend and backend stack.
+- **Rejected:** The user rejected the assistant's recommendation to use Next.js for the backend, preferring a backend-focused design.
+- **Changed:** The plan uses React with TypeScript and a separate Go backend.
+- **Evidence:** `docs/PA2-PLAN.md`, step 1; repository setup commit `aa16e18`.
+
+## 6. PA2 checks and CI
+
+- **Task:** Add the highest-priority reproducible checks and a required-ready quality gate, following the course harness Session 7 guidance.
+- **Changed:** Codex added frontend lint/format/type/build commands, a Go format check, CI jobs for Go/PostgreSQL and frontend checks, a full-history secret scan, and a separate Playwright shell check. README and `AGENTS.md` now list the commands CI runs. The lockfile audit exposed a moderate `minimatch` advisory in the lint toolchain; a scoped override removed the reported findings.
+- **Changed after CI review:** The first Gitleaks PR run returned HTTP 403 because the security job lacked pull-request read permission. Codex added only `pull-requests: read` to that job; the subsequent CI run passed. This was a workflow-permission failure, not a deliberate contract-break demonstration.
+- **Observed:** Running Vite from the requested local `PA#2` path fails because `#` in that filesystem path is parsed as a URL fragment. Fresh-clone checks passed from a path without `#`; the Windows path limitation is recorded in `docs/PA2-QUALITY-GATE-VERIFICATION.md`.
+- **Evidence:** Verification commit `90b68ef` passed `gates`, `secret-history`, and `e2e` in [run 42661351986](https://github.com/longtoZ/AWAD-LeeTKOB/actions/runs/42661351986); the Go log shows 5 unit tests and 46 contract subtests. Codex then temporarily bypassed the enrollment check in code-only commit `3d030a5`; `gates` failed on the unenrolled/missing-lab cases in [run 42661114861](https://github.com/longtoZ/AWAD-LeeTKOB/actions/runs/42661114861). Restoring the guard in `90b68ef` produced the green run. This demonstrates that the tests catch this defect; it does not prove that GitHub blocked a merge.
+- **Status at that time:** Branch protection and public visibility were still unresolved. They were established later on 10 November; see `PA2.md` and PR #10. The proposed US$10 provider budget was not an enforced spending cap.

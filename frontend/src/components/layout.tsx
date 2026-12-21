@@ -35,11 +35,29 @@ export function Shell({ user, logout }: { user: User; logout: () => void }) {
   const [light, setLight] = useState(
     () => localStorage.getItem("leetkob-theme") === "light",
   );
+  const [commit, setCommit] = useState<string>(
+    () =>
+      (import.meta as ImportMeta & { env?: { VITE_APP_COMMIT?: string } }).env
+        ?.VITE_APP_COMMIT || "dev",
+  );
 
   useEffect(() => {
     document.documentElement.dataset.theme = light ? "light" : "dark";
     localStorage.setItem("leetkob-theme", light ? "light" : "dark");
   }, [light]);
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/version")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: { commit?: string } | null) => {
+        if (active && data?.commit) setCommit(data.commit);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
 
   return (
     <>
@@ -97,7 +115,8 @@ export function Shell({ user, logout }: { user: User; logout: () => void }) {
         <Outlet />
       </main>
       <footer className="site-footer">
-        <span>LeeTKOB</span> A better place to learn C++.
+        <span>LeeTKOB</span> A better place to learn C++. ·{" "}
+        <code data-testid="build-commit">{commit}</code>
       </footer>
     </>
   );

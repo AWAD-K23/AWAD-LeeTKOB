@@ -82,6 +82,7 @@ chown root:leetkob "$ETC/worker.env"
 chmod 640 "$ETC/worker.env"
 
 echo "== 6. Sandbox image and the web/API/database stack"
+export APP_COMMIT="$COMMIT"
 docker build -t leetkob-sandbox:pa3 "$APP/sandbox"
 docker compose --project-name leetkob -f "$APP/compose.pa3.yaml" up -d --build
 

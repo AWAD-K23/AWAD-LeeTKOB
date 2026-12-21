@@ -39,6 +39,7 @@ Every error response for this endpoint is an RFC 9457 problem details object:
 | `invalid-json` | 400 | Malformed JSON | The body is not valid UTF-8 JSON, including multiple JSON values. |
 | `invalid-request` | 400 | Invalid request | The JSON object fails the field rules. |
 | `idempotency-key-in-flight` | 409 | Request in progress | A matching key is currently being processed. |
+| `deadline-passed` | 409 | Deadline passed | A new submission is received at or after the lab deadline. |
 | `idempotency-key-reused` | 422 | Idempotency key reused | A completed key is reused with a different request. |
 | `unavailable` | 503 | Service unavailable | The submission and its job cannot be durably recorded. |
 | `internal` | 500 | Internal error | An unexpected server error occurs. |
@@ -89,7 +90,15 @@ Only the `source` field is allowed. Whitespace-only source is accepted. Compilat
 
 **Success:** `201 Created`, `Content-Type: application/json`, and the Submission resource above. This response means the submission and its judging job were durably recorded together; it does not mean the code compiled or passed tests.
 
-**Check order:** session; role; origin; lab ID and enrollment; key; content type; body size; JSON syntax; existing key; body field rules; creation. Stop at the first failing stage. A problem response uses the type in section 2. Configure the application origin separately for each deployment; the server must not derive the allowed origin from the request.
+**Check order:** capture trusted server receipt time once; session; role; origin; lab ID and enrollment; key; content type; body size; JSON syntax; existing key; body field rules; deadline admission; creation. Stop at the first failing stage. A problem response uses the type in section 2. Configure the application origin separately for each deployment; the server must not derive the allowed origin from the request.
+
+For a lab with a deadline, a new key is admitted only when the request's
+trusted server receipt time is **strictly before** the deadline. Receipt exactly
+at the deadline is late. The receipt instant is stored as `createdAt`; later
+queueing or judging time does not change eligibility. Labs without a deadline
+remain open. A matching successful idempotency retry replays its stored response
+even after the deadline; a mismatched reuse remains a 422. A new late request
+creates no submission, job, or idempotency record.
 
 **Idempotency**
 

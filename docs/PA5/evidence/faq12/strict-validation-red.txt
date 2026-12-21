@@ -1,0 +1,40 @@
+=== RUN   TestCreateLabDeadline
+=== RUN   TestCreateLabDeadline/offset_instant
+=== RUN   TestCreateLabDeadline/fractional_UTC
+=== RUN   TestCreateLabDeadline/omitted_compatible
+=== RUN   TestCreateLabDeadline/null
+=== RUN   TestCreateLabDeadline/empty
+=== RUN   TestCreateLabDeadline/invalid_date
+=== RUN   TestCreateLabDeadline/missing_offset
+=== RUN   TestCreateLabDeadline/one_digit_hour
+    deadline_test.go:109: want HTTP 400, got 201: {"classId":"03c010ae-b2f0-4952-bef8-fedaea5dfc06","id":"abe85958-3615-4f9f-a653-78cd642823bd"}
+=== RUN   TestCreateLabDeadline/comma_fraction
+    deadline_test.go:109: want HTTP 400, got 201: {"classId":"03c010ae-b2f0-4952-bef8-fedaea5dfc06","id":"d6353ebe-8af6-42c9-81a7-0abed20fc5d8"}
+=== RUN   TestCreateLabDeadline/invalid_offset_hour
+    deadline_test.go:109: want HTTP 400, got 201: {"classId":"03c010ae-b2f0-4952-bef8-fedaea5dfc06","id":"db3646cc-3f5e-4ab7-97aa-45e13cfa441f"}
+=== RUN   TestCreateLabDeadline/invalid_offset_minute
+    deadline_test.go:109: want HTTP 400, got 201: {"classId":"03c010ae-b2f0-4952-bef8-fedaea5dfc06","id":"2731a387-a1bb-4239-941e-027c97c6986b"}
+=== RUN   TestCreateLabDeadline/zero
+=== RUN   TestCreateLabDeadline/year_zero
+    deadline_test.go:109: want HTTP 400, got 201: {"classId":"03c010ae-b2f0-4952-bef8-fedaea5dfc06","id":"6243abaf-1668-4975-92ec-23c1b5102196"}
+=== RUN   TestCreateLabDeadline/number
+=== RUN   TestCreateLabDeadline/object
+--- FAIL: TestCreateLabDeadline (1.55s)
+    --- PASS: TestCreateLabDeadline/offset_instant (0.03s)
+    --- PASS: TestCreateLabDeadline/fractional_UTC (0.00s)
+    --- PASS: TestCreateLabDeadline/omitted_compatible (0.01s)
+    --- PASS: TestCreateLabDeadline/null (0.00s)
+    --- PASS: TestCreateLabDeadline/empty (0.00s)
+    --- PASS: TestCreateLabDeadline/invalid_date (0.00s)
+    --- PASS: TestCreateLabDeadline/missing_offset (0.00s)
+    --- FAIL: TestCreateLabDeadline/one_digit_hour (0.01s)
+    --- FAIL: TestCreateLabDeadline/comma_fraction (0.00s)
+    --- FAIL: TestCreateLabDeadline/invalid_offset_hour (0.00s)
+    --- FAIL: TestCreateLabDeadline/invalid_offset_minute (0.01s)
+    --- PASS: TestCreateLabDeadline/zero (0.00s)
+    --- FAIL: TestCreateLabDeadline/year_zero (0.00s)
+    --- PASS: TestCreateLabDeadline/number (0.00s)
+    --- PASS: TestCreateLabDeadline/object (0.00s)
+FAIL
+FAIL	leetkob/backend/internal/api	1.988s
+FAIL

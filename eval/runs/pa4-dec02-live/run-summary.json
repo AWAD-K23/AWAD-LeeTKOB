@@ -1,0 +1,63 @@
+{
+  "commit": "e52a13a84e94f16771b8e1a496e540d88070a119",
+  "finishedAt": "2026-12-02T13:58:38.800Z",
+  "results": [
+    {
+      "dataset": "official",
+      "evaluatorExit": 0,
+      "model": "gemini-3.5-flash-lite",
+      "reservedCalls": 61,
+      "recordedCalls": 61,
+      "knownUsageCalls": 61,
+      "unknownUsageCalls": 0,
+      "unfinishedReservations": 0,
+      "successfulResponses": 61,
+      "errors": [],
+      "providerRequestIds": 61,
+      "inputTokens": 71142,
+      "outputTokens": 6147,
+      "thinkingTokens": 0,
+      "knownEstimatedCostMicroUsd": 36734,
+      "unknownUsageReservedMicroUsd": 0,
+      "estimatedUsdFor80SimilarCalls": 0.04817573770491803,
+      "minimumStartGapMs": 5000,
+      "peakRequestsIn60Seconds": 12,
+      "predictionPairs": 102,
+      "verdictCounts": {
+        "pass": 63,
+        "violation": 36,
+        "unsure": 3
+      }
+    },
+    {
+      "dataset": "extra",
+      "evaluatorExit": 1,
+      "model": "gemini-3.5-flash-lite",
+      "reservedCalls": 16,
+      "recordedCalls": 16,
+      "knownUsageCalls": 16,
+      "unknownUsageCalls": 0,
+      "unfinishedReservations": 0,
+      "successfulResponses": 16,
+      "errors": [],
+      "providerRequestIds": 16,
+      "inputTokens": 10677,
+      "outputTokens": 1298,
+      "thinkingTokens": 0,
+      "knownEstimatedCostMicroUsd": 6457,
+      "unknownUsageReservedMicroUsd": 0,
+      "estimatedUsdFor80SimilarCalls": 0.032285,
+      "minimumStartGapMs": 5000,
+      "peakRequestsIn60Seconds": 12,
+      "predictionPairs": 20,
+      "verdictCounts": {
+        "pass": 9,
+        "violation": 7,
+        "unsure": 4
+      }
+    }
+  ],
+  "knownEstimatedCostMicroUsd": 43191,
+  "unknownUsageReservedMicroUsd": 0,
+  "exit": 1
+}

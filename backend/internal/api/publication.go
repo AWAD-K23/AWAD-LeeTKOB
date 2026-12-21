@@ -6,16 +6,20 @@ import (
 	"encoding/json"
 	"errors"
 	"io"
+	"math"
 	"math/big"
 	"net/http"
+	"time"
 
 	"github.com/go-chi/chi/v5"
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
 )
 
-const countedSubmissions = `SELECT DISTINCT ON (student_id) id FROM submissions
- WHERE lab_id=$1 ORDER BY student_id,created_at DESC,id DESC`
+const countedSubmissions = `SELECT DISTINCT ON (s.student_id) s.id FROM submissions s
+ JOIN labs l ON l.id=s.lab_id
+ WHERE s.lab_id=$1 AND (l.deadline IS NULL OR s.created_at < l.deadline)
+ ORDER BY s.student_id,s.created_at DESC,s.id DESC`
 
 // Partial Fisher-Yates: uniform sampling without replacement, with an injectable
 // source for reproducible tests. Production uses the OS random source.
@@ -108,15 +112,20 @@ func (s *Server) ensureSample(ctx context.Context, tx pgx.Tx, lab uuid.UUID, rev
 }
 
 type publicationProgress struct {
-	Revision   int64 `json:"reviewRevision"`
-	Required   int   `json:"required"`
-	Reviewed   int   `json:"reviewed"`
-	Pending    int   `json:"pending"`
-	Incomplete int   `json:"incompleteSubmissions"`
-	Published  bool  `json:"published"`
+	Revision            int64      `json:"reviewRevision"`
+	Required            int        `json:"required"`
+	Reviewed            int        `json:"reviewed"`
+	Pending             int        `json:"pending"`
+	Incomplete          int        `json:"incompleteSubmissions"`
+	Published           bool       `json:"published"`
+	Deadline            *time.Time `json:"deadline"`
+	DeadlineReached     bool       `json:"deadlineReached"`
+	CanSetDeadline      bool       `json:"canSetDeadline"`
+	CanPublish          bool       `json:"canPublish"`
+	PreviouslyPublished bool       `json:"previouslyPublished"`
 }
 
-func progress(ctx context.Context, tx pgx.Tx, lab uuid.UUID, revision int64) (publicationProgress, error) {
+func (s *Server) progress(ctx context.Context, tx pgx.Tx, lab uuid.UUID, revision int64) (publicationProgress, error) {
 	p := publicationProgress{Revision: revision}
 	err := tx.QueryRow(ctx, `SELECT count(*),count(r.submission_id)
  FROM constraint_verdicts v JOIN submissions s ON s.id=v.submission_id
@@ -140,7 +149,22 @@ func progress(ctx context.Context, tx pgx.Tx, lab uuid.UUID, revision int64) (pu
 		return p, err
 	}
 	err = tx.QueryRow(ctx, `SELECT EXISTS(SELECT 1 FROM lab_publications WHERE lab_id=$1 AND revision=$2 AND active)`, lab, revision).Scan(&p.Published)
-	return p, err
+	if err != nil {
+		return p, err
+	}
+	var everPublished bool
+	if err = tx.QueryRow(ctx, `SELECT deadline,EXISTS(SELECT 1 FROM lab_publications WHERE lab_id=$1) FROM labs WHERE id=$1`, lab).Scan(&p.Deadline, &everPublished); err != nil {
+		return p, err
+	}
+	now := time.Now
+	if s.Now != nil {
+		now = s.Now
+	}
+	p.DeadlineReached = p.Deadline != nil && !now().Before(*p.Deadline)
+	p.CanSetDeadline = p.Deadline == nil && !everPublished
+	p.PreviouslyPublished = everPublished
+	p.CanPublish = p.DeadlineReached && p.Pending == 0 && p.Incomplete == 0 && !p.Published
+	return p, nil
 }
 
 func (s *Server) publicationStatus(w http.ResponseWriter, r *http.Request) {
@@ -154,7 +178,7 @@ func (s *Server) publicationStatus(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	defer tx.Rollback(r.Context())
-	p, err := progress(r.Context(), tx, lab, revision)
+	p, err := s.progress(r.Context(), tx, lab, revision)
 	if err != nil {
 		internal(w)
 		return
@@ -184,6 +208,15 @@ func (s *Server) publish(w http.ResponseWriter, r *http.Request) {
 		fail(w, 400, "invalid-request", "Invalid request", "Provide the review revision.")
 		return
 	}
+	// Drain submission handlers already in flight in this API process before
+	// locking and checking the population. The database progress guards below
+	// still require all resulting judging and TA review work to be complete.
+	if err := s.admissions.wait(r.Context(), lab.String()); err != nil {
+		if r.Context().Err() == nil {
+			internal(w)
+		}
+		return
+	}
 	tx, revision, err := s.reviewPopulation(r.Context(), lab)
 	if err != nil {
 		internal(w)
@@ -194,9 +227,36 @@ func (s *Server) publish(w http.ResponseWriter, r *http.Request) {
 		fail(w, 409, "stale-review-population", "Review population changed", "Reload and review the current population.")
 		return
 	}
-	p, err := progress(r.Context(), tx, lab, revision)
+	// reviewPopulation holds the lab row lock until this transaction completes.
+	var deadline *time.Time
+	if err = tx.QueryRow(r.Context(), `SELECT deadline FROM labs WHERE id=$1`, lab).Scan(&deadline); err != nil {
+		internal(w)
+		return
+	}
+	if deadline == nil {
+		fail(w, 409, "deadline-required", "Deadline required", "Set a lab deadline before publishing.")
+		return
+	}
+	now := time.Now
+	if s.Now != nil {
+		now = s.Now
+	}
+	// Read the server clock after the lock; equality means the deadline elapsed.
+	if now().Before(*deadline) {
+		fail(w, 409, "deadline-not-reached", "Deadline not reached", "Wait until the lab deadline before publishing.")
+		return
+	}
+	p, err := s.progress(r.Context(), tx, lab, revision)
 	if err != nil {
 		internal(w)
+		return
+	}
+	if p.Published {
+		if err = tx.Commit(r.Context()); err != nil {
+			internal(w)
+			return
+		}
+		jsonResponse(w, p)
 		return
 	}
 	if p.Pending > 0 || p.Incomplete > 0 {
@@ -240,13 +300,15 @@ func (s *Server) publishedResult(w http.ResponseWriter, r *http.Request) {
 	}
 	var revision int64
 	var deduction float64
-	var at, by string
-	err = s.DB.QueryRow(r.Context(), `SELECT p.revision,p.deduction::float8,pub.published_at::text,pub.published_by::text
+	var publishedAt time.Time
+	var publishedBy string
+	err = s.DB.QueryRow(r.Context(), `SELECT p.revision,p.deduction::float8,pub.published_at,pub.published_by::text
  FROM published_results p JOIN lab_publications pub ON pub.lab_id=p.lab_id AND pub.revision=p.revision AND pub.active
  JOIN labs l ON l.id=p.lab_id AND l.review_revision=p.revision
  JOIN submissions s ON s.id=p.submission_id
  WHERE s.id=$1 AND (($3='student' AND s.student_id=$2) OR ($3='ta' AND EXISTS
- (SELECT 1 FROM class_tas t WHERE t.class_id=l.class_id AND t.ta_id=$2)))`, submission, id, role).Scan(&revision, &deduction, &at, &by)
+ (SELECT 1 FROM class_tas t WHERE t.class_id=l.class_id AND t.ta_id=$2)))`,
+		submission, id, role).Scan(&revision, &deduction, &publishedAt, &publishedBy)
 	if errors.Is(err, pgx.ErrNoRows) {
 		fail(w, 404, "not-found", "Result not found", "The published result was not found.")
 		return
@@ -255,5 +317,94 @@ func (s *Server) publishedResult(w http.ResponseWriter, r *http.Request) {
 		internal(w)
 		return
 	}
-	jsonResponse(w, map[string]any{"submissionId": submission.String(), "reviewRevision": revision, "deduction": deduction, "publishedAt": at, "publishedBy": by})
+	ctx := r.Context()
+	var currentMark float64
+	err = s.DB.QueryRow(ctx, `SELECT COALESCE(
+		(SELECT new_mark::float8 FROM mark_adjustments
+		 WHERE submission_id=$1 AND revision=$2 ORDER BY created_at DESC,id DESC LIMIT 1),
+		GREATEST(0,10-$3))`, submission, revision, deduction).Scan(&currentMark)
+	if err != nil {
+		internal(w)
+		return
+	}
+	type deductionResult struct {
+		ConstraintID   string  `json:"constraintId"`
+		Constraint     string  `json:"constraint"`
+		Amount         float64 `json:"amount"`
+		AppealID       string  `json:"appealId,omitempty"`
+		AppealStatus   string  `json:"appealStatus,omitempty"`
+		Explanation    string  `json:"explanation,omitempty"`
+		DecisionReason string  `json:"decisionReason,omitempty"`
+		DecidedBy      string  `json:"decidedBy,omitempty"`
+		DecidedAt      string  `json:"decidedAt,omitempty"`
+		CanAppeal      bool    `json:"canAppeal"`
+	}
+	rows, err := s.DB.Query(ctx, `SELECT c.id::text,c.description,cr.applied_deduction::float8,
+		COALESCE(a.id::text,''),COALESCE(a.status,''),COALESCE(a.explanation,''),
+		COALESCE(a.decision_reason,''),COALESCE(a.decided_by::text,''),COALESCE(a.decided_at::text,'')
+		FROM constraint_reviews cr
+		JOIN lab_constraints c ON c.id=cr.constraint_id
+		LEFT JOIN appeals a ON a.lab_id=c.lab_id AND a.revision=cr.review_revision
+			AND a.submission_id=cr.submission_id AND a.constraint_id=c.id
+		WHERE cr.submission_id=$1 AND cr.review_revision=$2 AND cr.decision='violation'
+			AND cr.applied_deduction>0
+		ORDER BY c.id`, submission, revision)
+	if err != nil {
+		internal(w)
+		return
+	}
+	deductions := []deductionResult{}
+	for rows.Next() {
+		var item deductionResult
+		if err = rows.Scan(&item.ConstraintID, &item.Constraint, &item.Amount, &item.AppealID,
+			&item.AppealStatus, &item.Explanation, &item.DecisionReason, &item.DecidedBy, &item.DecidedAt); err != nil {
+			rows.Close()
+			internal(w)
+			return
+		}
+		now := appealNow(s)
+		item.CanAppeal = role == "student" && item.AppealID == "" &&
+			!publishedAt.After(now) && !now.After(publishedAt.Add(appealWindow))
+		deductions = append(deductions, item)
+	}
+	if err = rows.Err(); err != nil {
+		rows.Close()
+		internal(w)
+		return
+	}
+	rows.Close()
+	historyRows, err := s.DB.Query(ctx, `SELECT kind,COALESCE(appeal_id::text,''),actor_id::text,reason,
+		previous_mark::float8,new_mark::float8,created_at::text
+		FROM mark_adjustments WHERE submission_id=$1 AND revision=$2 ORDER BY created_at,id`, submission, revision)
+	if err != nil {
+		internal(w)
+		return
+	}
+	history := []map[string]any{}
+	for historyRows.Next() {
+		var kind, appealID, actor, reason, createdAt string
+		var previousMark, newMark float64
+		if err = historyRows.Scan(&kind, &appealID, &actor, &reason, &previousMark, &newMark, &createdAt); err != nil {
+			historyRows.Close()
+			internal(w)
+			return
+		}
+		history = append(history, map[string]any{
+			"type": kind, "appealId": appealID, "actorId": actor, "reason": reason,
+			"previousMark": previousMark, "newMark": newMark, "createdAt": createdAt,
+		})
+	}
+	if err = historyRows.Err(); err != nil {
+		historyRows.Close()
+		internal(w)
+		return
+	}
+	historyRows.Close()
+	jsonResponse(w, map[string]any{
+		"submissionId": submission.String(), "reviewRevision": revision,
+		"deduction": deduction, "originalDeduction": deduction,
+		"mark": currentMark, "originalMark": math.Max(0, 10-deduction),
+		"deductions": deductions, "markHistory": history,
+		"publishedAt": publishedAt.UTC().Format(time.RFC3339Nano), "publishedBy": publishedBy,
+	})
 }

@@ -1,0 +1,30 @@
+{
+  "labId": "4d4a3448-ecbb-4081-8bbd-83936b93c20c",
+  "submissions": 20,
+  "results": 20,
+  "verdicts": {
+    "Accepted": 20
+  },
+  "modelCallRows": 0,
+  "modelChargedMicroUsd": 0,
+  "budget": {
+    "capMicroUsd": 1000000,
+    "modelEnabled": false
+  },
+  "alerts": [
+    {
+      "state": "FIRING",
+      "eligible": 1,
+      "breached": 1
+    },
+    {
+      "state": "RESOLVED",
+      "eligible": 20,
+      "breached": 1
+    }
+  ],
+  "constraintVerdicts": {
+    "hard_rule:violation": 20,
+    "semantic_pending:unsure": 20
+  }
+}

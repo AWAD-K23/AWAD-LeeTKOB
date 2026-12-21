@@ -1,0 +1,34 @@
+=== RUN   TestCreateLabDeadline
+=== RUN   TestCreateLabDeadline/offset_instant
+=== RUN   TestCreateLabDeadline/fractional_UTC
+=== RUN   TestCreateLabDeadline/omitted_compatible
+=== RUN   TestCreateLabDeadline/null
+=== RUN   TestCreateLabDeadline/empty
+=== RUN   TestCreateLabDeadline/invalid_date
+=== RUN   TestCreateLabDeadline/missing_offset
+=== RUN   TestCreateLabDeadline/one_digit_hour
+=== RUN   TestCreateLabDeadline/comma_fraction
+=== RUN   TestCreateLabDeadline/invalid_offset_hour
+=== RUN   TestCreateLabDeadline/invalid_offset_minute
+=== RUN   TestCreateLabDeadline/zero
+=== RUN   TestCreateLabDeadline/year_zero
+=== RUN   TestCreateLabDeadline/number
+=== RUN   TestCreateLabDeadline/object
+--- PASS: TestCreateLabDeadline (1.10s)
+    --- PASS: TestCreateLabDeadline/offset_instant (0.03s)
+    --- PASS: TestCreateLabDeadline/fractional_UTC (0.00s)
+    --- PASS: TestCreateLabDeadline/omitted_compatible (0.01s)
+    --- PASS: TestCreateLabDeadline/null (0.00s)
+    --- PASS: TestCreateLabDeadline/empty (0.00s)
+    --- PASS: TestCreateLabDeadline/invalid_date (0.00s)
+    --- PASS: TestCreateLabDeadline/missing_offset (0.00s)
+    --- PASS: TestCreateLabDeadline/one_digit_hour (0.00s)
+    --- PASS: TestCreateLabDeadline/comma_fraction (0.00s)
+    --- PASS: TestCreateLabDeadline/invalid_offset_hour (0.01s)
+    --- PASS: TestCreateLabDeadline/invalid_offset_minute (0.00s)
+    --- PASS: TestCreateLabDeadline/zero (0.00s)
+    --- PASS: TestCreateLabDeadline/year_zero (0.00s)
+    --- PASS: TestCreateLabDeadline/number (0.00s)
+    --- PASS: TestCreateLabDeadline/object (0.00s)
+PASS
+ok  	leetkob/backend/internal/api	1.605s

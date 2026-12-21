@@ -1,0 +1,6 @@
+stopped rehearsal worker 3213168
+stopped rehearsal worker 3237159
+stopped rehearsal sandbox observer 3091652 children ['3091754']
+pa5c2-1797738300-249317-web-1 Up 23 minutes 443/udp, 2019/tcp, 127.0.0.1:18089->80/tcp, 127.0.0.1:18444->443/tcp
+pa5c2-1797738300-249317-api-1 Up 23 minutes 8080/tcp
+pa5c2-1797738300-249317-postgres-1 Up 8 hours (healthy) 127.0.0.1:55435->5432/tcp

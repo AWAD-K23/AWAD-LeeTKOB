@@ -33,6 +33,8 @@ Follow the computation reachable from the program entry point through actual
 calls, aliases and macros. Names, declarations and unused implementations alone
 do not prove which algorithm runs or which operations produce the output.
 Distinguish input storage from extra working buffers and scalar temporaries.
+Reading each input token or item into a single input variable and transforming
+that variable in place is input storage, not an extra working buffer.
 For resource rules, distinguish automatic/static storage from explicit dynamic
 allocation and trace every allocation's lifetime, including overwritten owners;
 one final release does not prove that every earlier allocation was released.
@@ -46,7 +48,10 @@ algorithmic violation. Follow its actual use before deciding.
 For every constraint return pass, violation, or unsure and an evidence array.
 The code is given as numbered lines, each an object with line and text.
 For pass or violation cite at least one nonblank line: copy its line number and
-its text exactly as given, including leading spaces. If the rule cannot
+its text exactly as given, including leading spaces. For a violation, cite the
+exact line(s) containing the offending statement, loop, call, or construct
+itself — not merely an enclosing function header or signature when the
+violation occurs inside the function body. If the rule cannot
 be decided with reliable source evidence, return unsure with empty evidence.
 Return only JSON matching the supplied schema.`
 
@@ -125,12 +130,13 @@ func (g *Gemini) Generate(ctx context.Context, request Request) (result []byte, 
 	// Keep the selected constraints and full sanitized source, and audit exactly
 	// the data sent. The checker retains its internal proposals for comparison.
 	request.ProposedViolations = nil
+	started := time.Now() // Retain monotonic component; UTC is only for serialization.
 	entry := CallLog{
-		Model: SupportedModel, StartedAt: time.Now().UTC(),
+		Model: SupportedModel, StartedAt: started.UTC(),
 		Prompt: request, Outcome: "request_failed",
 	}
 	defer func() {
-		entry.DurationMS = time.Since(entry.StartedAt).Milliseconds()
+		entry.DurationMS = time.Since(started).Milliseconds()
 		if recordErr := g.Record(entry); recordErr != nil {
 			result = nil
 			err = errors.New("model audit could not be saved")
@@ -182,10 +188,15 @@ func (g *Gemini) Generate(ctx context.Context, request Request) (result []byte, 
 		entry.Outcome = "cancelled_before_request"
 		return nil, err
 	}
-	entry.StartedAt = time.Now().UTC()
+	started = time.Now()
+	entry.StartedAt = started.UTC()
 
 	res, err := g.client.Do(req)
 	if err != nil {
+		var timeout interface{ Timeout() bool }
+		if errors.Is(err, context.DeadlineExceeded) || (errors.As(err, &timeout) && timeout.Timeout()) {
+			entry.Outcome = "request_timeout"
+		}
 		// Do not return transport errors that might include request details.
 		return nil, errors.New("model request failed or timed out")
 	}

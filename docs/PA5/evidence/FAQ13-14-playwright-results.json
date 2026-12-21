@@ -1,0 +1,80 @@
+{
+  "mode": "seeded local fixture; separate authenticated Playwright contexts",
+  "events": [
+    {
+      "control": "Student appeal submission",
+      "clicked": true,
+      "appeals": 2
+    },
+    {
+      "control": "Accept and remove deduction",
+      "clicked": true,
+      "outcome": "accepted"
+    },
+    {
+      "control": "Reject appeal",
+      "clicked": true,
+      "outcome": "rejected"
+    }
+  ],
+  "studentPage": {
+    "separateAuthenticatedContext": true,
+    "stayedOpenDuringDecisions": true,
+    "reloadedDuringDecisions": false,
+    "currentMark": "7 / 10",
+    "originalMark": "5 / 10",
+    "bothDecisionReasonsVisible": true
+  },
+  "terminalRejection": {
+    "status": 409,
+    "body": "{\"type\":\"https://leetkob.example/problems/appeal-already-decided\",\"title\":\"Appeal already decided\",\"status\":409,\"detail\":\"A decided appeal cannot be reopened.\"}\n"
+  },
+  "apiResult": {
+    "deduction": 5,
+    "deductions": [
+      {
+        "constraintId": "30000000-0000-4000-8000-000000000007",
+        "constraint": "Use iterative merge sort",
+        "amount": 2,
+        "appealId": "b826092c-effe-45bc-9c1a-a594551ea326",
+        "appealStatus": "accepted",
+        "explanation": "The source uses iterative merge sort as required.",
+        "decisionReason": "Reviewed the code and confirmed the iterative merge-sort approach.",
+        "decidedBy": "84e4e048-2c39-4448-ad6d-01a71d8546cc",
+        "decidedAt": "2026-12-20 17:45:51.824611+07",
+        "canAppeal": false
+      },
+      {
+        "constraintId": "30000000-0000-4000-8000-000000000008",
+        "constraint": "Keep auxiliary storage linear",
+        "amount": 3,
+        "appealId": "6cc34d04-0c7c-424c-9481-9513cd80c75d",
+        "appealStatus": "rejected",
+        "explanation": "The solution uses only linear auxiliary storage.",
+        "decisionReason": "The submitted solution allocates quadratic auxiliary storage.",
+        "decidedBy": "84e4e048-2c39-4448-ad6d-01a71d8546cc",
+        "decidedAt": "2026-12-20 17:45:53.99452+07",
+        "canAppeal": false
+      }
+    ],
+    "mark": 7,
+    "markHistory": [
+      {
+        "actorId": "84e4e048-2c39-4448-ad6d-01a71d8546cc",
+        "appealId": "b826092c-effe-45bc-9c1a-a594551ea326",
+        "createdAt": "2026-12-20 17:45:51.824611+07",
+        "newMark": 7,
+        "previousMark": 5,
+        "reason": "Reviewed the code and confirmed the iterative merge-sort approach.",
+        "type": "appeal"
+      }
+    ],
+    "originalDeduction": 5,
+    "originalMark": 5,
+    "publishedAt": "2026-12-20T10:45:00.480057Z",
+    "publishedBy": "84e4e048-2c39-4448-ad6d-01a71d8546cc",
+    "reviewRevision": 8,
+    "submissionId": "40000000-0000-4000-8000-000000000004"
+  },
+  "consoleErrors": []
+}

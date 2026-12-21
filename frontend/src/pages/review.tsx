@@ -9,6 +9,8 @@ import {
   Loading,
   PageHeader,
 } from "@/components/layout";
+import { PublicationPanel } from "@/components/publication";
+import { AppealQueuePanel } from "@/components/appeals";
 
 type Evidence = { line: number; text: string };
 type Finding = {
@@ -27,6 +29,10 @@ type Finding = {
   decision: "" | "pass" | "violation";
   reviewEvidence: Evidence[];
   appliedDeduction: number;
+  reviewRevision: number;
+  reviewRequired: boolean;
+  sampledPass: boolean;
+  reviewReason: string;
 };
 
 type EarlierSubmission = {
@@ -110,6 +116,7 @@ function FindingDecision({
     },
     onSuccess: () => {
       void cache.invalidateQueries({ queryKey: ["review-queue", labId] });
+      void cache.invalidateQueries({ queryKey: ["publication", labId] });
     },
   });
   const maxLine = finding.sourceCode.split("\n").length;
@@ -117,6 +124,13 @@ function FindingDecision({
   return (
     <li className="panel form-section">
       <h3>{finding.constraint}</h3>
+      <p>
+        {finding.sampledPass
+          ? "Sampled pass - review required"
+          : finding.reviewRequired
+            ? "Review required"
+            : "Optional review"}
+      </p>
       <p>
         Checker: <strong>{finding.verdict}</strong> ({finding.source}) ·
         Configured deduction: <strong>{finding.deduction}</strong>
@@ -212,6 +226,8 @@ export function ReviewQueuePage() {
         title="TA review queue"
         description="Findings stay private until a TA decides. No mark is published here."
       />
+      <PublicationPanel labId={id} />
+      <AppealQueuePanel labId={id} />
       <Feedback error={queue.error} retry={() => void queue.refetch()} />
       {!queue.error && !queue.data?.length && (
         <EmptyState title="No counted Accepted submissions yet">

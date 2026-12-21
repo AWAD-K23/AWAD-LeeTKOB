@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"errors"
 	"io"
+	"leetkob/backend/internal/telemetry"
 	"net/http"
 
 	"github.com/go-chi/chi/v5"
@@ -252,4 +253,8 @@ func (s *Server) submissionStatus(w http.ResponseWriter, r *http.Request) {
 		"id": submissionID.String(), "status": status, "verdict": verdict,
 		"detail": detail, "source": string(source), "labId": labID,
 	})
+	if scope := telemetry.Get(r.Context()); scope != nil {
+		scope.Submission = submissionID.String()
+		scope.Lab = labID
+	}
 }

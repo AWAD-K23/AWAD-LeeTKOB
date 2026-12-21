@@ -1,0 +1,29 @@
+{
+  "sha": "a32286d38d579cd25ba97a83f06380f0116fe74f",
+  "startedAt": "2026-12-20T11:18:14.641Z",
+  "events": [
+    {
+      "at": "2026-12-20T11:18:22.387Z",
+      "name": "class/lab created through UI",
+      "classId": "a5124ba0-7bc6-42e6-bb3e-18b7fd867805",
+      "labId": "c1c9792e-72f0-4d6c-acf0-6c47fdae5791",
+      "deadline": "2026-12-20T11:20:00.000Z"
+    },
+    {
+      "at": "2026-12-20T11:18:25.552Z",
+      "name": "submission queued",
+      "submissionId": "4fc4a23b-e4eb-4b98-84be-bb6e5317cade",
+      "code": "#include <algorithm>\n#include <iostream>\nint main() {\n  int a[2]; std::cin >> a[0] >> a[1];\n  std::sort(a, a + 2);\n  std::cout << a[0] << ' ' << a[1] << '\\n';\n}\n"
+    },
+    {
+      "at": "2026-12-20T11:19:13.599Z",
+      "name": "real worker Accepted; no student navigation/reload",
+      "navigations": 0
+    },
+    {
+      "at": "2026-12-20T11:19:14.439Z",
+      "name": "FIRST FAILURE",
+      "message": "Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"hard_rule\"\nReceived: \"semantic_pending\"\n    at captureRawStack (C:\\Users\\ADMIN\\.local\\share\\opencode\\worktree\\d267be\\pa5-faq12-deadline-20261220\\frontend\\node_modules\\playwright-core\\lib\\coreBundle.js:9551:17)\n    at callMatcherAsStep (C:\\Users\\ADMIN\\.local\\share\\opencode\\worktree\\d267be\\pa5-faq12-deadline-20261220\\frontend\\node_modules\\playwright\\lib\\matchers\\expect.js:13342:57)\n    at Object.toBe (C:\\Users\\ADMIN\\.local\\share\\opencode\\worktree\\d267be\\pa5-faq12-deadline-20261220\\frontend\\node_modules\\playwright\\lib\\matchers\\expect.js:13334:23)\n    at C:\\Users\\ADMIN\\.local\\share\\opencode\\worktree\\d267be\\pa5-faq12-deadline-20261220\\scripts\\pa5-c2-real.cjs:90:34"
+    }
+  ]
+}

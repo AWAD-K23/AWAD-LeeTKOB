@@ -14,8 +14,9 @@ import (
 
 // labInput matches the JSON sent by the TA lab form.
 type labInput struct {
-	Title     string `json:"title"`
-	Statement string `json:"statement"`
+	Title     string          `json:"title"`
+	Statement string          `json:"statement"`
+	Deadline  json.RawMessage `json:"deadline"`
 	Tests     []struct {
 		Input          string `json:"input"`
 		ExpectedOutput string `json:"expectedOutput"`
@@ -103,6 +104,13 @@ func (s *Server) createLab(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// Omission stays compatible during rollout. Explicit null is not a timestamp.
+	deadline, err := parseDeadline(in.Deadline)
+	if err != nil {
+		fail(w, 400, "invalid-request", "Invalid request", "Provide a nonzero RFC3339 deadline with a timezone offset.")
+		return
+	}
+
 	// Keep the lab, test cases, and deductions together: a failure saves none of them.
 	tx, err := s.DB.Begin(ctx)
 
@@ -114,7 +122,7 @@ func (s *Server) createLab(w http.ResponseWriter, r *http.Request) {
 	defer tx.Rollback(ctx)
 	id := uuid.New()
 
-	if _, err = tx.Exec(ctx, "INSERT INTO labs (id,title,class_id,statement) VALUES ($1,$2,$3,$4)", id, in.Title, classID, in.Statement); err != nil {
+	if _, err = tx.Exec(ctx, "INSERT INTO labs (id,title,class_id,statement,deadline) VALUES ($1,$2,$3,$4,$5)", id, in.Title, classID, in.Statement, deadline); err != nil {
 		internal(w)
 		return
 	}

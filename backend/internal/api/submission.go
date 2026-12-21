@@ -10,6 +10,7 @@ import (
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
 	"io"
+	"leetkob/backend/internal/telemetry"
 	"mime"
 	"net/http"
 	"regexp"
@@ -19,6 +20,29 @@ import (
 )
 
 var keyPattern = regexp.MustCompile(`^[A-Za-z0-9_-]{1,128}$`)
+
+type submissionReceiptContextKey struct{}
+
+func (s *Server) submissionIngress(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		parts := strings.Split(strings.Trim(r.URL.Path, "/"), "/")
+		if r.Method == http.MethodPost && len(parts) == 3 && parts[0] == "labs" && parts[2] == "submissions" {
+			labID, err := uuid.Parse(parts[1])
+			var leave func()
+			if err == nil {
+				leave = s.admissions.begin(labID.String())
+				defer leave()
+			}
+			receivedAt := time.Now()
+			if s.Now != nil {
+				receivedAt = s.Now()
+			}
+			receivedAt = receivedAt.UTC().Truncate(time.Microsecond)
+			r = r.WithContext(context.WithValue(r.Context(), submissionReceiptContextKey{}, receivedAt))
+		}
+		next.ServeHTTP(w, r)
+	})
+}
 
 type submission struct {
 	ID        string `json:"id"`
@@ -139,6 +163,14 @@ func decodeObject(b []byte) (map[string]json.RawMessage, error) {
 
 func (s *Server) submit(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
+	receivedAt, ok := ctx.Value(submissionReceiptContextKey{}).(time.Time)
+	if !ok {
+		receivedAt = time.Now()
+		if s.Now != nil {
+			receivedAt = s.Now()
+		}
+		receivedAt = receivedAt.UTC().Truncate(time.Microsecond)
+	}
 	user := s.Sessions.GetString(ctx, "user_id")
 	if user == "" {
 		fail(w, 401, "unauthenticated", "Authentication required", "A valid session is required.")
@@ -176,6 +208,9 @@ func (s *Server) submit(w http.ResponseWriter, r *http.Request) {
 	}
 
 	lab := labID.String()
+	if scope := telemetry.Get(ctx); scope != nil {
+		scope.Lab = lab
+	}
 
 	// Check enrollment before accepting source code. Return "not found" for a
 	// student outside the lab so the response does not reveal the lab exists.
@@ -275,6 +310,13 @@ func (s *Server) submit(w http.ResponseWriter, r *http.Request) {
 		}
 		w.Header().Set("Content-Type", "application/json")
 		w.Header().Set("Idempotent-Replayed", "true")
+		var replay submission
+		if json.Unmarshal(stored, &replay) == nil {
+			if scope := telemetry.Get(ctx); scope != nil {
+				scope.Submission = replay.ID
+				scope.Parent = uuid.NewString()
+			}
+		}
 		w.WriteHeader(201)
 		_, _ = w.Write(stored)
 		return
@@ -285,6 +327,23 @@ func (s *Server) submit(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// New admission and Publish serialize on the lab row. Capture receipt time
+	// before parsing the body, but do not hold this lock for idempotent replays.
+	var deadline *time.Time
+	err = tx.QueryRow(ctx, "SELECT deadline FROM labs WHERE id=$1 FOR UPDATE", lab).Scan(&deadline)
+	if errors.Is(err, pgx.ErrNoRows) {
+		fail(w, 404, "not-found", "Lab not found", "The lab was not found.")
+		return
+	}
+	if err != nil {
+		internal(w)
+		return
+	}
+	if deadline != nil && !receivedAt.Before(*deadline) {
+		fail(w, 409, "deadline-passed", "Deadline passed", "New submissions are not accepted after the deadline.")
+		return
+	}
+
 	var source string
 	if len(obj) != 1 || obj["source"] == nil || json.Unmarshal(obj["source"], &source) != nil || source == "" || len([]byte(source)) > 128*1024 {
 		fail(w, 400, "invalid-request", "Invalid request", "Provide a nonempty source string within the size limit.")
@@ -292,10 +351,14 @@ func (s *Server) submit(w http.ResponseWriter, r *http.Request) {
 	}
 
 	id := uuid.NewString()
-	now := time.Now().UTC().Truncate(time.Microsecond)
-	out := submission{id, lab, "queued", now.Format(time.RFC3339Nano)}
+	if scope := telemetry.Get(ctx); scope != nil {
+		scope.Submission = id
+		scope.Lab = lab
+		scope.Parent = "intake"
+	}
+	out := submission{id, lab, "queued", receivedAt.Format(time.RFC3339Nano)}
 	response, _ := json.Marshal(out)
-	_, err = tx.Exec(ctx, "INSERT INTO submissions (id,lab_id,student_id,source,created_at) VALUES ($1,$2,$3,$4,$5)", id, lab, user, []byte(source), now)
+	_, err = tx.Exec(ctx, "INSERT INTO submissions (id,lab_id,student_id,source,created_at) VALUES ($1,$2,$3,$4,$5)", id, lab, user, []byte(source), receivedAt)
 	if err == nil {
 
 		// Record a pending job alongside the submission. This does not run the

@@ -107,9 +107,10 @@ func TestPublicationGate(t *testing.T) {
 	}
 	exec(`INSERT INTO classes(id,name) VALUES($1,'Own'),($2,'Other')`, class, otherClass)
 	exec(`INSERT INTO class_tas(class_id,ta_id) VALUES($1,$2),($3,$4)`, class, ta, otherClass, otherTA)
-	exec(`INSERT INTO labs(id,title,class_id) VALUES($1,'Publication',$2)`, lab, class)
+	// Existing review/race assertions exercise an explicitly elapsed deadline.
+	exec(`INSERT INTO labs(id,title,class_id,deadline) VALUES($1,'Publication',$2,'2000-01-01T00:00:00Z')`, lab, class)
 	exec(`INSERT INTO enrollments(lab_id,student_id) VALUES($1,$2)`, lab, student)
-	exec(`INSERT INTO submissions(id,lab_id,student_id,source,created_at) VALUES($1,$2,$3,$4,now())`, submission, lab, student, []byte("int main() {}"))
+	exec(`INSERT INTO submissions(id,lab_id,student_id,source,created_at) VALUES($1,$2,$3,$4,'1999-12-31T00:00:00Z')`, submission, lab, student, []byte("int main() {}"))
 	exec(`INSERT INTO jobs(id,submission_id,status) VALUES($1,$2,'completed')`, uuid.NewString(), submission)
 	exec(`INSERT INTO judge_results(submission_id,verdict,detail) VALUES($1,'Accepted','OK')`, submission)
 	for i := 0; i < 13; i++ {
@@ -247,7 +248,16 @@ func TestPublicationGate(t *testing.T) {
 	}
 	check(request("GET", resultPath, "", student), 404) // reviews alone never publish
 	check(request("POST", path+"/publish", body(p.Revision), ta), 200)
+	const publishedAtSentinel = "2001-01-01T00:00:00Z"
+	exec(`UPDATE lab_publications SET published_at=$2 WHERE lab_id=$1 AND revision=$3`, lab, publishedAtSentinel, p.Revision)
 	check(request("POST", path+"/publish", body(p.Revision), ta), 200) // repeat safely
+	var publishedAt time.Time
+	if err := db.QueryRow(ctx, `SELECT published_at FROM lab_publications WHERE lab_id=$1 AND revision=$2`, lab, p.Revision).Scan(&publishedAt); err != nil {
+		t.Fatal(err)
+	}
+	if !publishedAt.Equal(time.Date(2001, 1, 1, 0, 0, 0, 0, time.UTC)) {
+		t.Fatalf("idempotent Publish changed its publication timestamp: %s", publishedAt)
+	}
 	out := request("GET", resultPath, "", student)
 	check(out, 200)
 	var result struct {
@@ -324,7 +334,7 @@ func TestPublicationGate(t *testing.T) {
 	// Replacement attempt is counted immediately, even while pending; earlier
 	// decisions cannot authorize publication and the old attempt is read-only.
 	replacement := uuid.NewString()
-	exec(`INSERT INTO submissions(id,lab_id,student_id,source,created_at) VALUES($1,$2,$3,$4,now()+interval '1 second')`, replacement, lab, student, []byte("replacement"))
+	exec(`INSERT INTO submissions(id,lab_id,student_id,source,created_at) VALUES($1,$2,$3,$4,'1999-12-31T00:00:01Z')`, replacement, lab, student, []byte("replacement"))
 	exec(`INSERT INTO jobs(id,submission_id) VALUES($1,$2)`, uuid.NewString(), replacement)
 	p = getProgress()
 	if p.Incomplete != 1 || p.Required != 0 {

@@ -74,9 +74,7 @@ func (s *Server) reviewQueue(w http.ResponseWriter, r *http.Request) {
 		LEFT JOIN review_pass_samples sample ON sample.lab_id=$1 AND sample.revision=$2
 		AND sample.submission_id=s.id AND sample.constraint_id=c.id
 		WHERE s.lab_id=$1 AND j.verdict='Accepted'
-		AND NOT EXISTS (SELECT 1 FROM submissions newer WHERE newer.lab_id=s.lab_id
-			AND newer.student_id=s.student_id AND
-			(newer.created_at, newer.id) > (s.created_at, s.id))
+		AND s.id IN (`+countedSubmissions+`)
 		ORDER BY s.created_at DESC,s.id,c.id`, lab, revision)
 	if err != nil {
 		internal(w)
@@ -140,9 +138,7 @@ func (s *Server) earlierSubmissions(w http.ResponseWriter, r *http.Request) {
 		FROM submissions s
 		LEFT JOIN judge_results j ON j.submission_id=s.id
 		WHERE s.lab_id=$1
-		AND EXISTS (SELECT 1 FROM submissions newer WHERE newer.lab_id=s.lab_id
-			AND newer.student_id=s.student_id AND
-			(newer.created_at, newer.id) > (s.created_at, s.id))
+		AND s.id NOT IN (`+countedSubmissions+`)
 		ORDER BY s.created_at DESC,s.id`, lab)
 	if err != nil {
 		internal(w)
@@ -224,10 +220,8 @@ func (s *Server) reviewDecision(w http.ResponseWriter, r *http.Request) {
 		JOIN judge_results j ON j.submission_id=s.id AND j.verdict='Accepted'
 		JOIN constraint_verdicts v ON v.submission_id=s.id AND v.constraint_id=$3
 		JOIN lab_constraints c ON c.id=v.constraint_id AND c.lab_id=s.lab_id
-		WHERE s.id=$1 AND s.lab_id=$2
-		AND NOT EXISTS (SELECT 1 FROM submissions newer WHERE newer.lab_id=s.lab_id
-			AND newer.student_id=s.student_id AND
-			(newer.created_at,newer.id)>(s.created_at,s.id))`, submission, lab, constraint).Scan(&code)
+		WHERE s.lab_id=$1 AND s.id=$2
+		AND s.id IN (`+countedSubmissions+`)`, lab, submission, constraint).Scan(&code)
 	if errors.Is(err, pgx.ErrNoRows) {
 		fail(w, 404, "not-found", "Submission not found", "The submission was not found.")
 		return
