@@ -140,7 +140,7 @@ func (s *Server) observabilityData(w http.ResponseWriter, r *http.Request) {
 	'errors5xx',(SELECT count(*) FROM telemetry_spans WHERE service='api' AND (lab_id=$1 OR lab_id IS NULL) AND status_code>=500 AND started_at>now()-interval '5 minutes'),
 	'scope','lab HTTP plus anonymous/global HTTP counts; no URLs or identities'),
 	'judgeDuration',(SELECT json_build_object('count',count(*),'p50Ms',percentile_cont(.5) WITHIN GROUP(ORDER BY duration_ms),'p95Ms',percentile_cont(.95) WITHIN GROUP(ORDER BY duration_ms)) FROM telemetry_spans WHERE lab_id=$1 AND stage='judge'),
-	'modelCalls',(SELECT json_build_object('count',count(*),'errors',count(*) FILTER(WHERE outcome<>'ok'),'timeouts',count(*) FILTER(WHERE outcome='timeout'),
+	'modelCalls',(SELECT json_build_object('count',count(*),'submissions',count(DISTINCT submission_id),'errors',count(*) FILTER(WHERE outcome<>'ok'),'timeouts',count(*) FILTER(WHERE outcome='timeout'),
 	'latencyP95Ms',percentile_cont(.95) WITHIN GROUP(ORDER BY duration_ms),'inputTokens',coalesce(sum(input_tokens),0),'outputTokens',coalesce(sum(output_tokens),0),
 	'costMicroUsd',coalesce(sum(cost_micro_usd),0),'unknownUsage',count(*) FILTER(WHERE NOT usage_known))
 	FROM telemetry_spans WHERE lab_id=$1 AND stage='provider.call'),
