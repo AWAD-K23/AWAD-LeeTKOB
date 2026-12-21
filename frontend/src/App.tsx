@@ -26,6 +26,7 @@ import {
 import { ClassesPage, ClassPage, ClassForm, PeoplePage } from "@/pages/classes";
 import { LabsPage, LabForm } from "@/pages/labs";
 import { ReviewQueuePage } from "@/pages/review";
+import { ObservabilityPage } from "@/pages/observability";
 import {
   LabWorkspace,
   SubmissionPage,
@@ -265,6 +266,10 @@ function Application() {
           <Route
             path="labs/:id/review"
             element={user.role === "ta" ? <ReviewQueuePage /> : deny}
+          />
+          <Route
+            path="observability"
+            element={user.role !== "student" ? <ObservabilityPage /> : deny}
           />
           <Route
             path="submissions"

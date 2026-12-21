@@ -426,11 +426,33 @@ export function ClassPage({ user }: { user: User }) {
 }
 
 export function PeoplePage() {
+  const cache = useQueryClient();
   const [search, setSearch] = useState("");
   const [role, setRole] = useState("");
+  const [showForm, setShowForm] = useState(false);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [newRole, setNewRole] = useState<"student" | "ta" | "admin">("student");
+  const [createdEmail, setCreatedEmail] = useState("");
   const query = useQuery({
     queryKey: ["people", search],
     queryFn: () => api<Person[]>(`/people?q=${encodeURIComponent(search)}`),
+  });
+  const create = useMutation({
+    mutationFn: () =>
+      api<Person>("/people", {
+        email,
+        password,
+        role: newRole,
+      }),
+    onSuccess: async (person) => {
+      setCreatedEmail(person.email);
+      setEmail("");
+      setPassword("");
+      setNewRole("student");
+      setShowForm(false);
+      await cache.invalidateQueries({ queryKey: ["people"] });
+    },
   });
 
   return (
@@ -439,7 +461,85 @@ export function PeoplePage() {
         eyebrow="ADMINISTRATION"
         title="People"
         description="The people behind every solution."
+        action={
+          <button
+            type="button"
+            className="btn btn-primary"
+            onClick={() => {
+              setShowForm((prev) => !prev);
+              setCreatedEmail("");
+              create.reset();
+            }}
+          >
+            <Plus size={16} />
+            {showForm ? "Close form" : "Create account"}
+          </button>
+        }
       />
+      {createdEmail && (
+        <div className="success-banner" role="alert">
+          <Check size={17} />
+          Created account for {createdEmail}.
+        </div>
+      )}
+      {showForm && (
+        <form
+          className="panel form-section form-layout"
+          onSubmit={(event) => {
+            event.preventDefault();
+            create.mutate();
+          }}
+        >
+          <div className="section-label">New account</div>
+          <Feedback error={create.error} />
+          <label>
+            Email
+            <input
+              type="email"
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+              placeholder="student@example.edu"
+              required
+            />
+          </label>
+          <label>
+            Password
+            <input
+              type="password"
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+              placeholder="At least 12 characters"
+              minLength={12}
+              required
+            />
+          </label>
+          <label>
+            Role
+            <select
+              value={newRole}
+              onChange={(event) =>
+                setNewRole(event.target.value as "student" | "ta" | "admin")
+              }
+            >
+              <option value="student">Student</option>
+              <option value="ta">Teaching assistant</option>
+              <option value="admin">Admin</option>
+            </select>
+          </label>
+          <div className="form-footer">
+            <button
+              type="button"
+              className="btn"
+              onClick={() => setShowForm(false)}
+            >
+              Cancel
+            </button>
+            <button className="btn btn-primary" disabled={create.isPending}>
+              {create.isPending ? "Creating…" : "Create account"}
+            </button>
+          </div>
+        </form>
+      )}
       <div className="section-toolbar">
         <label className="search-field">
           <Search size={17} />
@@ -502,10 +602,7 @@ export function PeoplePage() {
           )}
         </div>
       )}
-      <p className="help-text">
-        Up to 200 matching accounts. New accounts are provisioned with the
-        administrator CLI.
-      </p>
+      <p className="help-text">Up to 200 matching accounts.</p>
     </div>
   );
 }

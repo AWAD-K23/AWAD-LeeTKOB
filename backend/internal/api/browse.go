@@ -1,8 +1,11 @@
 package api
 
 import (
+	"encoding/json"
 	"errors"
+	"io"
 	"net/http"
+	"strings"
 
 	"github.com/go-chi/chi/v5"
 	"github.com/google/uuid"
@@ -173,4 +176,72 @@ func (s *Server) submissionHistory(w http.ResponseWriter, r *http.Request) {
 	}
 
 	jsonResponse(w, out)
+}
+
+// createPerson lets an administrator provision a new account.
+func (s *Server) createPerson(w http.ResponseWriter, r *http.Request) {
+	_, role, ok := s.identity(w, r)
+	if !ok {
+		return
+	}
+	if role != "admin" {
+		fail(w, 403, "forbidden", "Forbidden", "Only administrators may create accounts.")
+		return
+	}
+	if !s.validOrigin(r) {
+		fail(w, 403, "invalid-origin", "Invalid origin", "The request origin is not allowed.")
+		return
+	}
+
+	var in struct {
+		Email    string `json:"email"`
+		Password string `json:"password"`
+		Role     string `json:"role"`
+	}
+	d := json.NewDecoder(http.MaxBytesReader(w, r.Body, 8*1024))
+	d.DisallowUnknownFields()
+	if d.Decode(&in) != nil || d.Decode(&struct{}{}) != io.EOF {
+		fail(w, 400, "invalid-request", "Invalid request", "Provide email, password, and role.")
+		return
+	}
+
+	email := strings.ToLower(strings.TrimSpace(in.Email))
+	if email == "" || len(email) > 254 || !strings.Contains(email, "@") || strings.ContainsAny(email, " \t\r\n") {
+		fail(w, 400, "invalid-request", "Invalid email", "Provide a valid email address.")
+		return
+	}
+	if len(in.Password) < 12 {
+		fail(w, 400, "invalid-request", "Password too short", "Password must be at least 12 bytes.")
+		return
+	}
+	if in.Role != "student" && in.Role != "ta" && in.Role != "admin" {
+		fail(w, 400, "invalid-request", "Invalid role", "Role must be student, ta, or admin.")
+		return
+	}
+
+	hash, err := HashPassword(in.Password)
+	if err != nil {
+		internal(w)
+		return
+	}
+
+	id := uuid.NewString()
+	tag, err := s.DB.Exec(r.Context(),
+		`INSERT INTO users (id, email, password_hash, role) VALUES ($1, $2, $3, $4)
+		 ON CONFLICT (email) DO NOTHING`,
+		id, email, hash, in.Role)
+	if err != nil {
+		internal(w)
+		return
+	}
+	if tag.RowsAffected() == 0 {
+		fail(w, 409, "email-already-exists", "Email already exists", "An account with this email already exists.")
+		return
+	}
+
+	jsonResponseStatus(w, http.StatusCreated, map[string]string{
+		"id":    id,
+		"email": email,
+		"role":  in.Role,
+	})
 }

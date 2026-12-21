@@ -579,6 +579,47 @@ func TestSubmissionContract(t *testing.T) {
 			t.Fatal(out.Code, out.Body.String())
 		}
 	})
+	t.Run("cross-device duplicate while job active", func(t *testing.T) {
+		first := request("POST", path, `{"source":"dedup-in-flight"}`, cookie, "device-a", origin)
+		if first.Code != 201 || first.Header().Get("Idempotent-Replayed") != "" {
+			t.Fatalf("first: %d %s", first.Code, first.Body.String())
+		}
+		var firstSub submission
+		if err := json.Unmarshal(first.Body.Bytes(), &firstSub); err != nil {
+			t.Fatal(err)
+		}
+		before := countRows(t)
+		second := request("POST", path, `{"source":"dedup-in-flight"}`, cookie, "device-b", origin)
+		if second.Code != 201 || second.Header().Get("Idempotent-Replayed") != "true" {
+			t.Fatalf("second: %d %s", second.Code, second.Body.String())
+		}
+		var secondSub submission
+		if err := json.Unmarshal(second.Body.Bytes(), &secondSub); err != nil {
+			t.Fatal(err)
+		}
+		if secondSub.ID != firstSub.ID {
+			t.Fatalf("expected reused submission %s, got %s", firstSub.ID, secondSub.ID)
+		}
+		after := countRows(t)
+		if after.submissions != before.submissions || after.jobs != before.jobs || after.keys != before.keys+1 {
+			t.Fatalf("unexpected row counts: before %+v, after %+v", before, after)
+		}
+		// Once the job completes, an intentional resubmit with a new key succeeds.
+		if _, err := db.Exec(ctx, "UPDATE jobs SET status='completed' WHERE submission_id=$1", firstSub.ID); err != nil {
+			t.Fatal(err)
+		}
+		third := request("POST", path, `{"source":"dedup-in-flight"}`, cookie, "resubmit-after-done", origin)
+		if third.Code != 201 || third.Header().Get("Idempotent-Replayed") != "" {
+			t.Fatalf("third: %d %s", third.Code, third.Body.String())
+		}
+		var thirdSub submission
+		if err := json.Unmarshal(third.Body.Bytes(), &thirdSub); err != nil {
+			t.Fatal(err)
+		}
+		if thirdSub.ID == firstSub.ID {
+			t.Fatalf("expected new submission after completion, got %s", thirdSub.ID)
+		}
+	})
 	t.Run("source bytes preserved", func(t *testing.T) {
 		out := request("POST", path, `{"source":"a\u0000b\n"}`, cookie, "source-bytes", origin)
 		if out.Code != 201 {
@@ -744,6 +785,31 @@ VALUES($1,$2,'unsure','[{"line":1,"text":"int main() { return 0; }"}]','model','
 				t.Fatalf("unpublished review leaked to student: %d %s", out.Code, out.Body.String())
 			}
 		}
+	})
+
+	t.Run("admin creates accounts", func(t *testing.T) {
+		expectProblem(t, request("POST", "/people", `{"email":"new@example.test","password":"long-password-1","role":"student"}`, taCookie, "", origin), 403, "forbidden", "Forbidden")
+		expectProblem(t, request("POST", "/people", `{"email":"new@example.test","password":"long-password-1","role":"student"}`, cookie, "", origin), 403, "forbidden", "Forbidden")
+		expectProblem(t, request("POST", "/people", `{"email":"new@example.test","password":"short","role":"student"}`, adminCookie, "", origin), 400, "invalid-request", "Password too short")
+		expectProblem(t, request("POST", "/people", `{"email":"new@example.test","password":"long-password-1","role":"owner"}`, adminCookie, "", origin), 400, "invalid-request", "Invalid role")
+
+		out := request("POST", "/people", `{"email":"  NewStudent@Example.Test ","password":"long-password-1","role":"student"}`, adminCookie, "", origin)
+		if out.Code != 201 {
+			t.Fatalf("create account failed: %d %s", out.Code, out.Body.String())
+		}
+		var created struct {
+			ID    string `json:"id"`
+			Email string `json:"email"`
+			Role  string `json:"role"`
+		}
+		if json.Unmarshal(out.Body.Bytes(), &created) != nil || created.ID == "" || created.Email != "newstudent@example.test" || created.Role != "student" {
+			t.Fatalf("unexpected created response: %s", out.Body.String())
+		}
+		if strings.Contains(out.Body.String(), "password") {
+			t.Fatalf("password leaked in response: %s", out.Body.String())
+		}
+		expectProblem(t, request("POST", "/people", `{"email":"newstudent@example.test","password":"long-password-1","role":"ta"}`, adminCookie, "", origin), 409, "email-already-exists", "Email already exists")
+		_ = login("newstudent@example.test")
 	})
 
 	t.Run("logout", func(t *testing.T) {

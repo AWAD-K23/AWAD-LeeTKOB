@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { Outlet, useLocation } from "react-router-dom";
 import { Link, NavLink } from "@/components/navigation";
 import {
+  Activity,
   BookOpen,
   Braces,
   CheckCircle2,
@@ -87,6 +88,12 @@ export function Shell({ user, logout }: { user: User; logout: () => void }) {
             <NavLink to="/submissions">
               <Code2 size={16} />
               My submissions
+            </NavLink>
+          )}
+          {(user.role === "ta" || user.role === "admin") && (
+            <NavLink to="/observability">
+              <Activity size={16} />
+              Observability
             </NavLink>
           )}
         </nav>

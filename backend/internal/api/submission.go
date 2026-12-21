@@ -350,6 +350,46 @@ func (s *Server) submit(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// Cross-device dedup: if this student already has a pending or processing
+	// submission in this lab with the exact same source bytes, reuse it instead
+	// of enqueueing a duplicate job. The lab row lock above serializes two
+	// simultaneous requests from different devices.
+	var existingID string
+	var existingAt time.Time
+	err = tx.QueryRow(ctx, `SELECT s.id::text, s.created_at
+		FROM submissions s
+		JOIN jobs j ON j.submission_id = s.id
+		WHERE s.lab_id = $1 AND s.student_id = $2
+		  AND j.status IN ('pending', 'processing')
+		  AND s.source = $3
+		ORDER BY s.created_at DESC, s.id DESC
+		LIMIT 1`, lab, user, []byte(source)).Scan(&existingID, &existingAt)
+	if err == nil {
+		response, _ := json.Marshal(submission{existingID, lab, "queued", existingAt.UTC().Format(time.RFC3339Nano)})
+		if _, err = tx.Exec(ctx, "INSERT INTO idempotency_keys (student_id,lab_id,key,fingerprint,response) VALUES ($1,$2,$3,$4,$5)", user, lab, key, fingerprint[:], response); err != nil {
+			fail(w, 503, "unavailable", "Service unavailable", "The submission could not be recorded.")
+			return
+		}
+		if err = tx.Commit(ctx); err != nil {
+			fail(w, 503, "unavailable", "Service unavailable", "The request outcome is uncertain; retry with the same key.")
+			return
+		}
+		if scope := telemetry.Get(ctx); scope != nil {
+			scope.Submission = existingID
+			scope.Lab = lab
+			scope.Parent = uuid.NewString()
+		}
+		w.Header().Set("Content-Type", "application/json")
+		w.Header().Set("Idempotent-Replayed", "true")
+		w.WriteHeader(201)
+		_, _ = w.Write(response)
+		return
+	}
+	if !errors.Is(err, pgx.ErrNoRows) {
+		internal(w)
+		return
+	}
+
 	id := uuid.NewString()
 	if scope := telemetry.Get(ctx); scope != nil {
 		scope.Submission = id

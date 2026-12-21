@@ -169,6 +169,7 @@ function WorkspaceBody({
   created: boolean;
 }) {
   const draftKey = `leetkob-source:${user.id}:${lab.id}`;
+  const pendingKey = `leetkob-pending-submit:${user.id}:${lab.id}`;
   const [source, setSource] = useState(
     () => localStorage.getItem(draftKey) ?? starter,
   );
@@ -179,13 +180,44 @@ function WorkspaceBody({
   const [draftError, setDraftError] = useState<Error | null>(null);
   const [split, setSplit] = useState(43);
   const cache = useQueryClient();
-  const attempt = useRef({ source: "", key: "" });
+  const attempt = useRef<{ source: string; key: string }>(
+    (() => {
+      try {
+        const saved = localStorage.getItem(pendingKey);
+        if (saved) {
+          const parsed = JSON.parse(saved) as { source?: string; key?: string };
+          if (
+            typeof parsed.source === "string" &&
+            typeof parsed.key === "string"
+          ) {
+            return { source: parsed.source, key: parsed.key };
+          }
+        }
+      } catch {
+        // Ignore unavailable or malformed local storage.
+      }
+      return { source: "", key: "" };
+    })(),
+  );
+
+  function savePending(value: { source: string; key: string }) {
+    attempt.current = value;
+    try {
+      if (value.key) {
+        localStorage.setItem(pendingKey, JSON.stringify(value));
+      } else {
+        localStorage.removeItem(pendingKey);
+      }
+    } catch {
+      // Keep the key in memory if storage is unavailable.
+    }
+  }
 
   const submit = useMutation({
     mutationFn: () => {
-      // Reuse a retry key for identical source after an uncertain network result.
+      // Reuse a retry key for identical source across network retries and reloads.
       if (attempt.current.source !== source || !attempt.current.key) {
-        attempt.current = { source, key: crypto.randomUUID() };
+        savePending({ source, key: crypto.randomUUID() });
       }
 
       return api<{ id: string }>(
@@ -197,7 +229,7 @@ function WorkspaceBody({
     onSuccess: (result) => {
       setSubmissionId(result.id);
       setTab("result");
-      attempt.current = { source: "", key: "" };
+      savePending({ source: "", key: "" });
       void cache.invalidateQueries({ queryKey: ["submissions"] });
     },
   });

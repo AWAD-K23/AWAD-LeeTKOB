@@ -6,6 +6,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/go-chi/chi/v5"
 	"github.com/google/uuid"
 	"leetkob/backend/internal/telemetry"
 )
@@ -61,7 +62,7 @@ func (s *Server) observabilityPage(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	if role != "ta" {
+	if role != "ta" && role != "admin" {
 		fail(w, 403, "forbidden", "Forbidden", "Telemetry requires a TA or administrator.")
 		return
 	}
@@ -93,9 +94,62 @@ func (s *Server) observabilityPage(w http.ResponseWriter, r *http.Request) {
 	_, _ = w.Write([]byte(strings.ReplaceAll(observabilityHTML, "{{OPTIONS}}", options)))
 }
 
-func (s *Server) observabilityData(w http.ResponseWriter, r *http.Request) {
-	_, lab, ok := s.assignedTA(w, r)
+func (s *Server) observabilityLabs(w http.ResponseWriter, r *http.Request) {
+	id, role, ok := s.identity(w, r)
 	if !ok {
+		return
+	}
+	if role != "ta" && role != "admin" {
+		fail(w, 403, "forbidden", "Forbidden", "Telemetry requires a TA or administrator.")
+		return
+	}
+	rows, err := s.DB.Query(r.Context(), `SELECT l.id::text, l.title FROM labs l WHERE $2='admin' OR EXISTS
+		(SELECT 1 FROM class_tas t WHERE t.class_id=l.class_id AND t.ta_id=$1)
+		ORDER BY l.title, l.id`, id, role)
+	if err != nil {
+		internal(w)
+		return
+	}
+	defer rows.Close()
+	out := []map[string]string{}
+	for rows.Next() {
+		var labID, title string
+		if rows.Scan(&labID, &title) != nil {
+			internal(w)
+			return
+		}
+		out = append(out, map[string]string{"id": labID, "title": title})
+	}
+	if rows.Err() != nil {
+		internal(w)
+		return
+	}
+	jsonResponse(w, out)
+}
+
+func (s *Server) observabilityData(w http.ResponseWriter, r *http.Request) {
+	id, role, ok := s.identity(w, r)
+	if !ok {
+		return
+	}
+	if role != "ta" && role != "admin" {
+		fail(w, 403, "forbidden", "Forbidden", "Telemetry requires a TA or administrator.")
+		return
+	}
+	lab, err := uuid.Parse(chi.URLParam(r, "labId"))
+	if err != nil {
+		fail(w, 404, "not-found", "Lab not found", "The lab was not found.")
+		return
+	}
+	var allowed bool
+	if err := s.DB.QueryRow(r.Context(), `SELECT EXISTS(
+		SELECT 1 FROM labs l WHERE l.id=$1 AND ($3='admin' OR EXISTS(
+			SELECT 1 FROM class_tas t WHERE t.class_id=l.class_id AND t.ta_id=$2)))`, lab, id, role).Scan(&allowed); err != nil {
+		internal(w)
+		return
+	}
+	if !allowed {
+		fail(w, 404, "not-found", "Lab not found", "The lab was not found.")
 		return
 	}
 	// Polling the scoped dashboard evaluates and persists the SLO alert.
