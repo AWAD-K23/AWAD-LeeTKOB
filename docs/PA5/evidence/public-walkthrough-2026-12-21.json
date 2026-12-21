@@ -1,0 +1,311 @@
+{
+  "base": "https://leetkob-awad-k23.japaneast.cloudapp.azure.com",
+  "roleSet": "load",
+  "startedAt": "2026-12-21T15:43:38.118Z",
+  "steps": [
+    {
+      "at": "2026-12-21T15:43:40.284Z",
+      "name": "1 TA creates lab (hard rule + model constraint)",
+      "ok": true,
+      "status": 201,
+      "lab": "566546c1-bd60-49dc-b65f-00c8eec076c1",
+      "deadline": "2026-12-21T15:46:10.087Z"
+    },
+    {
+      "at": "2026-12-21T15:43:40.667Z",
+      "name": "2 both students submit",
+      "ok": true,
+      "status": [
+        201,
+        201
+      ]
+    },
+    {
+      "at": "2026-12-21T15:43:50.697Z",
+      "name": "2 status moves to a final judge result (polled, as the page does)",
+      "ok": true,
+      "student1": [
+        "processing",
+        "completed:Accepted"
+      ],
+      "student2": [
+        "pending",
+        "processing",
+        "completed:Accepted"
+      ],
+      "keys": [
+        "detail",
+        "id",
+        "labId",
+        "source",
+        "status",
+        "verdict"
+      ]
+    },
+    {
+      "at": "2026-12-21T15:43:51.445Z",
+      "name": "2 early appeal refused",
+      "ok": true,
+      "status": 409,
+      "type": "https://leetkob.example/problems/appeal-not-available",
+      "title": "Appeal unavailable"
+    },
+    {
+      "at": "2026-12-21T15:47:58.115Z",
+      "name": "3 TA works through the review queue",
+      "ok": true,
+      "decisions": [
+        {
+          "student": 2,
+          "verdict": "violation",
+          "decision": "violation",
+          "status": 200
+        },
+        {
+          "student": 2,
+          "verdict": "violation",
+          "decision": "violation",
+          "status": 200
+        },
+        {
+          "student": 1,
+          "verdict": "pass",
+          "decision": "pass",
+          "status": 200
+        },
+        {
+          "student": 1,
+          "verdict": "pass",
+          "decision": "pass",
+          "status": 200
+        }
+      ]
+    },
+    {
+      "at": "2026-12-21T15:47:58.484Z",
+      "name": "3 Publish",
+      "ok": true,
+      "status": 200,
+      "progress": {
+        "reviewRevision": 17,
+        "required": 3,
+        "reviewed": 3,
+        "pending": 0,
+        "incompleteSubmissions": 0,
+        "published": false,
+        "deadline": "2026-12-21T15:46:10.087Z",
+        "deadlineReached": true,
+        "canSetDeadline": false,
+        "canPublish": true,
+        "previouslyPublished": false
+      }
+    },
+    {
+      "at": "2026-12-21T15:47:58.848Z",
+      "name": "4 students read published marks",
+      "ok": true,
+      "student1": {
+        "deduction": 0,
+        "deductions": [],
+        "mark": 10,
+        "markHistory": [],
+        "originalDeduction": 0,
+        "originalMark": 10,
+        "publishedAt": "2026-12-21T15:46:13.017267Z",
+        "publishedBy": "4cb68934-dc0e-4497-908e-77d2b42dd84c",
+        "reviewRevision": 17,
+        "submissionId": "1a887711-4618-4148-b53e-6dfe1867ed81"
+      },
+      "student2": {
+        "deduction": 3,
+        "deductions": [
+          {
+            "constraintId": "47455e27-ddb0-407c-a884-2cffdd17d2e6",
+            "constraint": "Do not use `std::sort`.",
+            "amount": 2,
+            "canAppeal": true
+          },
+          {
+            "constraintId": "eb11b045-fab3-4c84-9b11-1940a55ec56e",
+            "constraint": "Give every variable a descriptive name of at least three characters.",
+            "amount": 1,
+            "canAppeal": true
+          }
+        ],
+        "mark": 7,
+        "markHistory": [],
+        "originalDeduction": 3,
+        "originalMark": 7,
+        "publishedAt": "2026-12-21T15:46:13.017267Z",
+        "publishedBy": "4cb68934-dc0e-4497-908e-77d2b42dd84c",
+        "reviewRevision": 17,
+        "submissionId": "62454df7-da71-476d-ae9e-5eb227f6b1a3"
+      }
+    },
+    {
+      "at": "2026-12-21T15:47:59.033Z",
+      "name": "5 student 2 appeals",
+      "ok": true,
+      "status": 201,
+      "body": {
+        "constraintId": "47455e27-ddb0-407c-a884-2cffdd17d2e6",
+        "explanation": "I believe this deduction is wrong for my submission.",
+        "id": "d1c2eb49-4f92-48bb-9b09-9c1fc084e5d2",
+        "status": "pending",
+        "submissionId": "62454df7-da71-476d-ae9e-5eb227f6b1a3"
+      }
+    },
+    {
+      "at": "2026-12-21T15:47:59.403Z",
+      "name": "5 TA rejects with a reason",
+      "ok": true,
+      "status": 200,
+      "body": {
+        "decidedBy": "4cb68934-dc0e-4497-908e-77d2b42dd84c",
+        "decisionReason": "The submission calls std::sort, which the lab forbids.",
+        "id": "d1c2eb49-4f92-48bb-9b09-9c1fc084e5d2",
+        "mark": 0,
+        "status": "rejected"
+      }
+    },
+    {
+      "at": "2026-12-21T15:47:59.586Z",
+      "name": "5 student 2 sees the rejection reason",
+      "ok": true,
+      "body": {
+        "deduction": 3,
+        "deductions": [
+          {
+            "constraintId": "47455e27-ddb0-407c-a884-2cffdd17d2e6",
+            "constraint": "Do not use `std::sort`.",
+            "amount": 2,
+            "appealId": "d1c2eb49-4f92-48bb-9b09-9c1fc084e5d2",
+            "appealStatus": "rejected",
+            "explanation": "I believe this deduction is wrong for my submission.",
+            "decisionReason": "The submission calls std::sort, which the lab forbids.",
+            "decidedBy": "4cb68934-dc0e-4497-908e-77d2b42dd84c",
+            "decidedAt": "2026-12-21 15:46:13.937472+00",
+            "canAppeal": false
+          },
+          {
+            "constraintId": "eb11b045-fab3-4c84-9b11-1940a55ec56e",
+            "constraint": "Give every variable a descriptive name of at least three characters.",
+            "amount": 1,
+            "canAppeal": true
+          }
+        ],
+        "mark": 7,
+        "markHistory": [],
+        "originalDeduction": 3,
+        "originalMark": 7,
+        "publishedAt": "2026-12-21T15:46:13.017267Z",
+        "publishedBy": "4cb68934-dc0e-4497-908e-77d2b42dd84c",
+        "reviewRevision": 17,
+        "submissionId": "62454df7-da71-476d-ae9e-5eb227f6b1a3"
+      }
+    },
+    {
+      "at": "2026-12-21T15:47:59.770Z",
+      "name": "5 reopening a rejected appeal is refused (FAQ-14)",
+      "ok": true,
+      "status": 409,
+      "type": "https://leetkob.example/problems/appeal-already-filed"
+    },
+    {
+      "at": "2026-12-21T15:47:59.954Z",
+      "name": "6 cross-student appeal refused",
+      "ok": true,
+      "status": 404,
+      "type": "https://leetkob.example/problems/not-found"
+    }
+  ],
+  "commit": "14bef71",
+  "queueShape": [
+    [
+      "appliedDeduction",
+      "constraint",
+      "constraintId",
+      "createdAt",
+      "decision",
+      "deduction",
+      "evidence",
+      "judgeVerdict",
+      "reason",
+      "reviewEvidence",
+      "reviewReason",
+      "reviewRequired",
+      "reviewRevision",
+      "sampledPass",
+      "source",
+      "sourceCode",
+      "studentId",
+      "submissionId",
+      "verdict"
+    ],
+    [
+      "appliedDeduction",
+      "constraint",
+      "constraintId",
+      "createdAt",
+      "decision",
+      "deduction",
+      "evidence",
+      "judgeVerdict",
+      "reason",
+      "reviewEvidence",
+      "reviewReason",
+      "reviewRequired",
+      "reviewRevision",
+      "sampledPass",
+      "source",
+      "sourceCode",
+      "studentId",
+      "submissionId",
+      "verdict"
+    ],
+    [
+      "appliedDeduction",
+      "constraint",
+      "constraintId",
+      "createdAt",
+      "decision",
+      "deduction",
+      "evidence",
+      "judgeVerdict",
+      "reason",
+      "reviewEvidence",
+      "reviewReason",
+      "reviewRequired",
+      "reviewRevision",
+      "sampledPass",
+      "source",
+      "sourceCode",
+      "studentId",
+      "submissionId",
+      "verdict"
+    ],
+    [
+      "appliedDeduction",
+      "constraint",
+      "constraintId",
+      "createdAt",
+      "decision",
+      "deduction",
+      "evidence",
+      "judgeVerdict",
+      "reason",
+      "reviewEvidence",
+      "reviewReason",
+      "reviewRequired",
+      "reviewRevision",
+      "sampledPass",
+      "source",
+      "sourceCode",
+      "studentId",
+      "submissionId",
+      "verdict"
+    ]
+  ],
+  "finishedAt": "2026-12-21T15:47:59.954Z",
+  "passed": true
+}

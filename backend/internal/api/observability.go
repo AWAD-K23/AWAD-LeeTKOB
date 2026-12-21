@@ -98,8 +98,8 @@ func (s *Server) observabilityData(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	// Polling the scoped dashboard evaluates and persists the SLO alert.
-	// Operators run the included monitor to evaluate even with no browser open.
+	// Polling the dashboard also evaluates the SLO; the server's timer
+	// (StartSLOEvaluator) evaluates it every 30 s with no browser open.
 	ctx := r.Context()
 	tx, err := s.DB.Begin(ctx)
 	if err != nil {
@@ -107,26 +107,8 @@ func (s *Server) observabilityData(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	defer tx.Rollback(ctx)
-	if _, err = tx.Exec(ctx, "SELECT id FROM labs WHERE id=$1 FOR UPDATE", lab); err != nil {
-		internal(w)
-		return
-	}
-	var eligible, breached int64
-	err = tx.QueryRow(ctx, `SELECT count(*),count(*) FILTER(WHERE
-	(r.submission_id IS NULL OR extract(epoch FROM r.judged_at-s.created_at)>60))
-	FROM submissions s LEFT JOIN judge_results r ON r.submission_id=s.id
-	WHERE s.lab_id=$1 AND (s.created_at<now()-interval '60 seconds' OR r.submission_id IS NOT NULL)`, lab).Scan(&eligible, &breached)
+	eligible, breached, state, changed, err := evaluateLabSLO(ctx, tx, lab)
 	if err != nil {
-		internal(w)
-		return
-	}
-	state := "RESOLVED"
-	if eligible > 0 && float64(breached)/float64(eligible) > .05 {
-		state = "FIRING"
-	}
-	if _, err = tx.Exec(ctx, `INSERT INTO telemetry_alerts(lab_id,state,eligible,breached)
-	SELECT $1,$2,$3,$4 WHERE COALESCE((SELECT state FROM telemetry_alerts WHERE lab_id=$1 ORDER BY id DESC LIMIT 1),'RESOLVED')<>$2`,
-		lab, state, eligible, breached); err != nil {
 		internal(w)
 		return
 	}
@@ -160,6 +142,9 @@ func (s *Server) observabilityData(w http.ResponseWriter, r *http.Request) {
 		internal(w)
 		return
 	}
+	if changed {
+		telemetry.Alert(lab.String(), state, eligible, breached, time.Now())
+	}
 	var out any
 	if json.Unmarshal(raw, &out) != nil {
 		internal(w)
@@ -173,9 +158,9 @@ func (s *Server) observabilityData(w http.ResponseWriter, r *http.Request) {
 const observabilityHTML = `<!doctype html><meta charset="utf-8"><title>LeeTKOB observability</title>
 <style>body{font:16px system-ui;background:#10212d;color:#eef6fc;margin:30px}select,input,button{font:inherit;padding:10px}pre{white-space:pre-wrap;background:#1b3445;padding:16px}table{width:100%;border-collapse:collapse}td,th{padding:8px;border:1px solid #456;text-align:left}.bar{background:#5ba;width:var(--w);height:8px}</style>
 <h1>LeeTKOB — scoped observability</h1>
-<p>Local telemetry, not proof of public availability or real-provider verification. SLO: 95% finalized within 60s. C4's 15-minute bound is separate.</p>
+<p>SLO: 95% of a lab's submissions get a final judge result within 60 s of receipt. The server evaluates it every 30 s and on every refresh here; each FIRING/RESOLVED change is stored below and written as a <code>slo.alert</code> log line. The 15-minute load-test bound is separate.</p>
 <label>Lab <select id="lab">{{OPTIONS}}</select></label>
-<label>Submission correlation ID <input id="filter" size="40" placeholder="all in lab"></label><button id="refresh">Refresh</button>
+<label>Submission correlation ID <input id="filter" size="40" placeholder="all in lab"></label><button id="refresh">Refresh</button> <a id="logs" hidden target="_blank" rel="noopener">All log lines for this submission</a>
 <p id="status" role="status"></p><h2>Dashboard</h2><pre id="metrics"></pre><h2>SLO alert history</h2><pre id="alerts"></pre>
 <h2>Correlated spans — payload-free</h2><p>Submission ID is the durable trace ID. Parent/span IDs cross the queue; process durations are monotonic. Queue age/wait use database wall time and are explicitly not monotonic spans.</p>
 <table><thead><tr><th>Submission</th><th>Service / stage</th><th>Outcome</th><th>Start UTC</th><th>ms</th><th>Span / parent</th><th>Model / usage</th></tr></thead><tbody id="spans"></tbody></table>
@@ -190,6 +175,7 @@ el('spans').replaceChildren();
 for(const s of spans.filter(s=>!el('filter').value||s.submission_id===el('filter').value)){
 const row=document.createElement('tr');
 for(const value of [s.submission_id,s.service+' / '+s.stage,s.outcome,s.started_at,Number(s.duration_ms).toFixed(2),s.span_id+' / '+s.parent_id,s.model+' '+JSON.stringify({requestId:s.provider_id,input:s.input_tokens,output:s.output_tokens,costMicroUsd:s.cost_micro_usd,usageKnown:s.usage_known})]){const td=document.createElement('td');td.textContent=value??'';row.append(td)}el('spans').append(row)}
+const f=el('filter').value.trim();el('logs').hidden=!f;if(f)el('logs').href='/api/observability/labs/'+encodeURIComponent(el('lab').value)+'/logs?submission='+encodeURIComponent(f);
 el('status').textContent='Observed '+new Date().toISOString()+' — '+d.slo.state;
 }catch(e){el('status').textContent=e.message}}
 el('refresh').onclick=refresh;el('lab').onchange=refresh;el('filter').oninput=refresh;refresh();setInterval(refresh,5000);

@@ -26,6 +26,7 @@ func (s *Server) Routes() http.Handler {
 	r.Get("/me", s.me)
 	r.Get("/observability", s.observabilityPage)
 	r.Get("/observability/labs/{labId}", s.observabilityData)
+	r.Get("/observability/labs/{labId}/logs", s.observabilityLogs)
 	r.Get("/people", s.people)
 	r.Get("/classes/{classId}", s.classDetail)
 	r.Get("/submissions", s.submissionHistory)

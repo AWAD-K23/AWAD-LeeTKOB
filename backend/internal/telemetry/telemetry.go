@@ -45,7 +45,9 @@ func Get(ctx context.Context) *Scope                     { s, _ := ctx.Value(key
 
 var logger = log.New(os.Stderr, "", 0)
 
-func Record(db *pgxpool.Pool, e Event) {
+// Line renders an event as the one structured JSON log line it is written as,
+// so stored spans can be served back as exactly the lines the services logged.
+func Line(e Event) []byte {
 	e.Level = "info"
 	if e.Outcome == "error" || e.StatusCode >= 500 {
 		e.Level = "error"
@@ -54,6 +56,35 @@ func Record(db *pgxpool.Pool, e Event) {
 		e.DurationMS = 0
 	}
 	data, _ := json.Marshal(e)
+	return data
+}
+
+// Alert logs one SLO state transition; the transition itself is stored in
+// telemetry_alerts by the caller, so its time matches this line.
+func Alert(lab, state string, eligible, breached int64, at time.Time) {
+	level := "info"
+	if state == "FIRING" {
+		level = "warn"
+	}
+	data, _ := json.Marshal(struct {
+		Level    string    `json:"level"`
+		Time     time.Time `json:"time"`
+		Service  string    `json:"service"`
+		Stage    string    `json:"stage"`
+		Outcome  string    `json:"outcome"`
+		LabID    string    `json:"labId"`
+		Eligible int64     `json:"eligible"`
+		Breached int64     `json:"breached"`
+		Rule     string    `json:"rule"`
+	}{level, at.UTC(), "slo", "slo.alert", state, lab, eligible, breached, "95% of submissions final within 60 seconds"})
+	logger.Print(string(data))
+}
+
+func Record(db *pgxpool.Pool, e Event) {
+	if e.DurationMS < 0 {
+		e.DurationMS = 0 // the stored span must satisfy duration_ms>=0 too
+	}
+	data := Line(e)
 	logger.Print(string(data))
 	if db == nil {
 		return
