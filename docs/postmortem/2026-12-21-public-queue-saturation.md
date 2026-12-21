@@ -2,8 +2,8 @@
 
 Times are UTC; Vietnam time (ICT) is UTC+7. "Evidence DB" means
 [`evidence/2026-12-21-queue-saturation-db.txt`](evidence/2026-12-21-queue-saturation-db.txt)
-(read-only SQL on the VM and `journalctl` lines). Commit author times come from team PCs; the
-times below use the server, GitHub and systemd clocks.
+(read-only SQL on the VM and `journalctl` lines). Times come from the server, GitHub, systemd and
+PostgreSQL clocks; the 22 Nov row is a commit time from a team PC.
 
 ## 1. Summary
 
@@ -31,16 +31,15 @@ one worker per VM combined with a 5 s per-worker pause between model requests; t
 
 | Time (UTC) | Event | Evidence |
 |---|---|---|
-| 22 Nov 15:33 | Model-request limiter added: each worker process waits 5 s between request starts, sized for the 15 RPM quota then | commit `fdfb8c6`, `backend/internal/semantic/rate.go` |
-| 24 Nov | Public deployment runs one worker unit, `leetkob-worker.service` | `deploy/leetkob-worker.service` at tag `pa3`; CI run 45454484688 |
-| 20 Dec | Local 80-student rehearsal passes with **the model off** and a second worker started by hand | [`load/RESULT.md`](../../load/RESULT.md), "Earlier local rehearsal" |
+| 22 Nov 15:33:43 (commit time) | Model-request limiter added: each worker process waits 5 s between request starts, sized for the 15 RPM quota then | commit `fdfb8c6`, `backend/internal/semantic/rate.go` |
+| 24 Nov 17:58:55 | `ce82a9d` (the commit tagged `pa3`) pushed; CI starts. The deployment built from it runs one worker unit, `leetkob-worker.service` | `deploy/leetkob-worker.service` at `ce82a9d`; CI run 45454484688 |
+| 20 Dec 11:25:15 – 11:32:42 | Local 80-student rehearsal passes with **the model off** and a second worker started by hand | [`load/RESULT.md`](../../load/RESULT.md), "Earlier local rehearsal" |
 | 21 Dec 09:45:47 | VM redeployed to `pa5` (`abefb73`); one worker started | evidence DB, `journalctl` |
 | 09:49:37 | Worker restarted after the per-lab model budget was set from 0 to US$2 | evidence DB, `journalctl` |
 | 10:17:04.868 – 10:17:05.520 | 80 receipts in 652 ms, all HTTP 201 | [`public-run-80.json`](../../load/evidence/public-run-80.json), [ledger](../../load/evidence/public-run-80-ledger.txt) |
 | 10:20:22.537 | **SLO alert FIRING**, 73 of 80 eligible submissions breached | evidence DB, `telemetry_alerts` id 1; [screenshot](../../load/evidence/public-run-dashboard-2.jpg) |
-| ~10:21:16 | Dashboard: queue depth 51, oldest job 250 s, 50 model calls, 0 errors | [screenshot](../../load/evidence/public-run-dashboard-1.jpg) |
+| 10:21:16 | Dashboard (its "Observed 10:23:01Z" is the PC clock, 1 min 45 s fast; see `load/RESULT.md` clock note): queue depth 51, oldest job 250 s, 50 model calls, 0 errors | [screenshot](../../load/evidence/public-run-dashboard-1.jpg) |
 | 10:28:43.784 | Last result; queue drained after 11 min 38.9 s | evidence DB; ledger |
-| 10:28 – 10:42 | Read-only ledger query shows 80 submissions reached the model; the script said 19 (bounded by the last result and PR #32, which carries the fix) | [ledger](../../load/evidence/public-run-80-ledger.txt) |
 | 10:42:59 | PR #32 opened: two workers, correct model count, realistic test program | GitHub PR #32 |
 | 10:43:04 – 10:50:49 | PR CI green: gates, e2e, secret-history, sandbox, live-eval | CI run 50782947352 |
 | 10:51:44 | PR #32 merged as `14bef71`, approved by Long | GitHub PR #32; CI run 50784385902 |
@@ -48,8 +47,12 @@ one worker per VM combined with a 5 s per-worker pause between model requests; t
 | 10:56:17.647 | Check run (run 2) starts: 80 receipts | [`public-run2-80.json`](../../load/evidence/public-run2-80.json) |
 | 10:57:21.150 | SLO alert FIRING again, 68 of 80 breached | evidence DB, `telemetry_alerts` id 2; [screenshot](../../load/evidence/public-run2-dashboard-2.jpg) |
 | 11:02:57.564 | Run 2 drained in 6 min 39.9 s. **Resolved** for the 15-minute bar | evidence DB; [run 2 ledger](../../load/evidence/public-run2-ledger.txt) |
-| 11:03 – 13:05 | Per-stage spans show ~5.6 s of the 7.0 s model stage is the limiter's wait | [run 2 ledger](../../load/evidence/public-run2-ledger.txt), [`load/RESULT.md`](../../load/RESULT.md) |
-| ~13:05 | AI Studio quota for `gemini-3.5-flash-lite` checked: 4,000 RPM, so two workers are safe | [screenshot](../../load/evidence/gemini-rate-limits.png) |
+
+Analysis after the event, not timeline entries: the read-only ledger query that found 80
+submissions reached the model (not the script's 19) ran before PR #32, which carries that fix
+([ledger](../../load/evidence/public-run-80-ledger.txt)); the per-stage spans of run 2 that
+located the 5 s wait ([run 2 ledger](../../load/evidence/public-run2-ledger.txt)); and the AI
+Studio quota check, 4,000 RPM ([screenshot](../../load/evidence/gemini-rate-limits.png)).
 
 ## 4. Detection
 
