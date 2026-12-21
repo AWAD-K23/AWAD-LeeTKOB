@@ -2,13 +2,34 @@
 // Authenticates before the burst; every student submits once with one stable key.
 import { randomUUID } from "node:crypto";
 import { writeFile } from "node:fs/promises";
+// Optional TA_EMAIL/TA_PASSWORD: without LAB_ID the TA creates a fresh lab first, and after the
+// drain the harness reads that lab's model calls and cost from the TA-scoped telemetry endpoint.
 const base = process.env.BASE_URL?.replace(/\/$/, "");
 const students = JSON.parse(process.env.STUDENTS_JSON || "[]");
-const lab = process.env.LAB_ID;
+const ta = process.env.TA_EMAIL && process.env.TA_PASSWORD
+  ? { email: process.env.TA_EMAIL, password: process.env.TA_PASSWORD } : null;
+let lab = process.env.LAB_ID;
 const count = Number(process.env.COUNT || students.length);
-if (!base || !lab || students.length < count || !count) throw Error("BASE_URL, LAB_ID and STUDENTS_JSON required");
+if (!base || !(lab || ta) || students.length < count || !count) {
+  throw Error("BASE_URL, STUDENTS_JSON and LAB_ID (or TA_EMAIL and TA_PASSWORD) required");
+}
 if (new Set(students.slice(0, count).map(s => s.email)).size !== count) throw Error("Students must be distinct");
-const source = process.env.SOURCE || "#include <algorithm>\n#include <iostream>\nint main(){int a[2]; std::cin>>a[0]>>a[1]; std::sort(a,a+2); std::cout<<a[0]<<' '<<a[1]<<'\\n';}\n";
+// A multi-line program as students write it: passes the tests, breaks the hard rule (std::sort)
+// and the model constraint (variable `a`). A one-line program made the evidence guardrail, which
+// accepts only whole submitted lines, return unsure for 37 of 80 model verdicts on 21 Dec.
+const source = process.env.SOURCE || [
+  "#include <algorithm>",
+  "#include <iostream>",
+  "",
+  "int main() {",
+  "    int a[2];",
+  "    std::cin >> a[0] >> a[1];",
+  "    std::sort(a, a + 2);",
+  "    std::cout << a[0] << ' ' << a[1] << '\\n';",
+  "    return 0;",
+  "}",
+  "",
+].join("\n");
 const start = Date.now();
 const result = {
   startedAt: new Date(start).toISOString(), base, lab,
@@ -22,16 +43,50 @@ async function http(path, options = {}) {
   let body; try { body = JSON.parse(text); } catch { body = text; }
   return { status: r.status, cookie: r.headers.get("set-cookie")?.split(";")[0], body };
 }
+async function login(account) {
+  return http("/auth/login", {
+    method: "POST", headers: { Origin: base, "Content-Type": "application/json" },
+    body: JSON.stringify({ email: account.email, password: account.password }),
+  });
+}
+let taCookie;
+if (ta) {
+  const r = await login(ta);
+  if (r.status !== 204 || !r.cookie) throw Error(`TA sign-in returned ${r.status}`);
+  taCookie = r.cookie;
+}
+if (!lab) {
+  // One hard rule (decided without the model) and one constraint only the model can decide,
+  // so the run exercises the sandbox, the rules and the provider for every submission.
+  const classes = await http("/classes", { headers: { Cookie: taCookie } });
+  const klass = (Array.isArray(classes.body) ? classes.body : [])
+    .find(c => !process.env.CLASS_ID || c.id === process.env.CLASS_ID);
+  if (!klass) throw Error(`TA has no class (GET /classes returned ${classes.status})`);
+  const created = await http(`/classes/${klass.id}/labs`, {
+    method: "POST", headers: { Origin: base, Cookie: taCookie, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      title: `Load test ${new Date().toISOString().slice(0, 19)}Z`,
+      statement: "Read two integers and print them in non-decreasing order, separated by one space.",
+      deadline: new Date(Date.now() + 48 * 3600 * 1000).toISOString(),
+      tests: [{ input: "2 1\n", expectedOutput: "1 2\n" }, { input: "-5 7\n", expectedOutput: "-5 7\n" }],
+      constraints: [
+        { description: "Do not use `std::sort`.", deduction: 2 },
+        { description: "Give every variable a descriptive name of at least three characters.", deduction: 1 },
+      ],
+    }),
+  });
+  if (created.status !== 201 || !created.body?.id) throw Error(`Lab creation returned ${created.status}`);
+  lab = created.body.id;
+}
+result.lab = lab;
+console.error(`lab ${lab}`); // stderr, so the dashboard can be opened on this lab during the run
 const accounts = [];
 // Bounded authentication avoids generating a separate password-hash load test.
 for (let n = 0; n < count; n += 4) {
   await Promise.all(students.slice(n, Math.min(count, n + 4)).map(async s => {
-    const login = await http("/auth/login", {
-      method: "POST", headers: { Origin: base, "Content-Type": "application/json" },
-      body: JSON.stringify(s),
-    });
-    if (login.status !== 204 || !login.cookie) result.authFailures.push({ email: s.email, status: login.status });
-    else accounts.push({ email: s.email, cookie: login.cookie, key: randomUUID() });
+    const signIn = await login(s);
+    if (signIn.status !== 204 || !signIn.cookie) result.authFailures.push({ email: s.email, status: signIn.status });
+    else accounts.push({ email: s.email, cookie: signIn.cookie, key: randomUUID() });
   }));
 }
 if (accounts.length !== count) throw Error(`Authentication incomplete: ${JSON.stringify(result.authFailures)}`);
@@ -90,8 +145,25 @@ Object.assign(result, {
   verdictP50MS: percentile(result.finals.map(r => r.totalMS), .5),
   verdictP95MS: percentile(result.finals.map(r => r.totalMS), .95),
   queueDrainObservedMS: Date.now() - burstAt,
-  modelCallsAndCost: "Must reconcile against the server model_calls ledger; not inferred from verdicts.",
+  statusCounts: result.requests.reduce((counts, r) => {
+    const key = r.status ?? `error:${r.error}`; counts[key] = (counts[key] || 0) + 1; return counts;
+  }, {}),
+  failedFinals: result.finals.filter(r => r.status === "failed").length,
+  modelCallsAndCost: "Run with TA_EMAIL/TA_PASSWORD to read the server ledger; never inferred from verdicts.",
 });
+if (taCookie) {
+  // The server's own ledger for this lab, read once after the drain (TA-scoped, payload-free).
+  const t = await http(`/observability/labs/${lab}`, { headers: { Cookie: taCookie } });
+  if (t.status === 200 && t.body && typeof t.body === "object") {
+    // The server counts distinct submissions over all of the lab's provider calls. Counting spans
+    // here undercounted (19 of 80): the endpoint returns only the newest 1,000 spans.
+    result.modelCallsAndCost = {
+      submissionsReachingModel: t.body.modelCalls?.submissions ?? null, modelCalls: t.body.modelCalls,
+      budget: t.body.budget, unsureShare: t.body.unsureShare, judgeDuration: t.body.judgeDuration,
+      slo: t.body.slo, queueDepthAtEnd: t.body.queueDepth,
+    };
+  } else result.modelCallsAndCost = { error: `observability returned ${t.status}` };
+}
 console.log(JSON.stringify(result, null, 2));
 if (process.env.OUTPUT) await writeFile(process.env.OUTPUT, JSON.stringify(result, null, 2) + "\n");
 if (result.accepted !== count || result.finalCount !== count || result.burstSpreadMS > 10000 ||
