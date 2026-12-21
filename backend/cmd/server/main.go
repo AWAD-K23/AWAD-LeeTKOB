@@ -73,6 +73,9 @@ func main() {
 		}).Routes(),
 		ReadHeaderTimeout: 5 * time.Second}
 
+	// Evaluate the SLO alert on a timer, not only while the dashboard is open.
+	api.StartSLOEvaluator(context.Background(), pool, 30*time.Second)
+
 	log.Printf("Listening on port %s", port)
 	log.Fatal(server.ListenAndServe())
 }
