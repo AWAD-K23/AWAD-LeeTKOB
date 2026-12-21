@@ -270,7 +270,7 @@ func (s *Server) decideAppeal(w http.ResponseWriter, r *http.Request) {
 		internal(w)
 		return
 	}
-	var updatedMark float64
+	updatedMark := previous // a rejection leaves the current mark as it is
 	if in.Decision == "accepted" {
 		var manualExists bool
 		if err = tx.QueryRow(ctx, `SELECT EXISTS(SELECT 1 FROM mark_adjustments
