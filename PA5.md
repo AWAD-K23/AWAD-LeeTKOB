@@ -84,6 +84,11 @@ Source: the product owners' FAQ, `tkob-team/LeeTKOB-FAQ`, blob
 | FAQ-13/14 | One appeal per published deduction, within seven days of publication, with a sentence saying why it was not violated; an appeal before Publish or on another student's submission is refused. Accepting or rejecting needs a reason, kept with who and when. A rejected appeal cannot be reopened; the TA can still correct the mark separately. |
 
 The judge status updates on the student page without a reload, from queued to the final result.
+Rehearsed on the public site on 21 Dec with the model on, through the API the pages use:
+[`scripts/pa5-public-walkthrough.mjs`](scripts/pa5-public-walkthrough.mjs), all six steps pass
+([report](docs/PA5/evidence/public-walkthrough-2026-12-21.json)). Refusals: an appeal before
+Publish → 409 `appeal-not-available`; a second appeal after a rejection → 409
+`appeal-already-filed`; another student's submission → 404 `not-found`.
 Hard rules are constraints of the form ``Do not use `name`.`` / ``Do not call `name`.``; every other
 constraint is decided by the model.
 
@@ -99,8 +104,13 @@ unsure share, model spend against the per-lab cap, the SLO state, alert history,
 correlation ID" to see its spans: `http.request` → `queue.wait.wall` → `worker.process` →
 `judge` / `sandbox.run` → `rules` / `sandbox.analyze` → `model.stage` → `provider.call` (model,
 tokens, cost) → stored verdict, each with its duration. The page lists the newest 1,000 spans
-of the lab. Each span is also written as one JSON log line with `level`, `time`, `service`,
-`stage`, `submissionId`; on the VM:
+of the lab.
+
+**Every log line for one submission:** each span is also written as one JSON log line with
+`level`, `time`, `service`, `stage`, `submissionId`. After typing the id, follow "All log lines
+for this submission", or open (as the TA, read-only)
+`/api/observability/labs/<lab-id>/logs?submission=<submission-id>`: it returns every line of that
+submission, oldest first, with no 1,000-span limit (commit `0982655`). The same lines on the VM:
 
 ```bash
 sudo journalctl -u 'leetkob-worker@*' -o cat | grep <submission-uuid>
@@ -113,11 +123,13 @@ No log line or span contains source code, prompts, tests, credentials, names or 
 Eligible = completed submissions plus unfinished ones older than 60 s; breach = completed after
 60 s, or unfinished and older than 60 s. **Alert:** FIRING when breaches exceed 5% of eligible,
 RESOLVED at ≤ 5%; transitions are stored in PostgreSQL and shown in the dashboard's alert history.
-The alert is evaluated while the dashboard (or `scripts/pa5-c3-monitor.mjs`) polls; there is no
-email or chat notification.
+The API evaluates the alert for every active lab **every 30 seconds**, and again on each
+dashboard refresh (commit `0982655`); each change is stored and also logged as a `slo.alert`
+line (`level` `warn` when FIRING). There is no email or chat notification.
 
 **It fired on the public deployment** during both 80-student runs on 21 Dec: 10:20:22 UTC
-(lab `e8522a8f…`, one worker) and 10:57:21 UTC (lab `70582d58…`, two workers). Screenshots:
+(lab `e8522a8f…`, one worker) and 10:57:21 UTC (lab `70582d58…`, two workers). Those two fired
+on dashboard refreshes, before the 30-second timer existed. Screenshots:
 `load/evidence/public-run-dashboard-2.jpg`, `load/evidence/public-run2-dashboard-2.jpg`. With 80
 submissions arriving at once, the SLO is not met: run 2's p95 was 381 s (see `load/RESULT.md`).
 

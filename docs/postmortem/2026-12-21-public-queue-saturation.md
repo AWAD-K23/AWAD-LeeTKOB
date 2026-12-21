@@ -58,7 +58,7 @@ receipt. The first submissions could not breach before 10:18:05 (60 s after rece
 alert came about 2 min 17 s after the SLO was first broken. We were watching the dashboard
 because this was a planned load run.
 
-**The gap:** the alert is evaluated only while someone has the dashboard open (or runs
+**The gap (closed by `0982655`, see Follow-up):** the alert was evaluated only while someone had the dashboard open (or runs
 `scripts/pa5-c3-monitor.mjs`). The 10:20:22 time is when the dashboard was first opened for this
 lab, not when the breach began. On an unwatched evening it would fire only when a TA next opened
 the page, and nobody would be notified. A second, smaller detection problem was in our own
@@ -110,5 +110,5 @@ of that window before the script read it.
 | Report submissions reaching the model from the server, not from a span window (a metric change, with a test) | Phạm Bảo Huy | **Done**: `870bf17` → `9a96a79`; checked by run 2's matching count |
 | Check the provider quota before adding workers | Phạm Bảo Huy | **Done**: 4,000 RPM, [screenshot](../../load/evidence/gemini-rate-limits.png) |
 | Set the limiter interval from configuration (quota ÷ workers) instead of a hard-coded 5 s | `<fill in owner>` | Open, after PA#5 (not changed during the marking window) |
-| Evaluate the SLO alert on a timer and notify, instead of only while the dashboard is open | `<fill in owner>` | Open |
+| Evaluate the SLO alert on a timer, so it fires when the SLO breaks and not when someone opens the dashboard; log each change | Phạm Bảo Huy | **Done**: test `91bab95` (fails without the fix), fix `0982655`; live after the `pa5` redeploy. Notification (email/chat) still open |
 | Rehearse load with the model on, matching the deployment's worker count | `<fill in owner>` | Open; the next load test is the graders' run |

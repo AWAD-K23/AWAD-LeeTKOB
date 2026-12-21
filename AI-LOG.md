@@ -1,5 +1,13 @@
 # AI log
 
+## 2026-12-21 — PA5 logs by submission id, 30 s SLO alert timer, appeal fix and public walkthrough rehearsal (Phạm Bảo Huy)
+Tool: Claude Code (Claude Opus 5.5)
+Asked for: close the criterion 3 gaps (graders cannot read log lines; the alert only fires while the dashboard is open), fix the dashboard header, and rehearse the criterion 2 walkthrough on the public site.
+Kept: test-first commits on `pa5/c3-logs-alert`: `91bab95` (both tests fail on `14bef71`: 404, and no alert transition) then `0982655` (`GET /api/observability/labs/{lab}/logs?submission=<id>` rebuilds each submission's log lines from the stored spans; the API evaluates every active lab's SLO every 30 s and logs each change as `slo.alert`; dashboard link and header). `scripts/pa5-public-walkthrough.mjs`: all six steps pass on the public site with the model on (`docs/PA5/evidence/public-walkthrough-2026-12-21.json`). The rehearsal found a real bug: rejecting an appeal returned `mark: 0` while the stored mark stayed 7; test `e805c7d` (fails: 0 vs 6), fix `bc43701`. Full Go suite, gofmt and vet pass.
+Changed: <fill in>
+Rejected: two of the assistant's mistakes, caught before commit. (1) The first rehearsal set the lab deadline from this PC's clock, which runs 1 min 45 s fast, so Publish ran before the server's deadline; the server's 409 `deadline-not-reached` showed it, and the script now waits on the server's `deadlineReached`. (2) Moving the log formatting into `telemetry.Line` first dropped the clamp of negative durations before the database insert (`duration_ms>=0` would have rejected such spans); seen when re-reading the diff, and `Record` clamps again. <fill in>
+By hand: <fill in>
+
 ## 2026-12-21 — PA5 post-mortem of the public queue saturation and self-assessment draft (Phạm Bảo Huy)
 Tool: Claude Code (Claude Opus 5.5)
 Asked for: write the post-mortem about the real 21 Dec event instead of the injected drill, and draft the self-assessment with evidence and proposed scores.
