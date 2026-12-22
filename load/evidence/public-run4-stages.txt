@@ -1,0 +1,26 @@
+Run 3 and run 4 compared, read on 22 Dec 2026.
+
+1. Stage times of all 80 submissions, from GET /api/observability/labs/<lab>/logs?submission=<id> (ms)
+   run 3 = lab 2c176eea-42ce-4c1f-afec-e8a078dec4ff, run 4 = lab 402b1ad2-e1c5-4af2-8e5a-a9313c74a106
+
+   stage             run 3 p50 / p95 / max      run 4 p50 / p95 / max
+   judge              2002 /  2148 /  2669       1833 /  8452 /  9825
+   sandbox.run         994 /  1086 /  1528        903 /  4809 /  6065
+   sandbox.analyze     916 /  1012 /  1036        845 /  4995 /  5901
+   model.stage        7052 /  7300 /  7453       7225 /  7643 /  7714
+   provider.call       646 /   937 /  1248        989 /  1065 /  1268
+   http.request         24 /    64 /    98         29 /   452 /  2297
+   worker.process     9996 / 10262 / 10436      10123 / 16943 / 18490
+
+   Judgements over 4 s: run 3 none; run 4 18, between 05:16:51 and 05:22:31 UTC.
+
+2. Azure Monitor, VM leetkob-jp, one value per minute (average)
+   run 3 from 16:41 UTC, 21 Dec; run 4 from 05:16 UTC, 22 Dec
+
+   CPU %, run 3               1.6 35.3 27.7 27.9 26.6 25.9 25.2
+   CPU %, run 4               1.1 21.5 22.9 27.4 22.5 22.4 19.0 20.8
+   OS disk latency ms, run 3  26.4 3.2 0.5 0.5 0.6 0.5 0.5
+   OS disk latency ms, run 4  1.0 0.4 3.3 1.6 0.5 3.0 3.1 3.0
+   OS disk IOPS used %, run 3 1 14 58 55 53 51 48
+   OS disk IOPS used %, run 4 0 0 23 55 55 44 39 40
+   CPU credits remaining: 913 during run 3, 911 during run 4 (no throttling)

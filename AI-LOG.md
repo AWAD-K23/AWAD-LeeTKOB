@@ -1,5 +1,13 @@
 # AI log
 
+## 2026-12-22 — PA5 appeal errors in the contract and load run 4 on the final tag (Phạm Bảo Huy)
+Tool: Claude Code (Claude Opus 5.6)
+Asked for: check what still separates us from full marks without touching the deployed code, then close those gaps.
+Kept: the "Appeal errors" tables in `docs/contract/publication.md`: the rubric asks for "the errors your contract names", and `appeal-not-available` and `appeal-already-filed` were only in `PA5.md`. Load run 4 on `93d78af`: 80/80, 0 5xx, 0 duplicates, drained in 7 min 46 s, US$0.0761 (`load/evidence/public-run4-80.json`).
+Changed: None.
+Rejected: the assistant's first wording of one contract row, which said the explanation must end with `.`, `!` or `?`; `validExplanation` in `appeals.go` only needs one somewhere in the text. Caught by the assistant comparing the row with the code. Its first guess for why run 4 was 16% slower (CPU or burst credits) was also wrong: the Azure metrics showed low CPU and credits left, and the stage logs pointed at slow sandbox starts.
+By hand: reviewed the contract section and agreed with it.
+
 ## 2026-12-22 — PA5 review-page crash, final tag and walkthrough recording (Phạm Bảo Huy)
 Tool: Claude Code (Claude Opus 5.5 for the fix, Claude Opus 5.6 for the tag, recording and docs)
 Asked for: fix the crash I hit while recording the walkthrough, move `pa5` to the fix, and record the six steps again on the public site.

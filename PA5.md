@@ -158,10 +158,9 @@ docker run --rm \
 `{email,password}` load-test accounts, both from `ACCESS.md`; set them in the shell, never in a
 file in the repo. Optional: `CLASS_ID`, `LAB_ID` (reuse a lab).
 
-Result on `8bc0a9e`, 21 Dec, two workers, model on (`pa5` = `93d78af` differs from it only by the
-review-page fix of PR #36, which the load path does not use): 80/80
-accepted and judged, 0 5xx, 0 duplicates, p50/p95 202 s / 382 s, queue drained in 6 min 40 s,
-80 submissions reached the model, US$0.0678. First saturated: our own 5 s model-request pacing
+Result on the tagged deployment (`pa5` = `93d78af`), 22 Dec, two workers, model on: 80/80
+accepted and judged, 0 5xx, 0 duplicates, p50/p95 235 s / 446 s, queue drained in 7 min 46 s,
+80 submissions reached the model, US$0.0761. First saturated: our own 5 s model-request pacing
 per worker. Details, the earlier runs and the commits made because of them:
 [`load/RESULT.md`](load/RESULT.md).
 
@@ -176,5 +175,5 @@ The team's earlier deliberately injected local drill is kept as history:
 ## 6. AI-LOG
 
 [`AI-LOG.md`](AI-LOG.md): entries dated 20–22 Dec. Production model `gemini-3.5-flash-lite`;
-measured cost of one 80-submission lab: US$0.0678 in load run 3 (US$0.00085 per
-submission), read from the model-call ledger (`load/evidence/public-run3-ledger.txt`).
+measured cost of one 80-submission lab: US$0.0761 in load run 4 (US$0.00095 per
+submission), read from the server's usage metrics (`load/evidence/public-run4-80.json`); US$0.0678 in run 3.
