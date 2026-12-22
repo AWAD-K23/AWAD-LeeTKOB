@@ -88,7 +88,8 @@ Rehearsed on the public site on 21 Dec with the model on, through the API the pa
 [`scripts/pa5-public-walkthrough.mjs`](scripts/pa5-public-walkthrough.mjs), all six steps pass
 ([report](docs/PA5/evidence/public-walkthrough-2026-12-21.json)). Refusals: an appeal before
 Publish → 409 `appeal-not-available`; a second appeal after a rejection → 409
-`appeal-already-filed`; another student's submission → 404 `not-found`.
+`appeal-already-filed`; another student's submission → 404 `not-found`. The contract names every
+appeal error: [`docs/contract/publication.md`, "Appeal errors"](docs/contract/publication.md#appeal-errors).
 The six steps are also [recorded in the browser](https://youtu.be/GlWcBDCxLwk) on the tagged deployment. A script drove the
 three Chrome windows. The pages have no button for a refused appeal, so the script sent those three
 requests from the student's page and shows the server's reply in a yellow bar.

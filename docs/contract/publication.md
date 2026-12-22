@@ -161,6 +161,38 @@ be reopened. The appeal decision and accepted adjustment commit atomically.
 Students poll the published result so a TA decision becomes visible without a
 manual reload.
 
+#### Appeal errors
+
+Written down on December 22, 2026 from the behaviour of the tagged deployment; no code changed.
+Every refusal uses the problem-detail envelope with the type prefix
+`https://leetkob.example/problems/`, and writes no appeal, decision or mark. Checks run in the
+order listed; the first one that fails is returned.
+
+`POST /submissions/{submissionId}/constraints/{constraintId}/appeals`
+
+| Case | Status | Type |
+|---|---:|---|
+| Not signed in | 401 | `unauthenticated` |
+| Signed in, but not as a student | 403 | `forbidden` |
+| `Origin` is not the application's | 403 | `invalid-origin` |
+| An ID in the path is not a UUID | 404 | `not-found` |
+| Body is not valid, or `explanation` has no letter or digit, no `.`, `!` or `?`, or is over 5,000 bytes | 400 | `invalid-request` |
+| The submission belongs to **another student**, or does not exist | 404 | `not-found` |
+| The student's own submission, but the lab is **not published yet** (or its publication is no longer current), or that constraint has no published deduction | 409 | `appeal-not-available` |
+| More than seven days after publication | 409 | `appeal-window-closed` |
+| The deduction **was already appealed**, whatever the outcome | 409 | `appeal-already-filed` |
+
+Another student's submission and a missing one get the same answer on purpose: a 403 would confirm
+that the submission exists.
+
+`POST /labs/{labId}/appeals/{appealId}/decision`, after the assigned-TA (401, 403, 404) and `Origin` (403) checks
+
+| Case | Status | Type |
+|---|---:|---|
+| Decision is not `accepted` or `rejected`, or the reason is empty or over 5,000 bytes | 400 | `invalid-request` |
+| The appeal is not in this lab's active publication | 404 | `not-found` |
+| The appeal **was already decided** (FAQ-14: no reopening) | 409 | `appeal-already-decided` |
+
 TA manual corrections remain separate from appeals:
 `POST /submissions/{submissionId}/manual-mark` accepts
 `{"mark":0..10,"reason":"..."}` from an assigned TA. It appends a `manual`
