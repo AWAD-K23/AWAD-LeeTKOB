@@ -1,5 +1,13 @@
 # AI log
 
+## 2026-12-22 — PA5 review-page crash, final tag and walkthrough recording (Phạm Bảo Huy)
+Tool: Claude Code (Claude Opus 5.5 for the fix, Claude Opus 5.6 for the tag, recording and docs)
+Asked for: fix the crash I hit while recording the walkthrough, move `pa5` to the fix, and record the six steps again on the public site.
+Kept: test first `86018c8` (fails on `8bc0a9e`: `reviewEvidence null`), then `1f3d6d5`: a pass without evidence is stored as `[]`, and an old `null` is read as `[]` (PR #36). `pa5` moved from `8bc0a9e` to `93d78af`; its CI run 50965770510 is green. A Playwright script that clicks through the six steps in three Chrome windows while OBS records; it stops if a mark, a status code or the footer hash is not the expected one. Video: https://youtu.be/GlWcBDCxLwk.
+Changed: <fill in>
+Rejected: the assistant's first full take: its caption bar covered the commit hash in the footer while the caption said "the footer shows the pa5 commit". Caught by looking at frames of the video; the script now checks the hash is visible. I also found the second take too slow (almost 3 minutes waiting for the lab deadline). Cutting the video would break the "one continuous recording" rule, so the assistant lined the start up with the server clock and recorded it again, with about 15 seconds of waiting.
+By hand: redeployed `93d78af` on the VM and uploaded the video. <fill in: anything else, e.g. read the PR #36 diff, watched the whole video>
+
 ## 2026-12-21 — PA5 final tag, redeploy and load run 3 on `pa5` (Phạm Bảo Huy)
 Tool: Claude Code (Claude Opus 5.5)
 Asked for: move the `pa5` tag to the final merge, help redeploy it, then run the load test again on the tagged deployment.

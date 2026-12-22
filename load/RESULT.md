@@ -1,13 +1,17 @@
 # PA5 load results
 
-## Public run 3 — 21 Dec 2026, on the submitted tag `pa5` (headline result)
+## Public run 3 — 21 Dec 2026, on `8bc0a9e` (headline result)
+
+> `8bc0a9e` was the tag `pa5` when this ran. On 22 Dec the tag moved to `93d78af`, which adds only
+> PR #36: `backend/internal/api/review.go` (evidence of a TA "pass" decision) and its test. Submitting,
+> judging, the queue and the model path are unchanged, so we did not repeat the run.
 
 | | |
 |---|---|
 | When (server clock, UTC) | 80 receipts 16:41:02.310–16:41:03.000; last judge result 16:47:42.624 |
 | When (Vietnam time) | 23:41:02 to 23:47:43 ICT |
 | URL | https://leetkob-awad-k23.japaneast.cloudapp.azure.com |
-| Commit | **`8bc0a9e` = tag `pa5`** (served by `GET /api/version`; tag CI run 50846767625 green) |
+| Commit | **`8bc0a9e`**, tag `pa5` at the time (served by `GET /api/version`; tag CI run 50846767625 green) |
 | Lab | `2c176eea-42ce-4c1f-afec-e8a078dec4ff`, created by the script as `pa5-load-ta` |
 | Workers | 2 (`leetkob-worker@1`, `@2`) |
 | Model | `gemini-3.5-flash-lite`, on; lab cap US$2 |
@@ -44,8 +48,8 @@ and [alert history and spans](evidence/public-run3-dashboard-2.jpg). The browser
 time is this PC's clock, 1 min 45 s fast.
 
 **What saturated first** is unchanged from run 2 (same code path): the 5 s model pacing per
-worker; CPU and memory had room. Run 3 repeats run 2 within a second of drain time on the exact
-commit the graders run, so we expect their run to land close to it.
+worker; CPU and memory had room. Run 3 repeats run 2 within a second of drain time, on the
+same submit, judge and model code the graders run, so we expect their run to land close to it.
 
 ## Public run 1 — 21 Dec 2026, one worker, model on
 
