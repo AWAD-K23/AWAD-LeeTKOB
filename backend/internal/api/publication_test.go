@@ -246,6 +246,26 @@ func TestPublicationGate(t *testing.T) {
 	if p = getProgress(); p.Pending != 0 || p.Reviewed != 4 {
 		t.Fatal(p)
 	}
+	// The review page reads reviewEvidence.length. A pass sent as the page sends it,
+	// with no evidence field, must be stored and served as [], never null: on 21 Dec
+	// a null crashed the TA review page on the public deployment.
+	queueOut := request("GET", path+"/review-queue", "", ta)
+	check(queueOut, 200)
+	var reviewed []struct {
+		ReviewEvidence json.RawMessage `json:"reviewEvidence"`
+	}
+	if err := json.Unmarshal(queueOut.Body.Bytes(), &reviewed); err != nil {
+		t.Fatal(err)
+	}
+	for _, row := range reviewed {
+		if len(row.ReviewEvidence) == 0 || row.ReviewEvidence[0] != '[' {
+			t.Fatalf("reviewEvidence %s, want a JSON array", row.ReviewEvidence)
+		}
+	}
+	var notArrays int
+	if err := db.QueryRow(ctx, `SELECT count(*) FROM constraint_reviews WHERE jsonb_typeof(evidence)<>'array'`).Scan(&notArrays); err != nil || notArrays != 0 {
+		t.Fatalf("stored evidence that is not an array: %d (%v)", notArrays, err)
+	}
 	check(request("GET", resultPath, "", student), 404) // reviews alone never publish
 	check(request("POST", path+"/publish", body(p.Revision), ta), 200)
 	const publishedAtSentinel = "2001-01-01T00:00:00Z"
