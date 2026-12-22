@@ -64,7 +64,7 @@ func (s *Server) reviewQueue(w http.ResponseWriter, r *http.Request) {
 		SELECT s.id::text,s.student_id::text,s.created_at::text,
 		j.verdict,convert_from(s.source,'UTF8'),c.id::text,c.description,
 		c.deduction::float8,v.verdict,v.reason,v.evidence,v.source,
-		COALESCE(cr.decision,''),COALESCE(cr.evidence,'[]'::jsonb),
+		COALESCE(cr.decision,''),CASE WHEN jsonb_typeof(cr.evidence)='array' THEN cr.evidence ELSE '[]'::jsonb END,
 		COALESCE(cr.applied_deduction::float8,0), sample.submission_id IS NOT NULL
 		FROM submissions s
 		JOIN judge_results j ON j.submission_id=s.id
@@ -233,6 +233,11 @@ func (s *Server) reviewDecision(w http.ResponseWriter, r *http.Request) {
 	if in.Decision == "violation" && !exactEvidence(string(code), in.Evidence) {
 		fail(w, 400, "invalid-request", "Invalid request", "A violation needs exact submitted code lines.")
 		return
+	}
+	if in.Evidence == nil {
+		// The review page sends a pass with no evidence field; store [] rather than
+		// JSON null, which the page cannot read (reviewEvidence.length).
+		in.Evidence = []reviewEvidence{}
 	}
 	evidence, err := json.Marshal(in.Evidence)
 	if err != nil {
