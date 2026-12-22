@@ -1,5 +1,29 @@
 # AI log
 
+## 2026-12-22 — PA5 appeal errors in the contract and load run 4 on the final tag (Phạm Bảo Huy)
+Tool: Claude Code (Claude Opus 5.6)
+Asked for: check what still separates us from full marks without touching the deployed code, then close those gaps.
+Kept: the "Appeal errors" tables in `docs/contract/publication.md`: the rubric asks for "the errors your contract names", and `appeal-not-available` and `appeal-already-filed` were only in `PA5.md`. Load run 4 on `93d78af`: 80/80, 0 5xx, 0 duplicates, drained in 7 min 46 s, US$0.0761 (`load/evidence/public-run4-80.json`).
+Changed: None.
+Rejected: the assistant's first wording of one contract row, which said the explanation must end with `.`, `!` or `?`; `validExplanation` in `appeals.go` only needs one somewhere in the text. Caught by the assistant comparing the row with the code. Its first guess for why run 4 was 16% slower (CPU or burst credits) was also wrong: the Azure metrics showed low CPU and credits left, and the stage logs pointed at slow sandbox starts.
+By hand: reviewed the contract section and agreed with it.
+
+## 2026-12-22 — PA5 review-page crash, final tag and walkthrough recording (Phạm Bảo Huy)
+Tool: Claude Code (Claude Opus 5.5 for the fix, Claude Opus 5.6 for the tag, recording and docs)
+Asked for: fix the crash I hit while recording the walkthrough, move `pa5` to the fix, and record the six steps again on the public site.
+Kept: test first `86018c8` (fails on `8bc0a9e`: `reviewEvidence null`), then `1f3d6d5`: a pass without evidence is stored as `[]`, and an old `null` is read as `[]` (PR #36). `pa5` moved from `8bc0a9e` to `93d78af`; its CI run 50965770510 is green. A Playwright script that clicks through the six steps in three Chrome windows while OBS records; it stops if a mark, a status code or the footer hash is not the expected one. Video: https://youtu.be/GlWcBDCxLwk.
+Changed: None.
+Rejected: the assistant's first full take: its caption bar covered the commit hash in the footer while the caption said "the footer shows the pa5 commit". Caught by looking at frames of the video; the script now checks the hash is visible. I also found the second take too slow (almost 3 minutes waiting for the lab deadline). Cutting the video would break the "one continuous recording" rule, so the assistant lined the start up with the server clock and recorded it again, with about 15 seconds of waiting.
+By hand: redeployed `93d78af` on the VM and uploaded the video.
+
+## 2026-12-21 — PA5 final tag, redeploy and load run 3 on `pa5` (Phạm Bảo Huy)
+Tool: Claude Code (Claude Opus 5.5)
+Asked for: move the `pa5` tag to the final merge, help redeploy it, then run the load test again on the tagged deployment.
+Kept: the tag moved from `abefb73` to `8bc0a9e` (PR #33 + #34 merged) after checking both PRs were in `main`; a read-only pre-check of the VM; the deploy script `deploy-pa5.sh` (checks the tag is `8bc0a9e`, then bootstrap with `WORKERS=2`, then verifies). After the deploy the assistant checked the live logs view (15 lines for one submission; 400 for a bad id; 401 anonymous) and ran load run 3 on `8bc0a9e`: 80/80, 0 5xx, 0 duplicates, drained in 6 min 40.3 s, 160 model calls, US$0.0678; the alert was stored at 16:42:07.263 UTC and logged as `slo.alert` at 16:42:07.279 (`load/evidence/public-run3-ledger.txt`).
+Changed: None.
+Rejected: the assistant's first deploy script, run over `ssh … 'bash -s' < script`: `docker compose exec` in the backup step read the rest of the script from stdin, so only the backup ran. Caught by the output stopping after "== 1. backup" and a read-only check that the VM was still on `14bef71`; the script was then copied to the VM and run as a file, with `exec </dev/null`. Also its first ledger query for run 3 lost the `\set lab` line (psql syntax errors), fixed and rerun. Two CI flakes were rerun once each, not hidden: `live-eval` (8/9 on `eval/extra`) on PR #33 and `sandbox` (TLE instead of MLE) on the tag run.
+By hand: merged PR #33 and PR #34; asked the assistant to move the tag; ran the deploy script on the VM myself (the course rules leave deploys to the student), after taking the database backup.
+
 ## 2026-12-21 — PA5 logs by submission id, 30 s SLO alert timer, appeal fix and public walkthrough rehearsal (Phạm Bảo Huy)
 Tool: Claude Code (Claude Opus 5.5)
 Asked for: close the criterion 3 gaps (graders cannot read log lines; the alert only fires while the dashboard is open), fix the dashboard header, and rehearse the criterion 2 walkthrough on the public site.

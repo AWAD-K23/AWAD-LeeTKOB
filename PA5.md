@@ -7,12 +7,12 @@ Due Wed 23 Dec 2026, 22:00 ICT; marking window 24–30 Dec 2026, 22:00 ICT.
 |---|---|
 | Public URL | https://leetkob-awad-k23.japaneast.cloudapp.azure.com |
 | Version endpoint | https://leetkob-awad-k23.japaneast.cloudapp.azure.com/api/version → `{"commit":"<short sha>"}`; the page footer shows the same hash |
-| Tagged commit | `pa5` → `<fill in: final commit after the retag>` |
+| Tagged commit | `pa5` → `93d78af` (tag CI run [50965770510](https://github.com/AWAD-K23/AWAD-LeeTKOB/actions/runs/50965770510) green; deployed 22 Dec). It is the previous tag `8bc0a9e` plus PR #36, a fix to the TA review page |
 | Accounts | in `ACCESS.md` (zip only, never committed) |
 | Observability | https://leetkob-awad-k23.japaneast.cloudapp.azure.com/api/observability (TA account from `ACCESS.md`) |
 | Load test | [`load/RESULT.md`](load/RESULT.md) |
 | Post-mortem | [`docs/postmortem/2026-12-21-public-queue-saturation.md`](docs/postmortem/2026-12-21-public-queue-saturation.md) |
-| Walkthrough recording | `<fill in: unlisted video link, recorded after the pa5 tag>` |
+| Walkthrough recording | https://youtu.be/GlWcBDCxLwk (unlisted, 3 min 7 s, one continuous take on `93d78af`, 22 Dec, no sound) |
 
 ## 1. Deployment
 
@@ -88,7 +88,11 @@ Rehearsed on the public site on 21 Dec with the model on, through the API the pa
 [`scripts/pa5-public-walkthrough.mjs`](scripts/pa5-public-walkthrough.mjs), all six steps pass
 ([report](docs/PA5/evidence/public-walkthrough-2026-12-21.json)). Refusals: an appeal before
 Publish → 409 `appeal-not-available`; a second appeal after a rejection → 409
-`appeal-already-filed`; another student's submission → 404 `not-found`.
+`appeal-already-filed`; another student's submission → 404 `not-found`. The contract names every
+appeal error: [`docs/contract/publication.md`, "Appeal errors"](docs/contract/publication.md#appeal-errors).
+The six steps are also [recorded in the browser](https://youtu.be/GlWcBDCxLwk) on the tagged deployment. A script drove the
+three Chrome windows. The pages have no button for a refused appeal, so the script sent those three
+requests from the student's page and shows the server's reply in a yellow bar.
 Hard rules are constraints of the form ``Do not use `name`.`` / ``Do not call `name`.``; every other
 constraint is decided by the model.
 
@@ -129,7 +133,11 @@ line (`level` `warn` when FIRING). There is no email or chat notification.
 
 **It fired on the public deployment** during both 80-student runs on 21 Dec: 10:20:22 UTC
 (lab `e8522a8f…`, one worker) and 10:57:21 UTC (lab `70582d58…`, two workers). Those two fired
-on dashboard refreshes, before the 30-second timer existed. Screenshots:
+on dashboard refreshes, before the 30-second timer existed. On the tagged deployment it fired
+again during load run 3: stored at 16:42:07.263 UTC and logged by the API as
+`{"level":"warn",…,"service":"slo","stage":"slo.alert","outcome":"FIRING",…}` at 16:42:07.279
+([ledger and log line](load/evidence/public-run3-ledger.txt),
+[screenshot](load/evidence/public-run3-dashboard-2.jpg)). Screenshots:
 `load/evidence/public-run-dashboard-2.jpg`, `load/evidence/public-run2-dashboard-2.jpg`. With 80
 submissions arriving at once, the SLO is not met: run 2's p95 was 381 s (see `load/RESULT.md`).
 
@@ -150,10 +158,11 @@ docker run --rm \
 `{email,password}` load-test accounts, both from `ACCESS.md`; set them in the shell, never in a
 file in the repo. Optional: `CLASS_ID`, `LAB_ID` (reuse a lab).
 
-Result on the public deployment, 21 Dec, two workers: 80/80 accepted and judged, 0 5xx,
-0 duplicates, p50/p95 201 s / 381 s, queue drained in 6 min 40 s, 80 submissions reached the
-model, US$0.0747. First saturated: our own 5 s model-request pacing per worker. Details, the
-earlier one-worker run and the commits made because of it: [`load/RESULT.md`](load/RESULT.md).
+Result on the tagged deployment (`pa5` = `93d78af`), 22 Dec, two workers, model on: 80/80
+accepted and judged, 0 5xx, 0 duplicates, p50/p95 235 s / 446 s, queue drained in 7 min 46 s,
+80 submissions reached the model, US$0.0761. First saturated: our own 5 s model-request pacing
+per worker. Details, the earlier runs and the commits made because of them:
+[`load/RESULT.md`](load/RESULT.md).
 
 ## 5. Post-mortem
 
@@ -165,6 +174,6 @@ The team's earlier deliberately injected local drill is kept as history:
 
 ## 6. AI-LOG
 
-[`AI-LOG.md`](AI-LOG.md): entries dated 20–21 Dec. Production model `gemini-3.5-flash-lite`;
-measured cost of one 80-submission lab: US$0.0747 (US$0.00093 per submission), read from the
-model-call ledger (`load/evidence/public-run2-ledger.txt`).
+[`AI-LOG.md`](AI-LOG.md): entries dated 20–22 Dec. Production model `gemini-3.5-flash-lite`;
+measured cost of one 80-submission lab: US$0.0761 in load run 4 (US$0.00095 per
+submission), read from the server's usage metrics (`load/evidence/public-run4-80.json`); US$0.0678 in run 3.

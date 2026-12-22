@@ -1,5 +1,95 @@
 # PA5 load results
 
+## Public run 4 — 22 Dec 2026, on the submitted tag `pa5` = `93d78af` (headline result)
+
+| | |
+|---|---|
+| When | 22 Dec, about 05:16–05:24 UTC (12:16–12:24 ICT) |
+| URL | https://leetkob-awad-k23.japaneast.cloudapp.azure.com |
+| Commit | **`93d78af` = tag `pa5`** (served by `GET /api/version`; tag CI run 50965770510 green) |
+| Lab | `402b1ad2-e1c5-4af2-8e5a-a9313c74a106`, created by the script as `pa5-load-ta` |
+| Workers / model / sandbox | 2 / `gemini-3.5-flash-lite`, on, lab cap US$2 / not relaxed |
+
+Same script, image and command as run 3 ([full JSON](evidence/public-run4-80.json)).
+
+| Measurement | Run 4 | Run 3, for comparison |
+|---|---:|---:|
+| Accepted (HTTP 201), first attempt | 80 of 80 | 80 of 80 |
+| Reached a final judge result | **80 of 80** | 80 of 80 |
+| Failed / HTTP 5xx / created twice | 0 / 0 / 0 | 0 / 0 / 0 |
+| Spread of the 80 sends | 14 ms | 14 ms |
+| Submit → judge result, p50 / p95 | 235.4 s / **445.8 s** | 202.1 s / 381.7 s |
+| Queue drained (seen by the script) | **7 min 46 s** | 6 min 41 s |
+| Submissions that reached the model | 80 | 80 |
+| Model calls / errors / timeouts | 160 / 0 / 0 | 160 / 0 / 0 |
+| Model cost | **US$0.0761** | US$0.0678 |
+| SLO alert | FIRING, stored 05:17:43.234 UTC | FIRING, stored 16:42:07.263 UTC |
+
+**Dashboard during the run:** [queue depth 68, SLO FIRING](evidence/public-run4-dashboard-1.jpg) and
+[one minute later](evidence/public-run4-dashboard-2.jpg). "Observed" is the PC's clock, which is fast.
+
+**What saturated first** is still the 5 s model pacing per worker: `model.stage` is 7.2 s of a typical
+10.1 s job, and only about 1 s of each call is the provider.
+
+**Why it was 16% slower than run 3:** 18 of the 80 judgements took over 4 s (none did in run 3),
+because starting a sandbox container sometimes took 3–6 s instead of 1 s. The typical job was as fast
+as before. CPU was no higher (about 22%) and the VM had burst credits left, so neither was the limit.
+Disk latency was about 3 ms in several of those minutes against 0.5 ms in run 3, with no more disk
+traffic, so the likely cause is slower cloud storage. We have not proven it: some slow judgements fall
+in minutes with normal latency ([numbers](evidence/public-run4-stages.txt)). Expect the graders' run
+to land between about 6 min 40 s and 8 min; the limit is 15.
+
+## Public run 3 — 21 Dec 2026, on `8bc0a9e`
+
+> `8bc0a9e` was the tag `pa5` when this ran. On 22 Dec the tag moved to `93d78af`, which adds only
+> PR #36: `backend/internal/api/review.go` (evidence of a TA "pass" decision) and its test. Submitting,
+> judging, the queue and the model path are unchanged; run 4 repeats the test on `93d78af`.
+
+| | |
+|---|---|
+| When (server clock, UTC) | 80 receipts 16:41:02.310–16:41:03.000; last judge result 16:47:42.624 |
+| When (Vietnam time) | 23:41:02 to 23:47:43 ICT |
+| URL | https://leetkob-awad-k23.japaneast.cloudapp.azure.com |
+| Commit | **`8bc0a9e`**, tag `pa5` at the time (served by `GET /api/version`; tag CI run 50846767625 green) |
+| Lab | `2c176eea-42ce-4c1f-afec-e8a078dec4ff`, created by the script as `pa5-load-ta` |
+| Workers | 2 (`leetkob-worker@1`, `@2`) |
+| Model | `gemini-3.5-flash-lite`, on; lab cap US$2 |
+| Sandbox | unchanged (not relaxed for the test) |
+
+Command: as in [`PA5.md` §4](../PA5.md), image built from `load/` at `8bc0a9e`, no mounts.
+
+### Script output ([full JSON](evidence/public-run3-80.json)), checked against the server ledger ([read-only SQL and output](evidence/public-run3-ledger.txt))
+
+| Measurement | Result |
+|---|---:|
+| Distinct students / submissions sent | 80 / 80 |
+| Spread of the 80 sends (client) / of the 80 receipts (server) | 14 ms / 690 ms |
+| Accepted (HTTP 201), first attempt | 80 (no 429, no retry) |
+| Failed / HTTP 5xx / created twice | 0 / 0 / 0 (80 submissions, 80 jobs, all `completed`) |
+| Reached a final judge result | 80 / 80 |
+| Submit → judge result, p50 / p95 (client, includes polling) | 202.1 s / 381.7 s |
+| Queue drained (first receipt → last result, server) | **6 min 40.3 s** |
+| Submissions that reached the model | 80 (script, read from the server; ledger agrees) |
+| Model calls / errors / timeouts | 160 / 0 / 0 (2 per submission) |
+| Model cost, measured from usage | **US$0.0678** (122,080 input + 12,445 output tokens) |
+| Model constraint / hard rule | 80 `violation` / 80 `violation`; 0 `unsure` |
+| VM during the run ([samples every 5 s](evidence/public-run3-vm-samples.txt)) | CPU average 27%, peak 72%; memory peak 1,587 of 3,893 MiB |
+| SLO (95% within 60 s) | **FIRING** at 16:42:07.263 UTC (68 of 80), 5 s after the first submissions passed 60 s |
+
+**Alert and log line match:** the stored transition (`telemetry_alerts` id 3, 16:42:07.263) and
+the API's `slo.alert` log line (`"level":"warn"`, 16:42:07.279) are both in the
+[ledger file](evidence/public-run3-ledger.txt). The dashboard was open during the run, so this
+transition may have come from a page refresh rather than the 30 s timer; either path stores and
+logs it the same way.
+
+**Dashboard during the run:** [metrics, queue depth 58, SLO FIRING](evidence/public-run3-dashboard-1.jpg)
+and [alert history and spans](evidence/public-run3-dashboard-2.jpg). The browser's "Observed"
+time is this PC's clock, 1 min 45 s fast.
+
+**What saturated first** is unchanged from run 2 (same code path): the 5 s model pacing per
+worker; CPU and memory had room. Run 3 repeats run 2 within a second of drain time, on the
+same submit, judge and model code the graders run, so we expect their run to land close to it.
+
 ## Public run 1 — 21 Dec 2026, one worker, model on
 
 | | |

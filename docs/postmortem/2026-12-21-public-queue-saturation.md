@@ -113,5 +113,9 @@ of that window before the script read it.
 | Report submissions reaching the model from the server, not from a span window (a metric change, with a test) | Phạm Bảo Huy | **Done**: `870bf17` → `9a96a79`; checked by run 2's matching count |
 | Check the provider quota before adding workers | Phạm Bảo Huy | **Done**: 4,000 RPM, [screenshot](../../load/evidence/gemini-rate-limits.png) |
 | Set the limiter interval from configuration (quota ÷ workers) instead of a hard-coded 5 s | Phạm Bảo Huy | Open, after PA#5 (not changed during the marking window) |
-| Evaluate the SLO alert on a timer, so it fires when the SLO breaks and not when someone opens the dashboard; log each change | Phạm Bảo Huy | **Done**: test `91bab95` (fails without the fix), fix `0982655`; live after the `pa5` redeploy. Notification (email/chat) still open |
+| Evaluate the SLO alert on a timer, so it fires when the SLO breaks and not when someone opens the dashboard; log each change | Phạm Bảo Huy | **Done**: test `91bab95` (fails without the fix), fix `0982655`; live since the 21 Dec redeploy, and it logged the alert of [load run 3](../../load/evidence/public-run3-ledger.txt). Notification (email/chat) still open |
 | Rehearse load with the model on, matching the deployment's worker count | Phạm Bảo Huy | Open; the next load test is the graders' run |
+
+A separate defect, not part of this incident, was found later the same night while recording the
+walkthrough: confirming a **pass** crashed the TA review page, because the missing evidence was stored
+as JSON `null`. No mark was affected. Test `86018c8`, fix `1f3d6d5` (PR #36), live in `pa5` = `93d78af`.
